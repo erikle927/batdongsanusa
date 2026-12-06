@@ -155,7 +155,7 @@ def scrub_unknown(s):
     text = str(s)
     # "Case 2024-12790; Cert not found" -> "Case 2024-12790"
     text = re.sub(r"(?i)(?:[;,]\s*)?(?:cert(?:ificate)?\s+)?not found\b", "", text)
-    text = re.sub(r"(?i)\bnot found\b", "chưa có", text)
+    text = re.sub(r"(?i)\bnot found\b", "—", text)
     text = re.sub(r"[;,]\s*$", "", text).strip(" ;,")
     return text or None
 

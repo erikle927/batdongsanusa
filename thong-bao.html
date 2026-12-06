@@ -21,6 +21,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <script>try{if(/[?&]lang=en/.test(location.search)||localStorage.getItem("vnTaxdeeds.lang")==="en")document.documentElement.className="lang-en-pending"}catch(e){}</script>
+  <script src="js/i18n-en.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body data-page="alerts">
@@ -58,9 +60,9 @@
       <div>
         <label>Tần suất mong muốn</label>
         <select name="frequency">
-          <option value="hàng ngày">Hàng ngày</option>
-          <option value="khi có tài sản mới">Khi có tài sản mới</option>
-          <option value="trước phiên 24 giờ">Trước phiên 24 giờ</option>
+          <option value="daily">Hàng ngày</option>
+          <option value="new">Khi có tài sản mới</option>
+          <option value="24h">Trước phiên 24 giờ</option>
         </select>
       </div>
     </div>

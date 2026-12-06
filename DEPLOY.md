@@ -15,19 +15,19 @@ cd /workspace/vn-taxdeeds-local
 python3 scripts/rebuild_local.py
 ```
 
-That rewrites only the JSON under `data/` (and county slices). It does not change `index.html`. Confirm the homepage heading is still `Bất Động Sản USA`.
+That rewrites only the JSON under `data/` (and county slices). It does not change the HTML, CSS or JS, so the Vietnamese/English language switch and the mobile layout are kept on every rebuild (see "Languages and mobile" below). Confirm the homepage heading is still `Bất Động Sản USA`.
 
 Then commit and push to `main` (GitHub Pages rebuilds automatically):
 
 ```bash
 cd /workspace/vn-taxdeeds-local
-git add data/
+git add -A   # data/ plus any HTML/CSS/JS edits; screenshots and zips are gitignored
 git status
 git commit -m "Refresh tax deed listings"
 git push origin main
 ```
 
-If you also changed HTML, CSS, or JS, add those files in the same commit. Do not commit `screenshots/` or `.zip` files (they are gitignored). Keep `.nojekyll` and the `CNAME` file (`batdongsanusa.com`) in the repo root.
+Do not commit `screenshots/` or `.zip` files (they are gitignored). Keep `.nojekyll` and the `CNAME` file (`batdongsanusa.com`) in the repo root.
 
 The local preview server (`python3 scripts/serve.py`, http://127.0.0.1:8766/) is only for checking the rebuild on the box. Do not point the live site at it.
 
@@ -60,3 +60,11 @@ gh api repos/erikle927/batdongsanusa/pages
 ```
 
 After a push, the site is usually live within a minute or two at https://batdongsanusa.com and (with a redirect once the custom domain is active) https://erikle927.github.io/batdongsanusa/.
+
+## Languages and mobile
+
+- Vietnamese is the default; English is a one-tap switch (VI / EN buttons in the header on every page). The choice is saved in `localStorage` (`vnTaxdeeds.lang`) and also works from a link: `?lang=en` or `?lang=vi`.
+- One set of pages. All dynamic text (cards, calendar, detail pages, rules, labels, footer) uses `T("vietnamese", "english")` in `js/app.js`. Static HTML text (headings, form labels, guide, titles/meta) is translated at load from the dictionary in `js/i18n-en.js` (key = the Vietnamese text in the HTML, value = English). When you edit Vietnamese text in an HTML page, update the matching key in `js/i18n-en.js`.
+- Listing data (addresses, numbers) is shared by both languages. Dates show as `dd/mm/yyyy` in Vietnamese and `Dec 8, 2026` in English.
+- Mobile: responsive CSS at the end of `css/styles.css` (compact header with menu, VI/EN switch always visible, tables collapse into cards via `data-label` on small screens, compact calendar badges, 16px inputs, 44px tap targets).
+- Headless check used for this work: Playwright + the box's Chrome at 375x812, 360x740 and 1280x800 in both languages (no JS errors, no horizontal overflow, no leftover Vietnamese in English mode). Scripts live in `/workspace/vn-i18n-test/` (`check.py`, run with `./venv/bin/python check.py`); they expect a static server on port 8923 (`python3 -m http.server 8923 --bind 127.0.0.1` in this folder).

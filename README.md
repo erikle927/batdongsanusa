@@ -1,6 +1,6 @@
 # Bất Động Sản USA (batdongsanusa.com)
 
-Trang tiếng Việt tại [batdongsanusa.com](https://batdongsanusa.com). Giản lược, theo dõi đấu giá chứng thư thuế (tax deed) tại năm khu vực:
+Trang tiếng Việt (mặc định) với bản tiếng Anh — nút VI / EN trên đầu mỗi trang — và giao diện dùng tốt trên điện thoại, tại [batdongsanusa.com](https://batdongsanusa.com). Giản lược, theo dõi đấu giá chứng thư thuế (tax deed) tại năm khu vực:
 
 - Pinellas
 - Hillsborough

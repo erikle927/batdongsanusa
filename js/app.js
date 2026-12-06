@@ -2,40 +2,58 @@
 (function () {
   "use strict";
 
+  /* ---- language (vi default, en optional; choice kept in localStorage) ---- */
+  const STORAGE_LANG = "vnTaxdeeds.lang";
+  const LANG = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get("lang");
+      if (q === "en" || q === "vi") { localStorage.setItem(STORAGE_LANG, q); return q; }
+      const saved = localStorage.getItem(STORAGE_LANG);
+      if (saved === "en" || saved === "vi") return saved;
+    } catch (_) { /* storage blocked: stay on default */ }
+    return "vi";
+  })();
+  const EN = LANG === "en";
+  const LOCALE = EN ? "en-US" : "vi-VN";
+  const T = (vi, en) => (EN ? en : vi);
+  const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const NOT_SCHEDULED = T("Chưa lên lịch", "Not scheduled");
+  document.documentElement.lang = LANG;
+
   const AS_OF_FALLBACK = "2026-11-24";
-  const TZ_LABEL = "giờ miền Đông (America/New_York)";
+  const TZ_LABEL = T("giờ miền Đông (America/New_York)", "Eastern Time (America/New_York)");
   const STORAGE_ALERTS = "vnTaxdeeds.alerts.v1";
   const STORAGE_WATCH = "vnTaxdeeds.watch.v1";
   const STORAGE_WAITLIST = "vnTaxdeeds.waitlist.v1";
 
   const STATUS_LABEL = {
-    upcoming: "Đang mở",
-    active: "Đang mở",
-    sold: "Đã bán",
-    redeemed: "Đã chuộc (Redeemed)",
-    cancelled: "Đã hủy",
-    lands_available: "Đất còn lại (Lands Available)",
-    unknown: "Không rõ",
+    upcoming: T("Đang mở", "Open"),
+    active: T("Đang mở", "Open"),
+    sold: T("Đã bán", "Sold"),
+    redeemed: T("Đã chuộc (Redeemed)", "Redeemed"),
+    cancelled: T("Đã hủy", "Cancelled"),
+    lands_available: T("Đất còn lại (Lands Available)", "Lands Available"),
+    unknown: T("Không rõ", "Unknown"),
   };
   const TYPE_LABEL = {
-    tax_deed: "Chứng thư thuế (Tax Deed)",
-    foreclosure: "Phát mãi (Foreclosure)",
+    tax_deed: T("Chứng thư thuế (Tax Deed)", "Tax Deed"),
+    foreclosure: T("Phát mãi (Foreclosure)", "Foreclosure"),
   };
   const PROP_TYPE_LABEL = {
-    single_family: "Nhà riêng (Single family)",
-    vacant_land: "Đất trống",
-    vacant_residential: "Đất trống thổ cư",
-    condo: "Căn hộ (Condo)",
-    mobile_home: "Nhà di động (Mobile home)",
-    multi_family: "Nhà nhiều hộ",
-    multifamily: "Nhà nhiều hộ",
-    vacant_commercial: "Đất thương mại trống",
-    commercial: "Thương mại",
-    industrial: "Công nghiệp",
-    agricultural: "Nông nghiệp",
-    institutional: "Tổ chức / công trình công",
-    government: "Nhà nước",
-    other: "Khác",
+    single_family: T("Nhà riêng (Single family)", "Single family"),
+    vacant_land: T("Đất trống", "Vacant land"),
+    vacant_residential: T("Đất trống thổ cư", "Vacant residential land"),
+    condo: T("Căn hộ (Condo)", "Condo"),
+    mobile_home: T("Nhà di động (Mobile home)", "Mobile home"),
+    multi_family: T("Nhà nhiều hộ", "Multi-family"),
+    multifamily: T("Nhà nhiều hộ", "Multi-family"),
+    vacant_commercial: T("Đất thương mại trống", "Vacant commercial land"),
+    commercial: T("Thương mại", "Commercial"),
+    industrial: T("Công nghiệp", "Industrial"),
+    agricultural: T("Nông nghiệp", "Agricultural"),
+    institutional: T("Tổ chức / công trình công", "Institutional / public facility"),
+    government: T("Nhà nước", "Government"),
+    other: T("Khác", "Other"),
   };
   const SITE_NAME = "Bất Động Sản USA";
   const SITE_HOST = "batdongsanusa.com";
@@ -50,48 +68,79 @@
   const AREA_BY_SLUG = Object.fromEntries(LOCAL_AREAS.map((a) => [a.slug, a]));
 
   const TIER_LABEL = {
-    full: "Đầy đủ",
-    partial: "Một phần",
-    calendar_only: "Chỉ lịch",
+    full: T("Đầy đủ", "Full"),
+    partial: T("Một phần", "Partial"),
+    calendar_only: T("Chỉ lịch", "Calendar only"),
   };
   const COVERAGE_CODE_VI = {
-    OK: "Dữ liệu đầy đủ, không có cảnh báo.",
-    APPRAISER_NOT_MATCHED: "Không khớp được với dữ liệu thẩm định (Property Appraiser / DOR).",
-    APPRAISER_RECORD_NOT_FOUND: "Không tìm thấy hồ sơ thẩm định cho thửa này.",
-    CERT_NOT_ON_PLATFORM: "Nền tảng đấu giá không ghi số chứng nhận thuế (certificate).",
-    CLERK_SITE_NO_RESPONSE: "Trang Clerk không phản hồi khi thu thập dữ liệu.",
-    FROM_PUBLISHED_NOTICE: "Mô tả pháp lý hoặc giờ lấy từ thông báo đăng công của Clerk.",
-    IN_PERSON_NO_LIST: "Phiên trực tiếp tại Clerk; chưa thu được danh sách từng tài sản.",
-    LISTINGS_FROM_PUBLISHED_NOTICE: "Danh sách lấy từ thông báo đăng công, không phải từ nền tảng đấu giá.",
-    LISTINGS_JS_NOT_CAPTURED: "Danh sách tài sản trên trang (JavaScript) chưa thu thập được.",
-    MATCHED_VIA_ALT_KEY_CROSSWALK: "Khớp thửa qua mã định danh phụ (alternate key).",
-    NO_COORDINATES: "Chưa có tọa độ (lat/lon).",
-    NO_LAND_AREA: "Chưa có diện tích đất.",
-    NO_LAND_AREA_CONDO: "Không có diện tích đất (thường gặp với căn hộ/condo).",
-    NO_SALES_SCHEDULED: "Trang Clerk ghi rõ hiện không có phiên hoặc tài sản chứng thư thuế được liệt kê.",
-    NO_SALES_SCHEDULED_ON_PLATFORM: "Lịch nền tảng đấu giá không có ngày bán chứng thư thuế nào (cả quá khứ lẫn tương lai) trong các tháng đã kiểm tra.",
-    NO_SITE_ADDRESS: "Nguồn không cung cấp địa chỉ thửa.",
-    ONLY_PAST_SALE_POSTED: "Nguồn chính thức chỉ có ngày bán đã qua, chưa có phiên từ hôm nay trở đi.",
-    OPENING_BID_NOT_FOUND: "Nguồn không công bố giá mở (opening bid).",
-    RULES_MAY_BE_FORECLOSURE: "Quy tắc trên trang có thể dành cho phát mãi (foreclosure); cần đối chiếu với chứng thư thuế.",
-    SITE_403: "Trang nguồn trả lỗi 403 / tường Cloudflare; không vượt qua, nên chưa đọc được danh sách.",
-    SITE_HTTP_500: "Trang nguồn trả lỗi 500 khi thu thập.",
-    TAX_DEED_PAGE_NOT_FOUND: "Không tìm thấy trang chứng thư thuế của Clerk.",
-    TIME_ASSUMED: "Giờ bán được suy ra từ giờ chuẩn của quận (không do nguồn đăng).",
-    TIME_NOT_POSTED: "Nguồn chưa đăng giờ bắt đầu phiên.",
-    UNVERIFIED_THIRD_PARTY_DATES_NOT_USED: "Có ngày từ nguồn thứ ba chưa xác minh — không dùng.",
-    CITY_FROM_CITY_LIMITS: "Thành phố suy ra từ ranh giới đô thị chính thức (khi địa chỉ không ghi thành phố).",
-    UNINCORPORATED_BY_CITY_LIMITS: "Thửa nằm ngoài ranh giới đô thị (xác định bằng tọa độ và bản đồ ranh giới 2021).",
-    CASE_CERT_NOT_ON_PLATFORM: "Nền tảng đấu giá không hiện số hồ sơ (case) hay số chứng nhận thuế (certificate).",
-    MATCHED_VIA_COUNTY_GIS: "Thông tin thửa lấy từ lớp GIS của quận (không có trong dữ liệu DOR tiểu bang).",
-    LISTINGS_FROM_CLERK_LIST_AND_PUBLISHED_NOTICE: "Danh sách lấy từ bảng Active Tax Deed của Clerk và thông báo đăng công (Notice of Application).",
-    LISTINGS_FROM_PUBLIC_XHR: "Danh sách lấy từ phản hồi tìm kiếm công khai của nền tảng (không cần đăng nhập).",
+    OK: T("Dữ liệu đầy đủ, không có cảnh báo.",
+      "Complete data, no warnings."),
+    APPRAISER_NOT_MATCHED: T("Không khớp được với dữ liệu thẩm định (Property Appraiser / DOR).",
+      "Could not be matched to property appraiser data (Property Appraiser / DOR)."),
+    APPRAISER_RECORD_NOT_FOUND: T("Không tìm thấy hồ sơ thẩm định cho thửa này.",
+      "No property appraiser record was found for this parcel."),
+    CERT_NOT_ON_PLATFORM: T("Nền tảng đấu giá không ghi số chứng nhận thuế (certificate).",
+      "The auction platform does not list the tax certificate number."),
+    CLERK_SITE_NO_RESPONSE: T("Trang Clerk không phản hồi khi thu thập dữ liệu.",
+      "The Clerk's website did not respond when the data was collected."),
+    FROM_PUBLISHED_NOTICE: T("Mô tả pháp lý hoặc giờ lấy từ thông báo đăng công của Clerk.",
+      "Legal description or time taken from the Clerk's published notice."),
+    IN_PERSON_NO_LIST: T("Phiên trực tiếp tại Clerk; chưa thu được danh sách từng tài sản.",
+      "In-person sale at the Clerk; the list of individual properties has not been collected."),
+    LISTINGS_FROM_PUBLISHED_NOTICE: T("Danh sách lấy từ thông báo đăng công, không phải từ nền tảng đấu giá.",
+      "Listings come from the published notice, not from an auction platform."),
+    LISTINGS_JS_NOT_CAPTURED: T("Danh sách tài sản trên trang (JavaScript) chưa thu thập được.",
+      "The property list on the page (loaded with JavaScript) could not be collected."),
+    MATCHED_VIA_ALT_KEY_CROSSWALK: T("Khớp thửa qua mã định danh phụ (alternate key).",
+      "Parcel matched through an alternate key."),
+    NO_COORDINATES: T("Chưa có tọa độ (lat/lon).",
+      "No coordinates (lat/lon) yet."),
+    NO_LAND_AREA: T("Chưa có diện tích đất.",
+      "No land area yet."),
+    NO_LAND_AREA_CONDO: T("Không có diện tích đất (thường gặp với căn hộ/condo).",
+      "No land area (common for condos)."),
+    NO_SALES_SCHEDULED: T("Trang Clerk ghi rõ hiện không có phiên hoặc tài sản chứng thư thuế được liệt kê.",
+      "The Clerk's page states that no tax deed sales or properties are currently listed."),
+    NO_SALES_SCHEDULED_ON_PLATFORM: T("Lịch nền tảng đấu giá không có ngày bán chứng thư thuế nào (cả quá khứ lẫn tương lai) trong các tháng đã kiểm tra.",
+      "The auction platform's calendar shows no tax deed sale dates (past or future) in the months checked."),
+    NO_SITE_ADDRESS: T("Nguồn không cung cấp địa chỉ thửa.",
+      "The source does not provide a street address for this parcel."),
+    ONLY_PAST_SALE_POSTED: T("Nguồn chính thức chỉ có ngày bán đã qua, chưa có phiên từ hôm nay trở đi.",
+      "The official source only lists past sale dates; no sale from today onward is posted yet."),
+    OPENING_BID_NOT_FOUND: T("Nguồn không công bố giá mở (opening bid).",
+      "The source does not publish an opening bid."),
+    RULES_MAY_BE_FORECLOSURE: T("Quy tắc trên trang có thể dành cho phát mãi (foreclosure); cần đối chiếu với chứng thư thuế.",
+      "The rules on the page may be for foreclosure sales; check them against tax deed rules."),
+    SITE_403: T("Trang nguồn trả lỗi 403 / tường Cloudflare; không vượt qua, nên chưa đọc được danh sách.",
+      "The source site returned a 403 error / Cloudflare wall; we did not bypass it, so the list could not be read."),
+    SITE_HTTP_500: T("Trang nguồn trả lỗi 500 khi thu thập.",
+      "The source site returned a 500 error during collection."),
+    TAX_DEED_PAGE_NOT_FOUND: T("Không tìm thấy trang chứng thư thuế của Clerk.",
+      "The Clerk's tax deed page was not found."),
+    TIME_ASSUMED: T("Giờ bán được suy ra từ giờ chuẩn của quận (không do nguồn đăng).",
+      "Sale time is inferred from the county's usual time (not posted by the source)."),
+    TIME_NOT_POSTED: T("Nguồn chưa đăng giờ bắt đầu phiên.",
+      "The source has not posted a start time for the sale."),
+    UNVERIFIED_THIRD_PARTY_DATES_NOT_USED: T("Có ngày từ nguồn thứ ba chưa xác minh — không dùng.",
+      "Some dates from an unverified third-party source were not used."),
+    CITY_FROM_CITY_LIMITS: T("Thành phố suy ra từ ranh giới đô thị chính thức (khi địa chỉ không ghi thành phố).",
+      "City inferred from official city limits (when the address does not list a city)."),
+    UNINCORPORATED_BY_CITY_LIMITS: T("Thửa nằm ngoài ranh giới đô thị (xác định bằng tọa độ và bản đồ ranh giới 2021).",
+      "Parcel lies outside city limits (determined by coordinates and the 2021 boundary map)."),
+    CASE_CERT_NOT_ON_PLATFORM: T("Nền tảng đấu giá không hiện số hồ sơ (case) hay số chứng nhận thuế (certificate).",
+      "The auction platform shows neither a case number nor a tax certificate number."),
+    MATCHED_VIA_COUNTY_GIS: T("Thông tin thửa lấy từ lớp GIS của quận (không có trong dữ liệu DOR tiểu bang).",
+      "Parcel information taken from the county GIS layer (not in the state DOR data)."),
+    LISTINGS_FROM_CLERK_LIST_AND_PUBLISHED_NOTICE: T("Danh sách lấy từ bảng Active Tax Deed của Clerk và thông báo đăng công (Notice of Application).",
+      "Listings come from the Clerk's Active Tax Deed list and the published Notice of Application."),
+    LISTINGS_FROM_PUBLIC_XHR: T("Danh sách lấy từ phản hồi tìm kiếm công khai của nền tảng (không cần đăng nhập).",
+      "Listings come from the platform's public search response (no login needed)."),
   };
 
   const SALE_SOURCE_VI = {
-    "auction platform calendar": "Lịch nền tảng đấu giá",
-    "official Clerk/auction list": "Danh sách chính thức của Clerk / sàn đấu giá",
-    "Pinellas Clerk realTDM list (not yet on the RealAuction calendar)": "Danh sách Clerk realTDM (Pinellas), chưa có trên lịch RealAuction",
+    "auction platform calendar": T("Lịch nền tảng đấu giá", "Auction platform calendar"),
+    "official Clerk/auction list": T("Danh sách chính thức của Clerk / sàn đấu giá", "Official Clerk / auction list"),
+    "Pinellas Clerk realTDM list (not yet on the RealAuction calendar)": T("Danh sách Clerk realTDM (Pinellas), chưa có trên lịch RealAuction", "Clerk realTDM list (Pinellas), not yet on the RealAuction calendar"),
   };
   const PAGE_SIZE = 24;
   const MISSING_RE = /^(not found|n\/a|na|unknown|confidential|none|null)$/i;
@@ -131,9 +180,10 @@
     return fmtMoney(v);
   }
   function fmtDate(iso) {
-    if (!iso) return "Chưa lên lịch";
+    if (!iso) return NOT_SCHEDULED;
     const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (!m) return iso;
+    if (EN) return `${MONTHS_EN[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`;
     return `${m[3]}/${m[2]}/${m[1]}`;
   }
   function isAssumedTime(v) {
@@ -141,9 +191,9 @@
   }
   function formatSaleTime(time, assumed) {
     if (isAssumedTime(assumed)) {
-      if (isMissing(time)) return "giờ dự kiến";
-      const t = String(time).replace(/\s*\(giờ dự kiến\)\s*/g, "").trim();
-      return t + " (giờ dự kiến)";
+      if (isMissing(time)) return T("giờ dự kiến", "estimated time");
+      const t = String(time).replace(/\s*\((giờ dự kiến|estimated time)\)\s*/g, "").trim();
+      return t + T(" (giờ dự kiến)", " (estimated time)");
     }
     if (isMissing(time)) return null;
     return String(time).trim();
@@ -151,20 +201,20 @@
   function fmtDateTime(iso, time, assumed) {
     const d = fmtDate(iso);
     const t = formatSaleTime(time, assumed);
-    if (d === "Chưa lên lịch") return t || d;
+    if (d === NOT_SCHEDULED) return t || d;
     return t ? `${d} · ${t}` : d;
   }
   function zoneLabel(iso) {
     const s = String(iso || "");
-    if (/-06:00$/.test(s)) return "giờ miền Trung (CT)";
-    if (/-04:00$/.test(s) || /-05:00$/.test(s)) return "giờ miền Đông (America/New_York)";
+    if (/-06:00$/.test(s)) return T("giờ miền Trung (CT)", "Central Time (CT)");
+    if (/-04:00$/.test(s) || /-05:00$/.test(s)) return T("giờ miền Đông (America/New_York)", "Eastern Time (America/New_York)");
     return TZ_LABEL;
   }
   function fmtChecked(s) {
     if (isMissing(s)) return "—";
     const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
     if (!m) return String(s).replace("T", " ");
-    return `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]} (${zoneLabel(s)})`;
+    return `${fmtDate(`${m[1]}-${m[2]}-${m[3]}`)} ${m[4]}:${m[5]} (${zoneLabel(s)})`;
   }
   function maybeLink(s) {
     if (isMissing(s)) return "—";
@@ -202,12 +252,14 @@
   function displayAddress(l, opts) {
     opts = opts || {};
     if (isMissing(l.address) || /^(unknown|confidential|not found)$/i.test(String(l.address).trim())) {
-      return isUnincorporated(l) ? "Không có địa chỉ đường · ngoài thành phố (unincorporated)" : "Địa chỉ không công bố";
+      return isUnincorporated(l)
+        ? T("Không có địa chỉ đường · ngoài thành phố (unincorporated)", "No street address · unincorporated area")
+        : T("Địa chỉ không công bố", "Address not published");
     }
     let addr = String(l.address).trim();
     const legal = addr.match(/Legal:\s*([\s\S]+)/i);
     if (/^No site address/i.test(addr) && legal) {
-      addr = "Mô tả pháp lý: " + legal[1].trim();
+      addr = T("Mô tả pháp lý: ", "Legal description: ") + legal[1].trim();
     }
     if (opts.short && addr.length > 90) addr = addr.slice(0, 87) + "…";
     return addr;
@@ -218,7 +270,8 @@
   function displayCity(l) {
     const city = isMissing(l.city) ? null : prettyCity(l.city);
     if (isUnincorporated(l)) {
-      return city ? (city + " · ngoài thành phố (unincorporated)") : "ngoài thành phố (unincorporated)";
+      const un = T("ngoài thành phố (unincorporated)", "unincorporated area");
+      return city ? (city + " · " + un) : un;
     }
     return city || "—";
   }
@@ -240,7 +293,7 @@
     }).filter(Boolean);
   }
   function coverageExplain(code) {
-    return COVERAGE_CODE_VI[code] || "Cảnh báo về độ phủ dữ liệu (chưa có diễn giải chi tiết).";
+    return COVERAGE_CODE_VI[code] || T("Cảnh báo về độ phủ dữ liệu (chưa có diễn giải chi tiết).", "Data coverage warning (no detailed explanation yet).");
   }
   function coverageHTML(raw, opts) {
     opts = opts || {};
@@ -249,10 +302,10 @@
     const onlyOk = items.length === 1 && items[0].code === "OK";
     if (!onlyOk) items = items.filter((it) => it.code !== "OK");
     const lis = items.map((it) => {
-      const count = it.count ? ` (${it.count} tài sản)` : "";
+      const count = it.count ? ` (${it.count} ${T("tài sản", "properties")})` : "";
       return `<li>${escapeHtml(coverageExplain(it.code))}${escapeHtml(count)}</li>`;
     }).join("");
-    const title = opts.title || "Ghi chú dữ liệu";
+    const title = opts.title || T("Ghi chú dữ liệu", "Data notes");
     return `<div class="coverage-notes"><h3 class="coverage-title">${escapeHtml(title)}</h3><ul>${lis}</ul></div>`;
   }
   function param(name) {
@@ -385,7 +438,7 @@
     if (SALE_SOURCE_VI[src]) return escapeHtml(SALE_SOURCE_VI[src]);
     if (/Laserfiche/i.test(src)) {
       const url = (String(src).match(/https?:\/\/[^\s)]+/) || [])[0];
-      return "Thư mục công Laserfiche của Clerk" + (url ? " — " + maybeLink(url) : "");
+      return T("Thư mục công Laserfiche của Clerk", "Clerk's public Laserfiche folder") + (url ? " — " + maybeLink(url) : "");
     }
     return maybeLink(src);
   }
@@ -395,56 +448,61 @@
   }
   function recentPastSalesHTML(c) {
     const rows = parseRecentPastSales(c.recent_past_sales && c.recent_past_sales.length ? c.recent_past_sales : c.recent_past_sale_dates);
-    if (!rows.length) return `<p class="muted">Chưa có phiên gần đây trong dữ liệu.</p>`;
+    if (!rows.length) return `<p class="muted">${T("Chưa có phiên gần đây trong dữ liệu.", "No recent sales in the data yet.")}</p>`;
+    const H = {
+      date: T("Ngày", "Date"), time: T("Giờ", "Time"), listed: T("Đã liệt kê", "Listed"),
+      sold: T("Đã bán", "Sold"), redeemed: T("Đã chuộc", "Redeemed"), cancelled: T("Đã hủy", "Cancelled"),
+      note: T("Ghi chú", "Notes"),
+    };
     const body = rows.map((ev) => {
       const unloaded = isNo(ev.list_loaded);
       const time = formatSaleTime(ev.time, ev.time_is_assumed) || "—";
       const note = unloaded
-        ? `<span class="note-unloaded">Chưa tải danh sách từng tài sản.</span>`
-        : (ev.still_active_count ? (ev.still_active_count + " vẫn đang mở") : "");
+        ? `<span class="note-unloaded">${T("Chưa tải danh sách từng tài sản.", "Property-level list not loaded yet.")}</span>`
+        : (ev.still_active_count ? (ev.still_active_count + T(" vẫn đang mở", " still open")) : "");
       return `<tr>
-        <td>${escapeHtml(fmtDate(ev.date))}</td>
-        <td>${escapeHtml(time)}</td>
-        <td>${countCell(ev.listed_count, unloaded)}</td>
-        <td>${countCell(ev.sold_count, unloaded)}</td>
-        <td>${countCell(ev.redeemed_count, unloaded)}</td>
-        <td>${countCell(ev.cancelled_count, unloaded)}</td>
-        <td>${note}${ev.source ? `<div class="muted">${pastSaleSourceHTML(ev.source)}</div>` : ""}</td>
+        <td data-label="${H.date}">${escapeHtml(fmtDate(ev.date))}</td>
+        <td data-label="${H.time}">${escapeHtml(time)}</td>
+        <td data-label="${H.listed}">${countCell(ev.listed_count, unloaded)}</td>
+        <td data-label="${H.sold}">${countCell(ev.sold_count, unloaded)}</td>
+        <td data-label="${H.redeemed}">${countCell(ev.redeemed_count, unloaded)}</td>
+        <td data-label="${H.cancelled}">${countCell(ev.cancelled_count, unloaded)}</td>
+        <td data-label="${H.note}">${note}${ev.source ? `<div class="muted">${pastSaleSourceHTML(ev.source)}</div>` : ""}</td>
       </tr>`;
     }).join("");
-    return `<div class="table-wrap"><table class="sale-schedule past-sales">
-      <thead><tr><th>Ngày</th><th>Giờ</th><th>Đã liệt kê</th><th>Đã bán</th><th>Đã chuộc</th><th>Đã hủy</th><th>Ghi chú</th></tr></thead>
+    return `<div class="table-wrap"><table class="sale-schedule past-sales stack">
+      <thead><tr><th>${H.date}</th><th>${H.time}</th><th>${H.listed}</th><th>${H.sold}</th><th>${H.redeemed}</th><th>${H.cancelled}</th><th>${H.note}</th></tr></thead>
       <tbody>${body}</tbody>
     </table></div>`;
   }
 
   const DEPOSIT_TIMING_VI = {
-    before_sale: "Trước phiên (trước khi trả giá)",
-    at_sale: "Tại phiên (khi thắng giá)",
-    before_sale_and_at_sale_text: "Văn bản nêu cả trước phiên và tại phiên",
+    before_sale: T("Trước phiên (trước khi trả giá)", "Before the sale (before bidding)"),
+    at_sale: T("Tại phiên (khi thắng giá)", "At the sale (when you win)"),
+    before_sale_and_at_sale_text: T("Văn bản nêu cả trước phiên và tại phiên", "Text mentions both before and at the sale"),
   };
   const PAYMENT_DAY_VI = {
-    next_business_day: "Ngày làm việc tiếp theo",
-    same_day: "Trong cùng ngày",
+    next_business_day: T("Ngày làm việc tiếp theo", "Next business day"),
+    same_day: T("Trong cùng ngày", "Same day"),
   };
   const PAYMENT_METHOD_VI = {
-    cash: "Tiền mặt (cash)",
-    "cashier's check": "Séc thủ quỹ (cashier's check)",
-    "cashiers check": "Séc thủ quỹ (cashier's check)",
-    "certified check": "Séc được chứng nhận (certified check)",
+    cash: T("Tiền mặt (cash)", "Cash"),
+    "cashier's check": T("Séc thủ quỹ (cashier's check)", "Cashier's check"),
+    "cashiers check": T("Séc thủ quỹ (cashier's check)", "Cashier's check"),
+    "certified check": T("Séc được chứng nhận (certified check)", "Certified check"),
     "money order": "Money order",
-    "wire transfer": "Chuyển khoản (wire transfer)",
+    "wire transfer": T("Chuyển khoản (wire transfer)", "Wire transfer"),
     ACH: "ACH",
     ach: "ACH",
-    "no personal checks": "Không nhận séc cá nhân",
+    "no personal checks": T("Không nhận séc cá nhân", "No personal checks"),
   };
   const RULE_NOTE_FIXED = [
-    ["deposit text mentions both a pre-sale deposit and a deposit on the winning bid", "Văn bản quy định đề cập cả đặt cọc trước phiên và đặt cọc khi thắng giá."],
-    ["payment text gives both an hours limit and a clock/day deadline", "Văn bản thanh toán nêu cả hạn theo số giờ và hạn theo đồng hồ hoặc ngày."],
-    ["payment text mentions both a same-day and a next-business-day deadline", "Văn bản thanh toán nêu cả hạn trong cùng ngày và hạn vào ngày làm việc tiếp theo."],
-    ["rules text is from a combined foreclosure/tax deed site and may describe foreclosure sales", "Văn bản quy định lấy từ trang kết hợp phát mãi (foreclosure) và chứng thư thuế; có thể mô tả phiên phát mãi."],
-    ["rules text is from a combined foreclosure/tax deed site", "Văn bản quy định lấy từ trang kết hợp phát mãi (foreclosure) và chứng thư thuế; có thể mô tả phiên phát mãi."],
-    ["no rules text", "Chưa có văn bản quy định."],
+    ["deposit text mentions both a pre-sale deposit and a deposit on the winning bid", T("Văn bản quy định đề cập cả đặt cọc trước phiên và đặt cọc khi thắng giá.", "The deposit text mentions both a pre-sale deposit and a deposit on the winning bid.")],
+    ["payment text gives both an hours limit and a clock/day deadline", T("Văn bản thanh toán nêu cả hạn theo số giờ và hạn theo đồng hồ hoặc ngày.", "The payment text gives both an hours limit and a clock/day deadline.")],
+    ["payment text mentions both a same-day and a next-business-day deadline", T("Văn bản thanh toán nêu cả hạn trong cùng ngày và hạn vào ngày làm việc tiếp theo.", "The payment text mentions both a same-day and a next-business-day deadline.")],
+    ["rules text is from a combined foreclosure/tax deed site and may describe foreclosure sales", T("Văn bản quy định lấy từ trang kết hợp phát mãi (foreclosure) và chứng thư thuế; có thể mô tả phiên phát mãi.", "The rules text is from a combined foreclosure/tax deed site and may describe foreclosure sales.")],
+    ["rules text is from a combined foreclosure/tax deed site", T("Văn bản quy định lấy từ trang kết hợp phát mãi (foreclosure) và chứng thư thuế; có thể mô tả phiên phát mãi.", "The rules text is from a combined foreclosure/tax deed site and may describe foreclosure sales.")],
+    ["no rules text", T("Chưa có văn bản quy định.", "No rules text available.")],
   ];
   function translateRuleNote(note) {
     if (isMissing(note)) return null;
@@ -455,7 +513,7 @@
       if (!rest) break;
       const clock = rest.match(/^payment text has several clock deadlines \((.+?)\)(?:;\s*first used)?/i);
       if (clock) {
-        out.push("Văn bản thanh toán có nhiều giờ hết hạn (" + clock[1] + "); dùng giá trị đầu tiên.");
+        out.push(T("Văn bản thanh toán có nhiều giờ hết hạn (" + clock[1] + "); dùng giá trị đầu tiên.", "The payment text lists several clock deadlines (" + clock[1] + "); the first one is used."));
         rest = rest.slice(clock[0].length);
         continue;
       }
@@ -496,45 +554,45 @@
   function fmtDocStamps(v) {
     if (isMissing(v)) return "—";
     const n = Number(v);
-    const num = Number.isFinite(n) ? n.toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : String(v);
-    return num + " USD / 100 USD giá thắng";
+    const num = Number.isFinite(n) ? n.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : String(v);
+    return EN ? "$" + num + " per $100 of the winning bid" : num + " USD / 100 USD giá thắng";
   }
   function rulesHTML(c) {
-    if (!c) return `<p class="pill-wait">Quy định đặt cọc đang cập nhật. Kiểm tra FAQ trên trang đấu giá chính thức.</p>`;
+    const pending = T("Quy định đặt cọc đang cập nhật. Kiểm tra FAQ trên trang đấu giá chính thức.", "Deposit rules are being updated. Check the FAQ on the official auction site.");
+    if (!c) return `<p class="pill-wait">${pending}</p>`;
     const timing = isMissing(c.deposit_timing) ? "—" : (DEPOSIT_TIMING_VI[c.deposit_timing] || c.deposit_timing);
-    const refund = isNo(c.deposit_refundable) ? "Không hoàn lại" : "—";
+    const refund = isNo(c.deposit_refundable) ? T("Không hoàn lại", "Non-refundable") : "—";
     const day = isMissing(c.payment_deadline_day) ? "—" : (PAYMENT_DAY_VI[c.payment_deadline_day] || c.payment_deadline_day);
-    const hours = isMissing(c.payment_deadline_hours) ? "—" : (String(c.payment_deadline_hours).replace(/\.0$/, "") + " giờ");
-    const excludes = isYes(c.payment_excludes_weekends_holidays) ? "Có — không tính cuối tuần và ngày lễ" : "—";
+    const hours = isMissing(c.payment_deadline_hours) ? "—" : (String(c.payment_deadline_hours).replace(/\.0$/, "") + T(" giờ", " hours"));
+    const excludes = isYes(c.payment_excludes_weekends_holidays) ? T("Có — không tính cuối tuần và ngày lễ", "Yes — weekends and holidays excluded") : "—";
     const note = translateRuleNote(c.rules_structured_note);
     const rows = [
-      ["Tỷ lệ đặt cọc", fmtPct(c.deposit_pct)],
-      ["Số tiền tối thiểu", fmtUsdAmount(c.deposit_min_usd)],
-      ["Số tiền cố định", fmtUsdAmount(c.deposit_flat_usd)],
-      ["Thời điểm đặt cọc", timing],
-      ["Hoàn lại đặt cọc", refund],
-      ["Thời hạn thanh toán", hours],
-      ["Giờ hết hạn thanh toán", textOrDash(c.payment_deadline_time)],
-      ["Ngày hết hạn", day],
-      ["Không tính cuối tuần / ngày lễ", excludes],
-      ["Hình thức thanh toán", fmtPaymentMethods(c.payment_methods)],
-      ["Thuế tem (documentary stamps)", fmtDocStamps(c.doc_stamps_per_100_usd)],
+      [T("Tỷ lệ đặt cọc", "Deposit rate"), fmtPct(c.deposit_pct)],
+      [T("Số tiền tối thiểu", "Minimum amount"), fmtUsdAmount(c.deposit_min_usd)],
+      [T("Số tiền cố định", "Flat amount"), fmtUsdAmount(c.deposit_flat_usd)],
+      [T("Thời điểm đặt cọc", "Deposit timing"), timing],
+      [T("Hoàn lại đặt cọc", "Deposit refundable"), refund],
+      [T("Thời hạn thanh toán", "Payment deadline"), hours],
+      [T("Giờ hết hạn thanh toán", "Payment deadline time"), textOrDash(c.payment_deadline_time)],
+      [T("Ngày hết hạn", "Deadline day"), day],
+      [T("Không tính cuối tuần / ngày lễ", "Weekends / holidays excluded"), excludes],
+      [T("Hình thức thanh toán", "Payment methods"), fmtPaymentMethods(c.payment_methods)],
+      [T("Thuế tem (documentary stamps)", "Documentary stamps (doc stamps)"), fmtDocStamps(c.doc_stamps_per_100_usd)],
     ];
     const table = `<div class="table-wrap"><table class="kv rules-table">
-      ${rows.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${v === "—" ? "—" : (k === "Hình thức thanh toán" || k === "Thuế tem (documentary stamps)" || k === "Thời điểm đặt cọc" || k === "Hoàn lại đặt cọc" || k === "Ngày hết hạn" || k === "Không tính cuối tuần / ngày lễ" || k === "Thời hạn thanh toán" ? escapeHtml(v) : v)}</td></tr>`).join("")}
-      ${note ? `<tr><th>Ghi chú</th><td>${escapeHtml(note)}</td></tr>` : ""}
+      ${rows.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${v === "—" ? "—" : escapeHtml(v)}</td></tr>`).join("")}
+      ${note ? `<tr><th>${T("Ghi chú", "Notes")}</th><td>${escapeHtml(note)}</td></tr>` : ""}
     </table></div>`;
-    // Amounts from fmtUsdAmount are already safe ($ and digits). Timing/methods need escape — handled above.
     const enParts = [];
     if (!isMissing(c.deposit_rules)) enParts.push(`<p>${escapeHtml(c.deposit_rules)}</p>`);
-    if (!isMissing(c.payment_deadline)) enParts.push(`<p><strong>Hạn thanh toán:</strong> ${escapeHtml(c.payment_deadline)}</p>`);
-    if (c.rules_source) enParts.push(`<p class="muted">Nguồn quy tắc: ${maybeLink(c.rules_source)}</p>`);
+    if (!isMissing(c.payment_deadline)) enParts.push(`<p><strong>${T("Hạn thanh toán:", "Payment deadline:")}</strong> ${escapeHtml(c.payment_deadline)}</p>`);
+    if (c.rules_source) enParts.push(`<p class="muted">${T("Nguồn quy tắc:", "Rules source:")} ${maybeLink(c.rules_source)}</p>`);
     const collapse = enParts.length
-      ? `<details class="rules-source"><summary>Văn bản gốc (tiếng Anh)</summary><div class="rules-en">${enParts.join("")}</div></details>`
+      ? `<details class="rules-source"><summary>${T("Văn bản gốc (tiếng Anh)", "Original text from the source")}</summary><div class="rules-en">${enParts.join("")}</div></details>`
       : "";
     const hasAny = rows.some(([, v]) => v && v !== "—") || note || enParts.length;
     if (!hasAny) {
-      return `<p class="pill-wait">Quy định đặt cọc đang cập nhật cho quận này. Kiểm tra FAQ trên trang đấu giá chính thức.</p>`;
+      return `<p class="pill-wait">${T("Quy định đặt cọc đang cập nhật cho quận này. Kiểm tra FAQ trên trang đấu giá chính thức.", "Deposit rules for this county are being updated. Check the FAQ on the official auction site.")}</p>`;
     }
     return table + collapse;
   }
@@ -545,27 +603,28 @@
     const active = c.upcoming_active_listings_90d;
     const listed = c.upcoming_listed_90d;
     if (!sales.length && !days) {
-      return `<p class="muted">Chưa có phiên trong 90 ngày tới.</p>`;
+      return `<p class="muted">${T("Chưa có phiên trong 90 ngày tới.", "No sales in the next 90 days.")}</p>`;
     }
+    const H = { date: T("Ngày", "Date"), time: T("Giờ", "Time"), open: T("Đang mở", "Open"), listed: T("Đã liệt kê", "Listed"), source: T("Nguồn", "Source") };
     const totals = [];
-    if (days) totals.push(`<strong>${days}</strong> ngày bán`);
-    if (active != null) totals.push(`<strong>${active}</strong> tài sản đang mở`);
-    if (listed != null) totals.push(`<strong>${listed}</strong> mục đã liệt kê`);
+    if (days) totals.push(`<strong>${days}</strong> ${T("ngày bán", days === 1 ? "sale day" : "sale days")}`);
+    if (active != null) totals.push(`<strong>${active}</strong> ${T("tài sản đang mở", "open properties")}`);
+    if (listed != null) totals.push(`<strong>${listed}</strong> ${T("mục đã liệt kê", "listed items")}`);
     const rows = sales.map((ev) => {
       const time = formatSaleTime(ev.time, ev.time_is_assumed) || "—";
       const src = saleSourceLabel(ev.source);
       return `<tr>
-        <td><a href="lich.html?date=${encodeURIComponent(ev.date)}">${escapeHtml(fmtDate(ev.date))}</a></td>
-        <td>${escapeHtml(time)}</td>
-        <td>${ev.active_count == null || Number.isNaN(ev.active_count) ? "—" : ev.active_count}</td>
-        <td>${ev.listed_count == null || Number.isNaN(ev.listed_count) ? "—" : ev.listed_count}</td>
-        <td>${src ? escapeHtml(src) : "—"}</td>
+        <td data-label="${H.date}"><a href="lich.html?date=${encodeURIComponent(ev.date)}">${escapeHtml(fmtDate(ev.date))}</a></td>
+        <td data-label="${H.time}">${escapeHtml(time)}</td>
+        <td data-label="${H.open}">${ev.active_count == null || Number.isNaN(ev.active_count) ? "—" : ev.active_count}</td>
+        <td data-label="${H.listed}">${ev.listed_count == null || Number.isNaN(ev.listed_count) ? "—" : ev.listed_count}</td>
+        <td data-label="${H.source}">${src ? escapeHtml(src) : "—"}</td>
       </tr>`;
     }).join("");
     return `
-      ${totals.length ? `<p class="sale-totals">${totals.join(" · ")} trong 90 ngày tới.</p>` : ""}
-      ${sales.length ? `<div class="table-wrap"><table class="sale-schedule">
-        <thead><tr><th>Ngày</th><th>Giờ</th><th>Đang mở</th><th>Đã liệt kê</th><th>Nguồn</th></tr></thead>
+      ${totals.length ? `<p class="sale-totals">${totals.join(" · ")} ${T("trong 90 ngày tới.", "in the next 90 days.")}</p>` : ""}
+      ${sales.length ? `<div class="table-wrap"><table class="sale-schedule stack">
+        <thead><tr><th>${H.date}</th><th>${H.time}</th><th>${H.open}</th><th>${H.listed}</th><th>${H.source}</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>` : ""}`;
   }
@@ -726,20 +785,24 @@
     const link = (href, id, label) =>
       `<a href="${href}" ${active === id ? 'aria-current="page"' : ""}>${label}</a>`;
     return `
-      <a class="skip" href="#main">Bỏ qua điều hướng</a>
+      <a class="skip" href="#main">${T("Bỏ qua điều hướng", "Skip navigation")}</a>
       <div class="wrap header-inner">
         <a class="brand" href="index.html">
           <span class="brand-mark">BĐS</span>
           <span><span class="brand-name">${SITE_NAME}</span>
           <span class="brand-sub">${SITE_HOST}</span></span>
         </a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Mở menu">☰</button>
+        <div class="lang-switch" role="group" aria-label="${T("Ngôn ngữ", "Language")}">
+          <button type="button" data-lang="vi" lang="vi" aria-pressed="${EN ? "false" : "true"}" title="Tiếng Việt">VI</button>
+          <button type="button" data-lang="en" lang="en" aria-pressed="${EN ? "true" : "false"}" title="English">EN</button>
+        </div>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-label="${T("Mở menu", "Open menu")}">☰</button>
         <nav class="main-nav">
-          ${link("index.html", "home", "Trang chủ")}
-          ${link("tai-san.html", "listings", "Tài sản")}
-          ${link("lich.html", "calendar", "Lịch")}
-          ${link("ket-qua.html", "results", "Kết quả")}
-          ${link("giao-duc.html", "education", "Hướng dẫn")}
+          ${link("index.html", "home", T("Trang chủ", "Home"))}
+          ${link("tai-san.html", "listings", T("Tài sản", "Properties"))}
+          ${link("lich.html", "calendar", T("Lịch", "Calendar"))}
+          ${link("ket-qua.html", "results", T("Kết quả", "Results"))}
+          ${link("giao-duc.html", "education", T("Hướng dẫn", "Guide"))}
         </nav>
       </div>
       <div class="coverage-bar"><div class="wrap" id="coverage-text"></div></div>`;
@@ -751,19 +814,19 @@
         <div>
           <h3>${SITE_NAME}</h3>
           <p class="site-domain"><a href="${SITE_ORIGIN}">${SITE_HOST}</a></p>
-          <p>Danh sách chứng thư thuế (tax deed) tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando), bằng tiếng Việt.</p>
+          <p>${T("Danh sách chứng thư thuế (tax deed) tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando), bằng tiếng Việt.", "Tax deed listings in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando), Florida.")}</p>
         </div>
         <div>
-          <h3>Khám phá</h3>
+          <h3>${T("Khám phá", "Explore")}</h3>
           <ul>
-            <li><a href="tai-san.html">Danh sách tài sản</a></li>
-            <li><a href="lich.html">Lịch đấu giá</a></li>
-            <li><a href="ket-qua.html">Kết quả đấu giá</a></li>
-            <li><a href="giao-duc.html">Hướng dẫn ngắn</a></li>
+            <li><a href="tai-san.html">${T("Danh sách tài sản", "Property listings")}</a></li>
+            <li><a href="lich.html">${T("Lịch đấu giá", "Auction calendar")}</a></li>
+            <li><a href="ket-qua.html">${T("Kết quả đấu giá", "Auction results")}</a></li>
+            <li><a href="giao-duc.html">${T("Hướng dẫn ngắn", "Quick guide")}</a></li>
           </ul>
         </div>
         <div>
-          <h3>Khu vực</h3>
+          <h3>${T("Khu vực", "Areas")}</h3>
           <ul>
             <li><a href="tai-san.html?county=pinellas">Pinellas</a></li>
             <li><a href="tai-san.html?county=hillsborough">Hillsborough</a></li>
@@ -773,18 +836,17 @@
           </ul>
         </div>
         <div>
-          <h3>Nguồn</h3>
+          <h3>${T("Nguồn", "Sources")}</h3>
           <ul>
-            <li>Dữ liệu: Florida Tax Deeds Researcher</li>
-            <li>Nền tảng đấu giá của từng quận</li>
-            <li>Văn phòng thẩm định tài sản (Property Appraiser)</li>
+            <li>${T("Dữ liệu: Florida Tax Deeds Researcher", "Data: Florida Tax Deeds Researcher")}</li>
+            <li>${T("Nền tảng đấu giá của từng quận", "Each county's auction platform")}</li>
+            <li>${T("Văn phòng thẩm định tài sản (Property Appraiser)", "County Property Appraiser offices")}</li>
           </ul>
         </div>
       </div>
       <div class="wrap legal">
-        Thông tin trên trang chỉ mang tính tham khảo, có thể thay đổi bất kỳ lúc nào, và <strong>không phải lời khuyên pháp lý, thuế, hay đầu tư</strong>.
-        Hãy tự kiểm tra trên trang đấu giá chính thức của quận và hồ sơ công trước khi đặt cọc hoặc trả giá.
-        Một số quyền thế chấp, thuế liên bang, hoặc nghĩa vụ khác có thể vẫn còn sau khi mua chứng thư thuế.
+        ${T("Thông tin trên trang chỉ mang tính tham khảo, có thể thay đổi bất kỳ lúc nào, và <strong>không phải lời khuyên pháp lý, thuế, hay đầu tư</strong>. Hãy tự kiểm tra trên trang đấu giá chính thức của quận và hồ sơ công trước khi đặt cọc hoặc trả giá. Một số quyền thế chấp, thuế liên bang, hoặc nghĩa vụ khác có thể vẫn còn sau khi mua chứng thư thuế.",
+          "The information on this site is for reference only, may change at any time, and is <strong>not legal, tax or investment advice</strong>. Check the county's official auction site and public records yourself before placing a deposit or bidding. Some liens, federal taxes or other obligations may remain after you buy a tax deed.")}
       </div>`;
   }
 
@@ -798,15 +860,30 @@
     if (!el) return;
     const sample = state.listings.some((l) => l.is_sample) || (state.auctions && state.auctions.is_sample);
     if (sample) {
-      el.innerHTML = `<span><strong>Dữ liệu mẫu</strong> — chỉ dùng để xem giao diện, chưa phải danh sách thật.</span><span>${lastUpdatedLabel()}</span>`;
+      el.innerHTML = `<span><strong>${T("Dữ liệu mẫu", "Sample data")}</strong> — ${T("chỉ dùng để xem giao diện, chưa phải danh sách thật.", "for previewing the layout only, not real listings.")}</span><span>${lastUpdatedLabel()}</span>`;
       return;
     }
     const n = (state.auctions && state.auctions.listing_count) || state.listings.length;
     const upcomingN = state.listings.filter((l) => isUpcoming(l) && l.sale_date && l.sale_date >= todayISO()).length;
-    el.innerHTML = `<span>${n.toLocaleString("vi-VN")} tài sản tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando) · ${upcomingN.toLocaleString("vi-VN")} đang mở.</span><span>Cập nhật ${lastUpdatedLabel()}</span>`;
+    el.innerHTML = EN
+      ? `<span>${n.toLocaleString(LOCALE)} properties in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando) · ${upcomingN.toLocaleString(LOCALE)} open.</span><span>Updated ${lastUpdatedLabel()}</span>`
+      : `<span>${n.toLocaleString(LOCALE)} tài sản tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando) · ${upcomingN.toLocaleString(LOCALE)} đang mở.</span><span>Cập nhật ${lastUpdatedLabel()}</span>`;
+  }
+
+  function setLang(next) {
+    try { localStorage.setItem(STORAGE_LANG, next); } catch (_) { /* ignore */ }
+    const url = new URL(location.href);
+    url.searchParams.delete("lang");
+    location.replace(url.toString());
+  }
+  function bindLang() {
+    $$(".lang-switch [data-lang]").forEach((b) => {
+      b.addEventListener("click", () => { if (b.dataset.lang !== LANG) setLang(b.dataset.lang); });
+    });
   }
 
   function bindNav() {
+    bindLang();
     const header = $(".site-header");
     const btn = $(".nav-toggle");
     if (!header || !btn) return;
@@ -825,8 +902,8 @@
 
   function cardHTML(l) {
     const img = l.image
-      ? `<img src="${l.image}" alt="Ảnh trên không thửa ${l.parcel_id || ""}">`
-      : `<div class="ph-label">${areaLabel(l.county_slug || l.county)} · ${PROP_TYPE_LABEL[l.property_type] || "Tài sản"}</div>`;
+      ? `<img src="${l.image}" alt="${T("Ảnh trên không thửa", "Aerial photo of parcel")} ${l.parcel_id || ""}">`
+      : `<div class="ph-label">${areaLabel(l.county_slug || l.county)} · ${PROP_TYPE_LABEL[l.property_type] || T("Tài sản", "Property")}</div>`;
     const loc = [isUnincorporated(l) || l.city ? displayCity(l) : null, areaLabel(l.county_slug || l.county)].filter((x) => x && x !== "—").join(" · ");
     return `<a class="prop-card" href="chi-tiet.html?id=${encodeURIComponent(l.listing_id)}">
       <div class="prop-photo">${img}</div>
@@ -834,9 +911,9 @@
         ${badgeRow(l)}
         <div class="prop-addr">${escapeHtml(displayAddress(l, { short: true }))}</div>
         <div class="prop-meta">${escapeHtml(loc)} · ${fmtDateTime(l.sale_date, l.sale_time, l.time_is_assumed)}</div>
-        <div class="prop-meta">Thửa (Parcel): ${escapeHtml(l.parcel_id || "—")}</div>
+        <div class="prop-meta">${T("Thửa (Parcel):", "Parcel:")} ${escapeHtml(l.parcel_id || "—")}</div>
         <div class="prop-bid">
-          <div><div class="label">${l.winning_bid != null && l.status === "sold" ? "Giá bán" : "Giá mở (Opening bid)"}</div>
+          <div><div class="label">${l.winning_bid != null && l.status === "sold" ? T("Giá bán", "Sold price") : T("Giá mở (Opening bid)", "Opening bid")}</div>
           <div class="amt">${fmtMoney(l.status === "sold" && l.winning_bid != null ? l.winning_bid : l.opening_bid)}</div></div>
         </div>
       </div>
@@ -845,7 +922,7 @@
 
   function escapeHtml(s) {
     return String(s == null ? "" : s)
-      .replace(/not found/ig, "chưa có")
+      .replace(/not found/ig, T("chưa có", "n/a"))
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
@@ -944,7 +1021,7 @@
         .filter((l) => !countySlug || l.county_slug === countySlug)
         .map((l) => l.city)
         .filter((c) => !isMissing(c))
-    ).sort((a, b) => prettyCity(a).localeCompare(prettyCity(b), "vi"));
+    ).sort((a, b) => prettyCity(a).localeCompare(prettyCity(b), EN ? "en" : "vi"));
     if (countySlug === "hernando") {
       const preferred = cities.filter((c) => prettyCity(c) === "Spring Hill");
       const rest = cities.filter((c) => prettyCity(c) !== "Spring Hill");
@@ -971,7 +1048,7 @@
       ? `<span class="pager-ellipsis">…</span>`
       : `<button type="button" class="pager-btn${n === page ? " is-current" : ""}" data-page="${n}" ${n === page ? "aria-current='page'" : ""}>${n}</button>`
     ).join("");
-    return `<nav class="pager" aria-label="Phân trang">${btn(page - 1, "Trước", page <= 1)}<span class="pager-pages">${mid}</span>${btn(page + 1, "Sau", page >= pages)}</nav>`;
+    return `<nav class="pager" aria-label="${T("Phân trang", "Pagination")}">${btn(page - 1, T("Trước", "Previous"), page <= 1)}<span class="pager-pages">${mid}</span>${btn(page + 1, T("Sau", "Next"), page >= pages)}</nav>`;
   }
   function bindPager(root, onPage) {
     $$(".pager [data-page]", root).forEach((b) => {
@@ -1003,11 +1080,11 @@
           ? ("tai-san.html?county=" + encodeURIComponent(area.slug) + "&status=upcoming")
           : ("ket-qua.html?county=" + encodeURIComponent(area.slug));
         const count = s.upcoming.length
-          ? (s.upcoming.length.toLocaleString("vi-VN") + " tài sản đang mở")
-          : "Chưa có phiên sắp tới";
-        const next = s.date ? ("Phiên tới: " + fmtDateTime(s.date, s.time, s.assumed)) : "Chỉ có kết quả đã qua";
+          ? (s.upcoming.length.toLocaleString(LOCALE) + T(" tài sản đang mở", " open properties"))
+          : T("Chưa có phiên sắp tới", "No upcoming sales");
+        const next = s.date ? (T("Phiên tới: ", "Next sale: ") + fmtDateTime(s.date, s.time, s.assumed)) : T("Chỉ có kết quả đã qua", "Past results only");
         const hint = area.slug === "hernando"
-          ? `<p class="area-hint">Hiện toàn bộ danh sách quận Hernando. Có thể lọc thành phố Spring Hill.</p>`
+          ? `<p class="area-hint">${T("Hiện toàn bộ danh sách quận Hernando. Có thể lọc thành phố Spring Hill.", "Shows all of Hernando County. You can filter to the city of Spring Hill.")}</p>`
           : "";
         return `<a class="area-card" href="${href}">
           <h2>${escapeHtml(area.label)}</h2>
@@ -1030,7 +1107,7 @@
           <a href="chi-tiet.html?id=${encodeURIComponent(l.listing_id)}">${escapeHtml(displayAddress(l, { short: true }))}</a>
           <span>${escapeHtml(areaLabel(l.county_slug))} · ${escapeHtml(fmtDateTime(l.sale_date, l.sale_time, l.time_is_assumed))} · ${fmtMoney(l.opening_bid)}</span>
         </li>`;
-      }).join("") : `<li>Hiện chưa có phiên đấu giá đang mở trong các khu vực này.</li>`;
+      }).join("") : `<li>${T("Hiện chưa có phiên đấu giá đang mở trong các khu vực này.", "There are no open auctions in these areas right now.")}</li>`;
     }
   }
 
@@ -1065,11 +1142,11 @@
         form.elements.status.value = opts.forceStatus;
       }
     }
-    fillSelect(form && form.elements.county, areaOptions(), "Tất cả khu vực");
+    fillSelect(form && form.elements.county, areaOptions(), T("Tất cả khu vực", "All areas"));
     if (form && params.get("county") && form.elements.county) form.elements.county.value = params.get("county");
     const refreshCities = () => {
       const slug = form && form.elements.county ? form.elements.county.value : "";
-      fillSelect(form && form.elements.city, citiesFor(slug).map((c) => ({ value: c, label: prettyCity(c) })), "Tất cả thành phố");
+      fillSelect(form && form.elements.city, citiesFor(slug).map((c) => ({ value: c, label: prettyCity(c) })), T("Tất cả thành phố", "All cities"));
       if (params.get("city") && form.elements.city && !form.elements.city.value) form.elements.city.value = params.get("city");
     };
     refreshCities();
@@ -1088,30 +1165,34 @@
       const slice = list.slice(start, start + PAGE_SIZE);
       if (countEl) {
         countEl.textContent = list.length
-          ? `${list.length.toLocaleString("vi-VN")} tài sản · trang ${page}/${pages}`
-          : "0 tài sản";
+          ? T(`${list.length.toLocaleString(LOCALE)} tài sản · trang ${page}/${pages}`, `${list.length.toLocaleString(LOCALE)} ${list.length === 1 ? "property" : "properties"} · page ${page} of ${pages}`)
+          : T("0 tài sản", "0 properties");
       }
       if (!resultEl) return;
       if (!list.length) {
-        resultEl.innerHTML = `<div class="empty">Không tìm thấy tài sản phù hợp bộ lọc. Thử xóa bớt điều kiện.</div>`;
+        resultEl.innerHTML = `<div class="empty">${T("Không tìm thấy tài sản phù hợp bộ lọc. Thử xóa bớt điều kiện.", "No properties match these filters. Try removing some of them.")}</div>`;
         return;
       }
       let body;
       if (view === "table") {
-        body = `<div class="table-wrap"><table class="data">
+        const H = {
+          addr: T("Địa chỉ", "Address"), county: T("Quận", "County"), type: T("Loại", "Type"), date: T("Ngày", "Date"),
+          bid: T("Giá mở", "Opening bid"), assessed: T("Giá thẩm định", "Assessed value"), status: T("Trạng thái", "Status"),
+        };
+        body = `<div class="table-wrap"><table class="data stack">
           <thead><tr>
-            <th>Địa chỉ</th><th>Quận</th><th>Loại</th><th>Ngày</th>
-            <th>Giá mở</th><th>Giá thẩm định</th><th>Trạng thái</th>
+            <th>${H.addr}</th><th>${H.county}</th><th>${H.type}</th><th>${H.date}</th>
+            <th>${H.bid}</th><th>${H.assessed}</th><th>${H.status}</th>
           </tr></thead>
           <tbody>${slice.map((l) => `<tr>
-            <td><a href="chi-tiet.html?id=${encodeURIComponent(l.listing_id)}">${escapeHtml(displayAddress(l, { short: true }))}</a><div class="muted">${escapeHtml(textOrDash(l.parcel_id) === "—" ? "" : l.parcel_id)}</div></td>
-            <td>${escapeHtml(textOrDash(l.county))}<div class="muted">${escapeHtml(displayCity(l))}</div></td>
-            <td>${escapeHtml(PROP_TYPE_LABEL[l.property_type] || (isMissing(l.property_type) ? "—" : l.property_type))}<div class="muted">${escapeHtml(TYPE_LABEL[l.auction_type] || "")}</div></td>
-            <td>${fmtDateTime(l.sale_date, l.sale_time, l.time_is_assumed)}</td>
-            <td>${fmtMoney(l.opening_bid)}</td>
-            <td>${fmtMoney(l.assessed_value)}</td>
-            <td><span class="badge ${statusClass(l.status)}">${STATUS_LABEL[l.status] || textOrDash(l.status)}</span>
-              ${l.status === "sold" && l.winning_bid != null ? "<div class='muted'>Bán: " + fmtMoney(l.winning_bid) + "</div>" : ""}</td>
+            <td data-label="${H.addr}"><a href="chi-tiet.html?id=${encodeURIComponent(l.listing_id)}">${escapeHtml(displayAddress(l, { short: true }))}</a><div class="muted">${escapeHtml(textOrDash(l.parcel_id) === "—" ? "" : l.parcel_id)}</div></td>
+            <td data-label="${H.county}">${escapeHtml(textOrDash(l.county))}<div class="muted">${escapeHtml(displayCity(l))}</div></td>
+            <td data-label="${H.type}">${escapeHtml(PROP_TYPE_LABEL[l.property_type] || (isMissing(l.property_type) ? "—" : l.property_type))}<div class="muted">${escapeHtml(TYPE_LABEL[l.auction_type] || "")}</div></td>
+            <td data-label="${H.date}">${fmtDateTime(l.sale_date, l.sale_time, l.time_is_assumed)}</td>
+            <td data-label="${H.bid}">${fmtMoney(l.opening_bid)}</td>
+            <td data-label="${H.assessed}">${fmtMoney(l.assessed_value)}</td>
+            <td data-label="${H.status}"><span class="badge ${statusClass(l.status)}">${STATUS_LABEL[l.status] || textOrDash(l.status)}</span>
+              ${l.status === "sold" && l.winning_bid != null ? "<div class='muted'>" + T("Bán: ", "Sold: ") + fmtMoney(l.winning_bid) + "</div>" : ""}</td>
           </tr>`).join("")}</tbody></table></div>`;
       } else {
         body = `<div class="card-grid">${slice.map(cardHTML).join("")}</div>`;
@@ -1170,13 +1251,13 @@
       const evs = eventsByDate[iso] || [];
       if (!evs.length) return "";
       return `<div class="sale-day-events">
-        <h3>Lịch chính thức</h3>
+        <h3>${T("Lịch chính thức", "Official schedule")}</h3>
         <ul>${evs.map((ev) => {
           const time = formatSaleTime(ev.time, ev.time_is_assumed);
           const src = saleSourceLabel(ev.source);
           const counts = [
-            ev.active_count != null && !Number.isNaN(ev.active_count) ? ev.active_count + " đang mở" : null,
-            ev.listed_count != null && !Number.isNaN(ev.listed_count) ? ev.listed_count + " mục đã liệt kê" : null,
+            ev.active_count != null && !Number.isNaN(ev.active_count) ? ev.active_count + T(" đang mở", " open") : null,
+            ev.listed_count != null && !Number.isNaN(ev.listed_count) ? ev.listed_count + T(" mục đã liệt kê", " listed items") : null,
           ].filter(Boolean).join(" · ");
           return `<li>
             <a href="quan.html?slug=${encodeURIComponent(ev.slug)}"><strong>${escapeHtml(areaLabel(ev.slug || ev.county))}</strong></a>
@@ -1193,6 +1274,10 @@
     const listEl = $("#cal-listings");
 
     const monthName = (y, m) => {
+      if (EN) {
+        const full = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        return `${full[m]} ${y}`;
+      }
       const names = ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6",
         "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"];
       return `${names[m]} ${y}`;
@@ -1202,7 +1287,7 @@
     const renderList = (iso) => {
       if (!listEl) return;
       if (!iso) {
-        listEl.innerHTML = `<p class="muted">Chọn một ngày trên lịch để xem tài sản.</p>`;
+        listEl.innerHTML = `<p class="muted">${T("Chọn một ngày trên lịch để xem tài sản.", "Pick a day on the calendar to see its properties.")}</p>`;
         return;
       }
       const rows = sortListings(byDate[iso] || [], "county-asc");
@@ -1211,13 +1296,13 @@
       if (dayPage > pages) dayPage = pages;
       const slice = rows.slice((dayPage - 1) * PAGE_SIZE, dayPage * PAGE_SIZE);
       const titleBits = rows.length
-        ? `${rows.length.toLocaleString("vi-VN")} tài sản trong dữ liệu`
-        : (evs.length ? "theo lịch quận" : "");
+        ? T(`${rows.length.toLocaleString(LOCALE)} tài sản trong dữ liệu`, `${rows.length.toLocaleString(LOCALE)} ${rows.length === 1 ? "property" : "properties"} in the data`)
+        : (evs.length ? T("theo lịch quận", "per county schedule") : "");
       const head = `<h2>${fmtDate(iso)}${titleBits ? " · " + titleBits : ""}</h2>` + officialSummaryHTML(iso);
       if (!rows.length) {
         listEl.innerHTML = head + (evs.length
-          ? `<div class="empty">Chưa có chi tiết từng tài sản cho ngày này. Xem lịch chính thức ở trên hoặc trang quận.</div>`
-          : `<div class="empty">Không có tài sản trong dữ liệu cho ngày này.</div>`);
+          ? `<div class="empty">${T("Chưa có chi tiết từng tài sản cho ngày này. Xem lịch chính thức ở trên hoặc trang quận.", "No property details for this day yet. See the official schedule above or the county page.")}</div>`
+          : `<div class="empty">${T("Không có tài sản trong dữ liệu cho ngày này.", "No properties in the data for this day.")}</div>`);
         return;
       }
       listEl.innerHTML = head + `<div class="card-grid">${slice.map(cardHTML).join("")}</div>` + pagerHTML(dayPage, pages, rows.length);
@@ -1229,7 +1314,7 @@
       const first = new Date(year, month, 1);
       const startDow = first.getDay(); // 0 Sun
       const days = new Date(year, month + 1, 0).getDate();
-      const dow = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+      const dow = EN ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
       let html = dow.map((d) => `<div class="cal-dow">${d}</div>`).join("");
       for (let i = 0; i < startDow; i++) html += `<div class="cal-day empty"></div>`;
       for (let d = 1; d <= days; d++) {
@@ -1242,18 +1327,21 @@
         const today = iso === todayISO();
         const sel = iso === selected;
         let countLabel = "";
+        let badgeN = 0;
         if (evs.length) {
-          const q = evs.length > 1 ? evs.length + " quận · " : "";
+          const q = evs.length > 1 ? evs.length + T(" quận · ", " counties · ") : "";
           const bits = [];
-          if (offActive) bits.push(offActive + " đang mở");
-          if (offListed) bits.push(offListed + " mục");
-          countLabel = q + (bits.join(" · ") || (evs.length + " phiên"));
+          if (offActive) bits.push(offActive + T(" đang mở", " open"));
+          if (offListed) bits.push(offListed + T(" mục", " items"));
+          countLabel = q + (bits.join(" · ") || (evs.length + T(" phiên", evs.length === 1 ? " sale" : " sales")));
+          badgeN = offActive || offListed || n || evs.length;
         } else if (n) {
-          countLabel = (activeN ? activeN + " đang mở · " : "") + n + " mục";
+          countLabel = (activeN ? activeN + T(" đang mở · ", " open · ") : "") + n + T(" mục", " items");
+          badgeN = n;
         }
-        html += `<button type="button" class="cal-day${today ? " today" : ""}${sel ? " selected" : ""}${evs.length && !n ? " official-only" : ""}" data-date="${iso}">
+        html += `<button type="button" aria-label="${escapeHtml(fmtDate(iso) + (countLabel ? " — " + countLabel : ""))}" class="cal-day${today ? " today" : ""}${sel ? " selected" : ""}${evs.length && !n ? " official-only" : ""}" data-date="${iso}">
           <span class="cal-num">${d}</span>
-          ${countLabel ? `<span class="cal-count${iso < todayISO() ? " past" : ""}">${countLabel}</span>` : ""}
+          ${countLabel ? `<span class="cal-count${iso < todayISO() ? " past" : ""}">${countLabel}</span><span class="cal-badge${iso < todayISO() ? " past" : ""}" aria-hidden="true">${badgeN}</span>` : ""}
         </button>`;
       }
       grid.innerHTML = html;
@@ -1263,6 +1351,9 @@
           dayPage = 1;
           render();
           renderList(selected);
+          if (listEl && window.matchMedia("(max-width: 700px)").matches) {
+            listEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
         });
       });
     };
@@ -1284,7 +1375,7 @@
     const root = $("#detail-root");
     if (!root) return;
     if (!l) {
-      root.innerHTML = `<div class="empty">Không tìm thấy tài sản. <a href="tai-san.html">Quay lại danh sách</a>.</div>`;
+      root.innerHTML = `<div class="empty">${T("Không tìm thấy tài sản.", "Property not found.")} <a href="tai-san.html">${T("Quay lại danh sách", "Back to the list")}</a>.</div>`;
       return;
     }
     l = await loadFullListing(l);
@@ -1296,63 +1387,63 @@
       <div class="page-head">
         ${badgeRow(l)}
         <h1>${escapeHtml(displayAddress(l))}</h1>
-        <p>${escapeHtml(displayCity(l) === "—" ? areaLabel(l.county_slug || l.county) : displayCity(l) + " · " + areaLabel(l.county_slug || l.county))} · Thửa ${escapeHtml(textOrDash(l.parcel_id))}</p>
+        <p>${escapeHtml(displayCity(l) === "—" ? areaLabel(l.county_slug || l.county) : displayCity(l) + " · " + areaLabel(l.county_slug || l.county))} · ${T("Thửa", "Parcel")} ${escapeHtml(textOrDash(l.parcel_id))}</p>
       </div>
       <div class="detail-grid">
         <div>
-          <div class="detail-hero">${img ? `<img src="${img}" alt="Ảnh trên không">` : `<div class="ph">Chưa có ảnh trên không cho thửa này</div>`}</div>
-          <h2>Thông tin tài sản</h2>
+          <div class="detail-hero">${img ? `<img src="${img}" alt="${T("Ảnh trên không", "Aerial photo")}">` : `<div class="ph">${T("Chưa có ảnh trên không cho thửa này", "No aerial photo for this parcel yet")}</div>`}</div>
+          <h2>${T("Thông tin tài sản", "Property details")}</h2>
           <table class="kv">
-            <tr><th>Mã thửa (Parcel ID)</th><td>${escapeHtml(l.parcel_id || "—")}</td></tr>
-            <tr><th>Địa chỉ</th><td>${escapeHtml(displayAddress(l))}</td></tr>
-            <tr><th>Thành phố</th><td>${escapeHtml(displayCity(l))}${l.zip ? " · " + escapeHtml(l.zip) : ""}</td></tr>
-            <tr><th>Quận (County)</th><td><a href="quan.html?slug=${encodeURIComponent(l.county_slug)}">${escapeHtml(l.county || "")}</a></td></tr>
-            <tr><th>Loại đấu giá</th><td>${escapeHtml(TYPE_LABEL[l.auction_type] || l.auction_type)}</td></tr>
-            <tr><th>Loại tài sản</th><td>${escapeHtml(PROP_TYPE_LABEL[l.property_type] || textOrDash(l.property_type))}</td></tr>
-            <tr><th>Mục đích sử dụng (Land use)</th><td>${escapeHtml(textOrDash(l.land_use))}${l.dor_code ? " · DOR " + escapeHtml(l.dor_code) : ""}</td></tr>
-            <tr><th>Diện tích (Acres)</th><td>${l.acres != null ? escapeHtml(String(l.acres)) : "—"}</td></tr>
-            <tr><th>Phòng ngủ / phòng tắm</th><td>${l.beds != null || l.baths != null ? `${l.beds ?? "—"} / ${l.baths ?? "—"}` : "—"}</td></tr>
-            <tr><th>Diện tích sàn (Sq ft)</th><td>${l.sqft != null ? Number(l.sqft).toLocaleString("en-US") : "—"}</td></tr>
-            <tr><th>Miễn thuế nhà ở (Homestead)</th><td>${escapeHtml(textOrDash(l.homestead))}</td></tr>
-            <tr><th>Số hồ sơ (Case)</th><td>${escapeHtml(textOrDash(l.case_no))}</td></tr>
-            <tr><th>Số chứng nhận thuế (Certificate)</th><td>${escapeHtml(textOrDash(l.certificate_no))}</td></tr>
-            ${l.lat != null && l.lon != null ? `<tr><th>Tọa độ</th><td>${l.lat}, ${l.lon}</td></tr>` : ""}
-            ${l.buyer_type ? `<tr><th>Người mua</th><td>${escapeHtml(l.buyer_type)}</td></tr>` : ""}
+            <tr><th>${T("Mã thửa (Parcel ID)", "Parcel ID")}</th><td>${escapeHtml(l.parcel_id || "—")}</td></tr>
+            <tr><th>${T("Địa chỉ", "Address")}</th><td>${escapeHtml(displayAddress(l))}</td></tr>
+            <tr><th>${T("Thành phố", "City")}</th><td>${escapeHtml(displayCity(l))}${l.zip ? " · " + escapeHtml(l.zip) : ""}</td></tr>
+            <tr><th>${T("Quận (County)", "County")}</th><td><a href="quan.html?slug=${encodeURIComponent(l.county_slug)}">${escapeHtml(l.county || "")}</a></td></tr>
+            <tr><th>${T("Loại đấu giá", "Auction type")}</th><td>${escapeHtml(TYPE_LABEL[l.auction_type] || l.auction_type)}</td></tr>
+            <tr><th>${T("Loại tài sản", "Property type")}</th><td>${escapeHtml(PROP_TYPE_LABEL[l.property_type] || textOrDash(l.property_type))}</td></tr>
+            <tr><th>${T("Mục đích sử dụng (Land use)", "Land use")}</th><td>${escapeHtml(textOrDash(l.land_use))}${l.dor_code ? " · DOR " + escapeHtml(l.dor_code) : ""}</td></tr>
+            <tr><th>${T("Diện tích (Acres)", "Acres")}</th><td>${l.acres != null ? escapeHtml(String(l.acres)) : "—"}</td></tr>
+            <tr><th>${T("Phòng ngủ / phòng tắm", "Beds / baths")}</th><td>${l.beds != null || l.baths != null ? `${l.beds ?? "—"} / ${l.baths ?? "—"}` : "—"}</td></tr>
+            <tr><th>${T("Diện tích sàn (Sq ft)", "Square feet")}</th><td>${l.sqft != null ? Number(l.sqft).toLocaleString("en-US") : "—"}</td></tr>
+            <tr><th>${T("Miễn thuế nhà ở (Homestead)", "Homestead")}</th><td>${escapeHtml(textOrDash(l.homestead))}</td></tr>
+            <tr><th>${T("Số hồ sơ (Case)", "Case number")}</th><td>${escapeHtml(textOrDash(l.case_no))}</td></tr>
+            <tr><th>${T("Số chứng nhận thuế (Certificate)", "Tax certificate number")}</th><td>${escapeHtml(textOrDash(l.certificate_no))}</td></tr>
+            ${l.lat != null && l.lon != null ? `<tr><th>${T("Tọa độ", "Coordinates")}</th><td>${l.lat}, ${l.lon}</td></tr>` : ""}
+            ${l.buyer_type ? `<tr><th>${T("Người mua", "Buyer")}</th><td>${escapeHtml(l.buyer_type)}</td></tr>` : ""}
 
           </table>
-          ${coverageHTML(l.coverage_codes || l.coverage_note_code, { title: "Ghi chú dữ liệu" })}
-          <p class="disclaimer">Số liệu được tổng hợp từ nền tảng đấu giá và văn phòng thẩm định. Luôn đối chiếu lại trên trang chính thức trước khi hành động. Đây không phải lời khuyên pháp lý.</p>
+          ${coverageHTML(l.coverage_codes || l.coverage_note_code, { title: T("Ghi chú dữ liệu", "Data notes") })}
+          <p class="disclaimer">${T("Số liệu được tổng hợp từ nền tảng đấu giá và văn phòng thẩm định. Luôn đối chiếu lại trên trang chính thức trước khi hành động. Đây không phải lời khuyên pháp lý.", "Figures are compiled from the auction platform and the property appraiser. Always verify them on the official site before acting. This is not legal advice.")}</p>
         </div>
         <aside class="side-card">
-          <h3>${l.status === "sold" && l.winning_bid != null ? "Giá bán" : "Giá mở (Opening bid)"}</h3>
+          <h3>${l.status === "sold" && l.winning_bid != null ? T("Giá bán", "Sold price") : T("Giá mở (Opening bid)", "Opening bid")}</h3>
           <p class="big-bid">${fmtMoney(l.status === "sold" && l.winning_bid != null ? l.winning_bid : l.opening_bid)}</p>
-          ${l.status === "sold" && l.winning_bid != null ? `<p class="muted">Giá mở: ${fmtMoney(l.opening_bid)}</p>` : ""}
+          ${l.status === "sold" && l.winning_bid != null ? `<p class="muted">${T("Giá mở:", "Opening bid:")} ${fmtMoney(l.opening_bid)}</p>` : ""}
           <table class="kv">
-            <tr><th>Giá thẩm định (Assessed)</th><td>${fmtMoney(l.assessed_value)}</td></tr>
-            <tr><th>Giá thị trường ước tính (Just value)</th><td>${fmtMoney(l.just_value)}</td></tr>
-            <tr><th>Ngày đấu giá</th><td>${fmtDateTime(l.sale_date, l.sale_time, l.time_is_assumed)}</td></tr>
-            <tr><th>Trạng thái</th><td><span class="badge ${statusClass(l.status)}">${STATUS_LABEL[l.status] || l.status}</span></td></tr>
-            <tr><th>Nền tảng</th><td>${escapeHtml(l.auction_platform || "—")}</td></tr>
-            <tr><th>Kiểm tra lần cuối</th><td>${escapeHtml(fmtChecked(l.last_checked))}</td></tr>
+            <tr><th>${T("Giá thẩm định (Assessed)", "Assessed value")}</th><td>${fmtMoney(l.assessed_value)}</td></tr>
+            <tr><th>${T("Giá thị trường ước tính (Just value)", "Just (market) value")}</th><td>${fmtMoney(l.just_value)}</td></tr>
+            <tr><th>${T("Ngày đấu giá", "Auction date")}</th><td>${fmtDateTime(l.sale_date, l.sale_time, l.time_is_assumed)}</td></tr>
+            <tr><th>${T("Trạng thái", "Status")}</th><td><span class="badge ${statusClass(l.status)}">${STATUS_LABEL[l.status] || l.status}</span></td></tr>
+            <tr><th>${T("Nền tảng", "Platform")}</th><td>${escapeHtml(l.auction_platform || "—")}</td></tr>
+            <tr><th>${T("Kiểm tra lần cuối", "Last checked")}</th><td>${escapeHtml(fmtChecked(l.last_checked))}</td></tr>
           </table>
           <div class="actions">
-            ${l.auction_link ? `<a class="btn btn-gold" href="${escapeHtml(l.auction_link)}" rel="noopener" target="_blank">Trang đấu giá của quận</a>` : ""}
+            ${l.auction_link ? `<a class="btn btn-gold" href="${escapeHtml(l.auction_link)}" rel="noopener" target="_blank">${T("Trang đấu giá của quận", "County auction page")}</a>` : ""}
             ${l.appraiser_url ? `<a class="btn btn-outline" href="${escapeHtml(l.appraiser_url)}" rel="noopener" target="_blank">Property Appraiser</a>` : ""}
-            <button type="button" class="btn btn-navy" id="watch-btn">${watching ? "Đang theo dõi — bỏ theo dõi" : "Theo dõi tài sản này"}</button>
-            <a class="btn btn-outline" href="thong-bao.html?county=${encodeURIComponent(l.county_slug)}">Nhận thông báo quận này</a>
+            <button type="button" class="btn btn-navy" id="watch-btn">${watching ? T("Đang theo dõi — bỏ theo dõi", "Watching — tap to unwatch") : T("Theo dõi tài sản này", "Watch this property")}</button>
+            <a class="btn btn-outline" href="thong-bao.html?county=${encodeURIComponent(l.county_slug)}">${T("Nhận thông báo quận này", "Get alerts for this county")}</a>
           </div>
-          <p class="muted" style="margin-top:10px">Tính năng theo dõi lưu trên trình duyệt (localStorage). Email thông báo thật sẽ được kết nối sau.</p>
+          <p class="muted" style="margin-top:10px">${T("Tính năng theo dõi lưu trên trình duyệt (localStorage). Email thông báo thật sẽ được kết nối sau.", "Watching is saved in your browser (localStorage). Real email alerts will be connected later.")}</p>
         </aside>
       </div>
       <div class="section rules-block">
-        <div class="section-head"><h2>Quy định đặt cọc &amp; thanh toán — ${escapeHtml(areaLabel(l.county_slug || l.county))}</h2></div>
+        <div class="section-head"><h2>${T("Quy định đặt cọc &amp; thanh toán", "Deposit &amp; payment rules")} — ${escapeHtml(areaLabel(l.county_slug || l.county))}</h2></div>
         ${rulesHTML(county)}
-        <p class="muted">Luôn đối chiếu với trang đấu giá chính thức của quận trước khi đặt cọc hoặc thanh toán. Đây không phải lời khuyên pháp lý.</p>
+        <p class="muted">${T("Luôn đối chiếu với trang đấu giá chính thức của quận trước khi đặt cọc hoặc thanh toán. Đây không phải lời khuyên pháp lý.", "Always check the county's official auction site before placing a deposit or paying. This is not legal advice.")}</p>
       </div>`;
     const btn = $("#watch-btn");
     btn && btn.addEventListener("click", () => {
       const on = toggleWatch(l.listing_id);
-      btn.textContent = on ? "Đang theo dõi — bỏ theo dõi" : "Theo dõi tài sản này";
+      btn.textContent = on ? T("Đang theo dõi — bỏ theo dõi", "Watching — tap to unwatch") : T("Theo dõi tài sản này", "Watch this property");
     });
   }
 
@@ -1364,8 +1455,8 @@
     grid.innerHTML = LOCAL_AREAS.map((area) => {
       const s = areaNextSale(area.slug);
       const line = s.upcoming.length
-        ? (s.upcoming.length + " đang mở · Phiên tới: " + fmtDate(s.date))
-        : "Chưa có phiên sắp tới";
+        ? (s.upcoming.length + T(" đang mở · Phiên tới: ", " open · Next sale: ") + fmtDate(s.date))
+        : T("Chưa có phiên sắp tới", "No upcoming sales");
       return `<a class="area-card" href="${s.upcoming.length ? "tai-san.html?county="+encodeURIComponent(area.slug)+"&status=upcoming" : "ket-qua.html?county="+encodeURIComponent(area.slug)}">
         <h2>${escapeHtml(area.label)}</h2>
         <p class="area-count">${escapeHtml(line)}</p>
@@ -1379,7 +1470,7 @@
     const root = $("#county-root");
     if (!root) return;
     if (!c) {
-      root.innerHTML = `<div class="empty">Không tìm thấy khu vực. <a href="index.html">Về trang chủ</a>.</div>`;
+      root.innerHTML = `<div class="empty">${T("Không tìm thấy khu vực.", "Area not found.")} <a href="index.html">${T("Về trang chủ", "Back to home")}</a>.</div>`;
       return;
     }
     document.title = `${areaLabel(c.slug || c.name)} — ${SITE_NAME}`;
@@ -1389,63 +1480,63 @@
     const tier = c.coverage_tier || (list.length ? "partial" : "calendar_only");
     const urlBlock = c.auction_url
       ? `${maybeLink(c.auction_url)}
-         <p class="muted">Nguồn URL: dữ liệu Researcher (counties.json).</p>`
-      : `<p class="pill-wait">Trang đấu giá đang cập nhật — chưa gắn URL vì chưa xác minh được.</p>`;
+         <p class="muted">${T("Nguồn URL: dữ liệu Researcher (counties.json).", "URL source: Researcher data (counties.json).")}</p>`
+      : `<p class="pill-wait">${T("Trang đấu giá đang cập nhật — chưa gắn URL vì chưa xác minh được.", "Auction page is being updated — no URL listed because it has not been verified.")}</p>`;
     const nextEv = (c.upcoming_sales_90d || []).find((ev) => ev.date === c.next_sale_date) || null;
     const nextSale = c.next_sale_date
       ? escapeHtml(fmtDateTime(c.next_sale_date, (nextEv && nextEv.time) || c.next_sale_time, nextEv && nextEv.time_is_assumed))
       : "—";
     const coverageNote = (!c.next_sale_date || c.next_sale_date < todayISO()) && !upcoming.length
-      ? `<div class="disclaimer" style="margin:12px 0 20px">Hiện chưa có phiên sắp tới tại ${escapeHtml(areaLabel(c.slug))}. Bên dưới là quy định và kết quả đã qua (nếu có).</div>`
+      ? `<div class="disclaimer" style="margin:12px 0 20px">${T(`Hiện chưa có phiên sắp tới tại ${escapeHtml(areaLabel(c.slug))}. Bên dưới là quy định và kết quả đã qua (nếu có).`, `There are no upcoming sales in ${escapeHtml(areaLabel(c.slug))} right now. Below are the rules and past results (if any).`)}</div>`
       : (c.slug === "hernando"
-        ? `<div class="disclaimer" style="margin:12px 0 20px">Khu vực <strong>Spring Hill (Hernando)</strong> hiện toàn bộ danh sách đấu giá của quận Hernando. Dùng bộ lọc thành phố nếu chỉ muốn xem Spring Hill.</div>`
+        ? `<div class="disclaimer" style="margin:12px 0 20px">${T("Khu vực <strong>Spring Hill (Hernando)</strong> hiện toàn bộ danh sách đấu giá của quận Hernando. Dùng bộ lọc thành phố nếu chỉ muốn xem Spring Hill.", "The <strong>Spring Hill (Hernando)</strong> area shows all auction listings for Hernando County. Use the city filter if you only want Spring Hill.")}</div>`
         : "");
     const listingSection = calendarOnly
-      ? `<div class="empty">Chưa có chi tiết từng tài sản cho quận ${escapeHtml(c.name)}. Hãy theo dõi trang đấu giá chính thức và lịch bên trên.</div>`
+      ? `<div class="empty">${T(`Chưa có chi tiết từng tài sản cho quận ${escapeHtml(c.name)}. Hãy theo dõi trang đấu giá chính thức và lịch bên trên.`, `No property-level details for ${escapeHtml(c.name)} County yet. Follow the official auction site and the schedule above.`)}</div>`
       : (upcoming.length
         ? `<div class="card-grid">${upcoming.slice(0, 24).map(cardHTML).join("")}</div>`
-          + (upcoming.length > 24 ? `<p><a href="tai-san.html?county=${encodeURIComponent(c.slug)}&status=upcoming">Xem tất cả ${upcoming.length} tài sản đang mở →</a></p>` : "")
-        : `<div class="empty">Chưa có tài sản đang mở trong dữ liệu hiện tại.</div>`);
+          + (upcoming.length > 24 ? `<p><a href="tai-san.html?county=${encodeURIComponent(c.slug)}&status=upcoming">${T(`Xem tất cả ${upcoming.length} tài sản đang mở →`, `See all ${upcoming.length} open properties →`)}</a></p>` : "")
+        : `<div class="empty">${T("Chưa có tài sản đang mở trong dữ liệu hiện tại.", "No open properties in the current data.")}</div>`);
     root.innerHTML = `
       <div class="page-head">
-        <p class="muted"><a href="index.html">← Về trang chủ</a></p>
+        <p class="muted"><a href="index.html">${T("← Về trang chủ", "← Back to home")}</a></p>
         <h1>${escapeHtml(areaLabel(c.slug || c.name))}</h1>
-        <p>${list.length} tài sản trong dữ liệu hiện tại${c.slug === "hernando" ? " · gồm toàn bộ quận Hernando" : ""}</p>
+        <p>${T(`${list.length} tài sản trong dữ liệu hiện tại`, `${list.length} ${list.length === 1 ? "property" : "properties"} in the current data`)}${c.slug === "hernando" ? T(" · gồm toàn bộ quận Hernando", " · includes all of Hernando County") : ""}</p>
       </div>
       ${coverageNote}
       <div class="detail-grid">
         <div>
-          <h2>Nền tảng và lịch</h2>
+          <h2>${T("Nền tảng và lịch", "Platform and schedule")}</h2>
           <table class="kv">
-            <tr><th>Nền tảng đấu giá</th><td>${escapeHtml(textOrDash(c.auction_platform))}</td></tr>
-            <tr><th>Hình thức</th><td>${escapeHtml(c.auction_method === "in_person" ? "Trực tiếp (in person)" : (c.auction_method === "online" ? "Trực tuyến (online)" : textOrDash(c.auction_method)))}</td></tr>
-            <tr><th>Trang đấu giá</th><td>${urlBlock}</td></tr>
-            <tr><th>Trang Clerk (chứng thư thuế)</th><td>${maybeLink(c.clerk_tax_deed_page)}</td></tr>
-            <tr><th>Phiên sắp tới</th><td>${nextSale}</td></tr>
-            <tr><th>Kiểm tra lần cuối</th><td>${escapeHtml(fmtChecked(c.last_checked))}</td></tr>
+            <tr><th>${T("Nền tảng đấu giá", "Auction platform")}</th><td>${escapeHtml(textOrDash(c.auction_platform))}</td></tr>
+            <tr><th>${T("Hình thức", "Format")}</th><td>${escapeHtml(c.auction_method === "in_person" ? T("Trực tiếp (in person)", "In person") : (c.auction_method === "online" ? T("Trực tuyến (online)", "Online") : textOrDash(c.auction_method)))}</td></tr>
+            <tr><th>${T("Trang đấu giá", "Auction page")}</th><td>${urlBlock}</td></tr>
+            <tr><th>${T("Trang Clerk (chứng thư thuế)", "Clerk tax deed page")}</th><td>${maybeLink(c.clerk_tax_deed_page)}</td></tr>
+            <tr><th>${T("Phiên sắp tới", "Next sale")}</th><td>${nextSale}</td></tr>
+            <tr><th>${T("Kiểm tra lần cuối", "Last checked")}</th><td>${escapeHtml(fmtChecked(c.last_checked))}</td></tr>
           </table>
-          <h2>Phiên gần đây</h2>
+          <h2>${T("Phiên gần đây", "Recent sales")}</h2>
           ${recentPastSalesHTML(c)}
-          <h2>Lịch 90 ngày tới</h2>
+          <h2>${T("Lịch 90 ngày tới", "Next 90 days")}</h2>
           ${upcomingSalesHTML(c)}
-          <h2>Quy định đặt cọc &amp; thanh toán</h2>
+          <h2>${T("Quy định đặt cọc &amp; thanh toán", "Deposit &amp; payment rules")}</h2>
           ${rulesHTML(c)}
-          ${coverageHTML(c.coverage_codes || c.coverage_note_code, { title: "Ghi chú độ phủ dữ liệu" })}
+          ${coverageHTML(c.coverage_codes || c.coverage_note_code, { title: T("Ghi chú độ phủ dữ liệu", "Data coverage notes") })}
         </div>
         <aside class="side-card">
-          <h3>${calendarOnly ? "Chưa có danh sách chi tiết" : "Tài sản trong dữ liệu"}</h3>
+          <h3>${calendarOnly ? T("Chưa có danh sách chi tiết", "No detailed list yet") : T("Tài sản trong dữ liệu", "Properties in the data")}</h3>
           ${calendarOnly
-            ? `<p>Hãy dùng trang đấu giá của quận để xem từng thửa khi được đăng.</p>`
-            : `<p>${upcoming.length} đang mở · ${list.length} tổng số (gồm đã chuộc / đã bán / đã hủy).</p>`}
+            ? `<p>${T("Hãy dùng trang đấu giá của quận để xem từng thửa khi được đăng.", "Use the county's auction page to see individual parcels once they are posted.")}</p>`
+            : `<p>${T(`${upcoming.length} đang mở · ${list.length} tổng số (gồm đã chuộc / đã bán / đã hủy).`, `${upcoming.length} open · ${list.length} total (including redeemed / sold / cancelled).`)}</p>`}
           <div class="actions">
-            ${calendarOnly ? "" : `<a class="btn btn-gold" href="tai-san.html?county=${encodeURIComponent(c.slug)}">Xem danh sách</a>`}
-            <a class="btn btn-outline" href="lich.html">Mở lịch</a>
-            <a class="btn btn-navy" href="thong-bao.html?county=${encodeURIComponent(c.slug)}">Nhận thông báo</a>
+            ${calendarOnly ? "" : `<a class="btn btn-gold" href="tai-san.html?county=${encodeURIComponent(c.slug)}">${T("Xem danh sách", "View listings")}</a>`}
+            <a class="btn btn-outline" href="lich.html">${T("Mở lịch", "Open calendar")}</a>
+            <a class="btn btn-navy" href="thong-bao.html?county=${encodeURIComponent(c.slug)}">${T("Nhận thông báo", "Get alerts")}</a>
           </div>
         </aside>
       </div>
       <div class="section">
-        <div class="section-head"><h2>${calendarOnly ? "Chi tiết tài sản" : "Phiên đang mở"}</h2></div>
+        <div class="section-head"><h2>${calendarOnly ? T("Chi tiết tài sản", "Property details") : T("Phiên đang mở", "Open sales")}</h2></div>
         ${listingSection}
       </div>`;
   }
@@ -1458,25 +1549,34 @@
       catch { return []; }
     };
     const save = (rows) => localStorage.setItem(STORAGE_ALERTS, JSON.stringify(rows));
+    const FREQ = {
+      daily: T("hàng ngày", "daily"),
+      new: T("khi có tài sản mới", "when new properties are listed"),
+      "24h": T("trước phiên 24 giờ", "24 hours before the sale"),
+      "hàng ngày": T("hàng ngày", "daily"),
+      "khi có tài sản mới": T("khi có tài sản mới", "when new properties are listed"),
+      "trước phiên 24 giờ": T("trước phiên 24 giờ", "24 hours before the sale"),
+    };
+    const freqLabel = (f) => FREQ[f] || FREQ.daily;
     const render = () => {
       const rows = load();
       if (!listEl) return;
       if (!rows.length) {
-        listEl.innerHTML = `<p class="muted">Chưa có thông báo nào được lưu trên trình duyệt này.</p>`;
+        listEl.innerHTML = `<p class="muted">${T("Chưa có thông báo nào được lưu trên trình duyệt này.", "No alerts are saved in this browser yet.")}</p>`;
         return;
       }
       listEl.innerHTML = `<ul>${rows.map((r, i) => `<li>
-        <strong>${escapeHtml(r.email)}</strong> — ${escapeHtml(r.county || "Mọi quận")},
-        ${escapeHtml(TYPE_LABEL[r.auction_type] || "mọi loại")},
-        ${r.bid_max ? "giá mở ≤ " + fmtMoney(r.bid_max) : "không giới hạn giá"},
-        ${escapeHtml(r.frequency || "hàng ngày")}
-        <button type="button" class="btn btn-outline btn-sm" data-i="${i}">Xóa</button>
+        <strong>${escapeHtml(r.email)}</strong> — ${escapeHtml(r.county ? areaLabel(r.county) : T("Mọi quận", "All areas"))},
+        ${escapeHtml(TYPE_LABEL[r.auction_type] || T("mọi loại", "all types"))},
+        ${r.bid_max ? T("giá mở ≤ ", "opening bid ≤ ") + fmtMoney(r.bid_max) : T("không giới hạn giá", "no price limit")},
+        ${escapeHtml(freqLabel(r.frequency))}
+        <button type="button" class="btn btn-outline btn-sm" data-i="${i}">${T("Xóa", "Delete")}</button>
       </li>`).join("")}</ul>`;
       $$("button[data-i]", listEl).forEach((b) => b.addEventListener("click", () => {
         const rows2 = load(); rows2.splice(Number(b.dataset.i), 1); save(rows2); render();
       }));
     };
-    fillSelect(form && form.elements.county, areaOptions(), "Tất cả khu vực");
+    fillSelect(form && form.elements.county, areaOptions(), T("Tất cả khu vực", "All areas"));
     const preset = param("county");
     if (preset && form && form.elements.county) form.elements.county.value = preset;
     form && form.addEventListener("submit", (e) => {
@@ -1528,7 +1628,55 @@
     bindNav();
   }
 
+  /* Translate the static Vietnamese HTML (titles, headings, labels, options, placeholders) into English. */
+  function translateStatic() {
+    const root = document.documentElement;
+    try {
+      const D = window.VN_EN;
+      if (!EN || !D) return;
+      const norm = (x) => String(x).replace(/\s+/g, " ").trim();
+      const look = (el, key) => {
+        const tagged = el && el.tagName ? D[el.tagName + "|" + key] : undefined;
+        return tagged !== undefined ? tagged : D[key];
+      };
+      const trPart = (str) => str.split(" — ").map((p) => (p === SITE_NAME ? p : (D[norm(p)] || p))).join(" — ");
+      document.title = trPart(document.title);
+      $$('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"], meta[property="og:title"], meta[name="twitter:title"]').forEach((m) => {
+        m.setAttribute("content", trPart(m.getAttribute("content") || ""));
+      });
+      const loc = $('meta[property="og:locale"]');
+      if (loc) loc.setAttribute("content", "en_US");
+      const skip = /^(SCRIPT|STYLE|NOSCRIPT|CODE|TEXTAREA)$/;
+      $$("body *").forEach((el) => {
+        if (skip.test(el.tagName) || !el.isConnected) return;
+        for (const attr of ["placeholder", "aria-label", "title", "alt"]) {
+          const v = el.getAttribute(attr);
+          if (v && look(el, norm(v)) !== undefined) el.setAttribute(attr, look(el, norm(v)));
+        }
+        const kids = Array.from(el.childNodes);
+        const hasEl = kids.some((n) => n.nodeType === 1);
+        const hasText = kids.some((n) => n.nodeType === 3 && n.nodeValue.trim());
+        if (hasEl && hasText) {
+          const whole = look(el, norm(el.innerHTML));
+          if (whole !== undefined) { el.innerHTML = whole; return; }
+        }
+        for (const n of kids) {
+          if (n.nodeType !== 3 || !n.nodeValue.trim()) continue;
+          const hit = look(el, norm(n.nodeValue));
+          if (hit !== undefined) {
+            const lead = n.nodeValue.match(/^\s*/)[0];
+            const trail = n.nodeValue.match(/\s*$/)[0];
+            n.nodeValue = lead + hit + trail;
+          }
+        }
+      });
+    } finally {
+      root.classList.remove("lang-en-pending");
+    }
+  }
+
   async function boot() {
+    translateStatic();
     mountShell();
     try {
       await loadData();
@@ -1537,7 +1685,7 @@
       if (main) {
         const box = document.createElement("div");
         box.className = "wrap section";
-        box.innerHTML = `<div class="empty">Không tải được dữ liệu (cần chạy trang qua HTTP, ví dụ <code>python3 -m http.server</code>). Chi tiết: ${escapeHtml(err.message || err)}</div>`;
+        box.innerHTML = `<div class="empty">${T("Không tải được dữ liệu (cần chạy trang qua HTTP, ví dụ <code>python3 -m http.server</code>). Chi tiết:", "Could not load the data (the page must be served over HTTP, for example with <code>python3 -m http.server</code>). Details:")} ${escapeHtml(err.message || err)}</div>`;
         main.prepend(box);
       }
       return;
