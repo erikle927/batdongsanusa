@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thông báo — Bất Động Sản USA</title>
+  <meta name="description" content="Đăng ký nhận thông báo đấu giá. Hiện lưu trên trình duyệt; hệ thống email sẽ được kết nối sau.">
+  <link rel="canonical" href="https://batdongsanusa.com/thong-bao.html">
+  <meta property="og:site_name" content="Bất Động Sản USA">
+  <meta property="og:title" content="Thông báo — Bất Động Sản USA">
+  <meta property="og:description" content="Đăng ký nhận thông báo đấu giá. Hiện lưu trên trình duyệt; hệ thống email sẽ được kết nối sau.">
+  <meta property="og:url" content="https://batdongsanusa.com/thong-bao.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Thông báo — Bất Động Sản USA">
+  <meta name="twitter:description" content="Đăng ký nhận thông báo đấu giá. Hiện lưu trên trình duyệt; hệ thống email sẽ được kết nối sau.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="alerts">
+  <header class="site-header"></header>
+  <main id="main">
+
+<div class="wrap page-head">
+  <h1>Đăng ký thông báo</h1>
+  <p>Chọn quận, loại đấu giá và ngưỡng giá mở. Phiên bản 1 lưu đăng ký trên trình duyệt của bạn (localStorage). Hệ thống gửi email / tài khoản sẽ được kết nối sau.</p>
+</div>
+<div class="wrap section" style="padding-top:0">
+  <div class="note-tbd" style="margin-bottom:16px">Lưu ý kỹ thuật: phần mềm nền (backend) gửi thư chưa sẵn sàng. Form này là giao diện tạm thời để giữ nhu cầu của bạn.</div>
+  <form id="alert-form" class="form-card">
+    <div class="form-grid">
+      <div class="full">
+        <label for="a-email">Email</label>
+        <input id="a-email" name="email" type="email" required placeholder="ban@example.com">
+      </div>
+      <div>
+        <label>Quận</label>
+        <select name="county"></select>
+      </div>
+      <div>
+        <label>Loại đấu giá</label>
+        <select name="auction_type">
+          <option value="">Tất cả</option>
+          <option value="tax_deed" selected>Chứng thư thuế (Tax Deed)</option>
+          <option value="foreclosure">Phát mãi (Foreclosure)</option>
+        </select>
+      </div>
+      <div>
+        <label>Giá mở tối đa (USD, không bắt buộc)</label>
+        <input name="bid_max" type="number" min="0" step="100">
+      </div>
+      <div>
+        <label>Tần suất mong muốn</label>
+        <select name="frequency">
+          <option value="hàng ngày">Hàng ngày</option>
+          <option value="khi có tài sản mới">Khi có tài sản mới</option>
+          <option value="trước phiên 24 giờ">Trước phiên 24 giờ</option>
+        </select>
+      </div>
+    </div>
+    <p style="margin-top:16px">
+      <button class="btn btn-gold" type="submit">Lưu đăng ký trên trình duyệt</button>
+    </p>
+    <p id="alert-ok" hidden class="note-tbd">Đã lưu trên trình duyệt này. Khi hệ thống email sẵn sàng, chúng tôi sẽ dùng các đăng ký này làm mẫu kết nối.</p>
+  </form>
+  <h2 style="margin-top:28px">Đăng ký đã lưu</h2>
+  <div id="saved-alerts"></div>
+  <p class="muted"><a href="dang-nhap.html">Tạo tài khoản</a> (sắp ra mắt) sẽ đồng bộ thông báo giữa các thiết bị.</p>
+</div>
+
+  </main>
+  <footer class="site-footer"></footer>
+</body>
+</html>

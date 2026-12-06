@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-06T13:32:39-05:00",
+  "last_updated": "2026-12-04T07:02:57-05:00",
+  "counties": [
+    {
+      "slug": "hernando",
+      "file": "by_county/hernando.json",
+      "count": 39,
+      "coverage_tier": "full"
+    },
+    {
+      "slug": "hillsborough",
+      "file": "by_county/hillsborough.json",
+      "count": 142,
+      "coverage_tier": "full"
+    },
+    {
+      "slug": "pasco",
+      "file": "by_county/pasco.json",
+      "count": 40,
+      "coverage_tier": "full"
+    },
+    {
+      "slug": "pinellas",
+      "file": "by_county/pinellas.json",
+      "count": 124,
+      "coverage_tier": "full"
+    },
+    {
+      "slug": "sarasota",
+      "file": "by_county/sarasota.json",
+      "count": 54,
+      "coverage_tier": "full"
+    }
+  ]
+}

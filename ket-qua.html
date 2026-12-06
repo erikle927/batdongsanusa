@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kết quả đấu giá — Bất Động Sản USA</title>
+  <meta name="description" content="Kết quả các phiên chứng thư thuế đã diễn ra: đã bán, đã chuộc, đã hủy, đất còn lại.">
+  <link rel="canonical" href="https://batdongsanusa.com/ket-qua.html">
+  <meta property="og:site_name" content="Bất Động Sản USA">
+  <meta property="og:title" content="Kết quả đấu giá — Bất Động Sản USA">
+  <meta property="og:description" content="Kết quả các phiên chứng thư thuế đã diễn ra: đã bán, đã chuộc, đã hủy, đất còn lại.">
+  <meta property="og:url" content="https://batdongsanusa.com/ket-qua.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Kết quả đấu giá — Bất Động Sản USA">
+  <meta name="twitter:description" content="Kết quả các phiên chứng thư thuế đã diễn ra: đã bán, đã chuộc, đã hủy, đất còn lại.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="results">
+  <header class="site-header"></header>
+  <main id="main">
+
+<div class="wrap page-head">
+  <h1>Kết quả đấu giá</h1>
+  <p>Các phiên đã qua tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando): đã bán, đã chuộc, đã hủy, hoặc đất còn lại.</p>
+</div>
+<div class="wrap section" style="padding-top:0">
+  <form id="filter-form" class="filters filters-simple">
+    <div style="grid-column: span 2">
+      <label for="f-q">Từ khóa</label>
+      <input id="f-q" name="q" type="search" placeholder="Địa chỉ, parcel…">
+    </div>
+    <div>
+      <label>Khu vực</label>
+      <select name="county"></select>
+    </div>
+    <div>
+      <label>Thành phố</label>
+      <select name="city"></select>
+    </div>
+    <div>
+      <label>Trạng thái</label>
+      <select name="status">
+        <option value="">Tất cả kết quả</option>
+        <option value="sold">Đã bán</option>
+        <option value="redeemed">Đã chuộc</option>
+        <option value="cancelled">Đã hủy</option>
+        <option value="lands_available">Đất còn lại</option>
+      </select>
+    </div>
+    <div>
+      <label>Sắp xếp</label>
+      <select name="sort">
+        <option value="date-desc">Ngày mới nhất</option>
+        <option value="date-asc">Ngày cũ nhất</option>
+        <option value="bid-desc">Giá mở cao nhất</option>
+      </select>
+    </div>
+    <input type="hidden" name="auction_type" value="">
+    <input type="hidden" name="bid_min" value="">
+    <input type="hidden" name="bid_max" value="">
+  </form>
+  <div class="toolbar">
+    <div><strong id="result-count"></strong></div>
+    <div class="view-toggle">
+      <button type="button" data-view="cards" aria-pressed="true">Thẻ</button>
+      <button type="button" data-view="table" aria-pressed="false">Bảng</button>
+    </div>
+  </div>
+  <div id="listing-results"></div>
+</div>
+
+  </main>
+  <footer class="site-footer"></footer>
+</body>
+</html>

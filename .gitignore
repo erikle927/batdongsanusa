@@ -1,0 +1,7 @@
+# Not needed on GitHub Pages
+screenshots/
+*.zip
+.DS_Store
+__pycache__/
+*.pyc
+.cache/

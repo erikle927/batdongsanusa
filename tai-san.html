@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Danh sách tài sản — Bất Động Sản USA</title>
+  <meta name="description" content="Tìm tài sản đấu giá chứng thư thuế tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando).">
+  <link rel="canonical" href="https://batdongsanusa.com/tai-san.html">
+  <meta property="og:site_name" content="Bất Động Sản USA">
+  <meta property="og:title" content="Danh sách tài sản — Bất Động Sản USA">
+  <meta property="og:description" content="Tìm tài sản đấu giá chứng thư thuế tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando).">
+  <meta property="og:url" content="https://batdongsanusa.com/tai-san.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Danh sách tài sản — Bất Động Sản USA">
+  <meta name="twitter:description" content="Tìm tài sản đấu giá chứng thư thuế tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando).">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="listings">
+  <header class="site-header"></header>
+  <main id="main">
+
+<div class="wrap page-head">
+  <h1>Danh sách tài sản</h1>
+  <p>Lọc theo khu vực, thành phố, giá mở và trạng thái. Với Spring Hill, danh sách mặc định gồm toàn bộ quận Hernando — chọn thành phố Spring Hill nếu chỉ muốn xem khu đó.</p>
+</div>
+<div class="wrap section" style="padding-top:0">
+  <form id="filter-form" class="filters filters-simple">
+    <div class="full" style="grid-column: span 2">
+      <label for="f-q">Từ khóa</label>
+      <input id="f-q" name="q" type="search" placeholder="Địa chỉ, mã thửa, số hồ sơ…">
+    </div>
+    <div>
+      <label for="f-county">Khu vực</label>
+      <select id="f-county" name="county"></select>
+    </div>
+    <div>
+      <label for="f-city">Thành phố</label>
+      <select id="f-city" name="city"></select>
+    </div>
+    <div>
+      <label for="f-status">Trạng thái</label>
+      <select id="f-status" name="status">
+        <option value="">Tất cả</option>
+        <option value="upcoming">Đang mở</option>
+        <option value="sold">Đã bán</option>
+        <option value="redeemed">Đã chuộc (Redeemed)</option>
+        <option value="cancelled">Đã hủy</option>
+        <option value="lands_available">Đất còn lại</option>
+      </select>
+    </div>
+    <div>
+      <label for="f-bmin">Giá mở từ (USD)</label>
+      <input id="f-bmin" name="bid_min" type="number" min="0" step="100">
+    </div>
+    <div>
+      <label for="f-bmax">Giá mở đến (USD)</label>
+      <input id="f-bmax" name="bid_max" type="number" min="0" step="100">
+    </div>
+    <div>
+      <label for="f-sort">Sắp xếp</label>
+      <select id="f-sort" name="sort">
+        <option value="date-asc">Ngày gần nhất</option>
+        <option value="date-desc">Ngày xa nhất</option>
+        <option value="bid-asc">Giá mở tăng dần</option>
+        <option value="bid-desc">Giá mở giảm dần</option>
+      </select>
+    </div>
+  </form>
+  <div class="toolbar">
+    <div><strong id="result-count"></strong></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="button" class="btn btn-outline btn-sm" id="reset-filters">Xóa bộ lọc</button>
+      <div class="view-toggle" role="group" aria-label="Kiểu xem">
+        <button type="button" data-view="cards" aria-pressed="true">Thẻ</button>
+        <button type="button" data-view="table" aria-pressed="false">Bảng</button>
+      </div>
+    </div>
+  </div>
+  <div id="listing-results"></div>
+</div>
+
+  </main>
+  <footer class="site-footer"></footer>
+</body>
+</html>
