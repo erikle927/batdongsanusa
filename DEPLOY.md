@@ -33,13 +33,16 @@ The local preview server (`python3 scripts/serve.py`, http://127.0.0.1:8766/) is
 
 ## Property photos
 
-Every listing card, table row (desktop) and detail page shows a photo, or a clean placeholder ("Ảnh không có sẵn" / "No photo available") when none exists. A broken image URL falls back to the placeholder automatically.
+Every listing card, table row (desktop) and detail page shows a photo, or a clean placeholder ("Ảnh không có sẵn" / "No photo available") when none exists. A broken image URL falls back to the placeholder automatically. Cards and the detail photo show a small Street photo / Ảnh đường phố or Aerial / Ảnh vệ tinh badge, plus a short source credit (Esri, HCPA, Pinellas County). The detail page has a "View on map" / "Xem bản đồ" link when the Researcher provided a Google Maps pin.
+
+Photos are stored in the repo as `images/parcels/<parcel_id>.jpg` (JPEG, long edge at most 800px). A weekday rebuild copies Researcher thumbnails from `image_path` when they exist (Pinellas and Hillsborough) and otherwise downloads a public https aerial (`image_url` from Esri or a county GIS server). Already-cached files are reused, so only new listings are fetched. Google Street View Static URLs are never downloaded or written into the site JSON: they contain a third-party API key and return 403 when the page referrer is this site. Use the cached thumbnail instead. If a listing has no usable image, or a cache step fails, the rebuild still succeeds and the placeholder is shown.
 
 Where photos come from, in order (later wins):
 
-1. Local aerials already in the repo: `images/parcels/<parcel_id>.jpg` (+ `-wide.jpg`).
-2. The Researcher data. `convert_listings.py` reads the first of these fields that holds an `https://...` URL or an `images/...` path: `image_url`, `photo_url`, `image`, `photo`, `thumbnail`, `picture`, `image_path`. Box paths like `/workspace/...` are ignored. If the field is missing everywhere the rebuild still works (placeholder).
-3. Manual corrections: `data-overrides/images.json` (never touched by rebuilds).
+1. A cached file already in `images/parcels/<parcel_id>.jpg` (reused on later rebuilds).
+2. The Researcher's local thumbnail at `image_path` (copied and resized into the folder above).
+3. A public https `image_url` that is not a Google/API-key host (downloaded and resized).
+4. Manual corrections: `data-overrides/images.json` (never touched by rebuilds). This always wins, including `null` to hide a wrong photo.
 
 ```json
 {

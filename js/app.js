@@ -910,18 +910,48 @@
   function safeImgUrl(u) {
     return typeof u === "string" && /^(https?:\/\/|images\/)/i.test(u.trim()) ? u.trim() : null;
   }
+  function sourceCredit(src) {
+    if (!src) return "";
+    const map = {
+      "Esri World Imagery": "Esri",
+      "HCPA": "HCPA",
+      "HCPA Aerials 2025": "HCPA",
+      "Pinellas County Aerials 2026": "Pinellas County",
+    };
+    return map[src] || src;
+  }
+  function typeLabel(t) {
+    if (t === "street_view" || t === "building_photo") return T("Ảnh đường phố", "Street photo");
+    if (t === "aerial" || t === "map") return T("Ảnh vệ tinh", "Aerial");
+    return "";
+  }
+  function photoBadges(l) {
+    const typ = typeLabel(l.image_type);
+    const cred = sourceCredit(l.image_source);
+    let html = "";
+    if (typ) html += `<span class="ph-type">${escapeHtml(typ)}</span>`;
+    if (cred) html += `<span class="ph-credit">${escapeHtml(cred)}</span>`;
+    return html;
+  }
+  function safeMapUrl(u) {
+    return typeof u === "string" && /^https:\/\/(www\.)?google\.com\/maps(\?|\/)/i.test(u.trim())
+      ? u.trim() : null;
+  }
   function photoHTML(l, opts) {
     opts = opts || {};
     const url = safeImgUrl(opts.wide ? (l.image_wide || l.image) : l.image);
     if (!url) return placeholderHTML(l, opts.small);
     const alt = `${T("Ảnh bất động sản", "Property photo")}: ${displayAddress(l, { short: true })}`;
-    return `<img class="ph-img" src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="${opts.eager ? "eager" : "lazy"}" decoding="async" data-ph="${opts.small ? "s" : "l"}" data-ptype="${escapeHtml(l.property_type || "")}">`;
+    const badges = opts.small ? "" : photoBadges(l);
+    const fit = (l.image_type === "street_view" || l.image_type === "building_photo") ? " ph-fit-contain" : "";
+    return `<div class="ph-frame"><img class="ph-img${fit}" src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="${opts.eager ? "eager" : "lazy"}" decoding="async" data-ph="${opts.small ? "s" : "l"}" data-ptype="${escapeHtml(l.property_type || "")}">${badges}</div>`;
   }
   // Broken image URL -> swap in the placeholder (error events don't bubble, so listen in the capture phase).
   document.addEventListener("error", (e) => {
     const t = e.target;
     if (!t || t.tagName !== "IMG" || !t.classList.contains("ph-img")) return;
-    t.outerHTML = placeholderHTML({ property_type: t.dataset.ptype }, t.dataset.ph === "s");
+    const frame = t.closest(".ph-frame") || t;
+    frame.outerHTML = placeholderHTML({ property_type: t.dataset.ptype }, t.dataset.ph === "s");
   }, true);
 
   function cardHTML(l) {
@@ -1450,6 +1480,7 @@
           <div class="actions">
             ${l.auction_link ? `<a class="btn btn-gold" href="${escapeHtml(l.auction_link)}" rel="noopener" target="_blank">${T("Trang đấu giá của quận", "County auction page")}</a>` : ""}
             ${l.appraiser_url ? `<a class="btn btn-outline" href="${escapeHtml(l.appraiser_url)}" rel="noopener" target="_blank">Property Appraiser</a>` : ""}
+            ${safeMapUrl(l.google_maps_url) ? `<a class="btn btn-outline" href="${escapeHtml(safeMapUrl(l.google_maps_url))}" rel="noopener" target="_blank">${T("Xem bản đồ", "View on map")}</a>` : ""}
             <button type="button" class="btn btn-navy" id="watch-btn">${watching ? T("Đang theo dõi — bỏ theo dõi", "Watching — tap to unwatch") : T("Theo dõi tài sản này", "Watch this property")}</button>
             <a class="btn btn-outline" href="thong-bao.html?county=${encodeURIComponent(l.county_slug)}">${T("Nhận thông báo quận này", "Get alerts for this county")}</a>
           </div>

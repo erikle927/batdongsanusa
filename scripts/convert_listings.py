@@ -18,9 +18,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import re
 import sys
+import time
+import urllib.error
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -143,7 +147,7 @@ SLIM_KEYS = [
     "status", "property_type", "land_use", "dor_code", "acres", "beds", "baths",
     "sqft", "homestead", "case_no", "certificate_no", "case_or_certificate_no",
     "auction_platform", "auction_link", "appraiser_url", "last_checked", "last_updated",
-    "lat", "lon", "data_quality_tier", "image", "image_wide", "is_sample",
+    "lat", "lon", "data_quality_tier", "image", "image_wide", "image_type", "image_source", "google_maps_url", "is_sample",
     "city_is_unincorporated", "time_is_assumed", "coverage_note_code", "coverage_codes",
 ]
 
@@ -388,16 +392,218 @@ def load_image_overrides(site_dir: Path) -> dict:
     return out
 
 
-def find_image(parcel_id: str, site_dir: Path):
+
+# ---- Property image cache (repo-local JPEGs under images/parcels/) ----
+# Street-view URLs from the Researcher embed a third-party Google API key and
+# return 403 when the page referrer is batdongsanusa.com, so they are never
+# written into site JSON or fetched. Official county / Esri https aerials are
+# downloaded once (and Pinellas/Hillsborough thumbs are copied) so the live
+# site does not depend on those servers.
+IMAGE_MAX_PX = 800
+IMAGE_JPEG_QUALITY = 82
+IMAGE_MIN_EXISTING = 1000  # bytes; smaller files are treated as broken and replaced
+IMAGE_RECOMPRESS_OVER = 220_000  # recompress existing cache if larger than this
+UNSAFE_IMAGE_HOSTS = (
+    "maps.googleapis.com",
+    "maps.google.com",
+    "googleapis.com",
+    "streetviewpixels-pa.googleapis.com",
+)
+_IMG_CACHE_STATS = {
+    "reused": 0,
+    "recompressed": 0,
+    "copied": 0,
+    "downloaded": 0,
+    "failed": 0,
+    "skipped": 0,
+}
+
+
+def _parcel_filename(parcel_id: str) -> str | None:
     if is_missing(parcel_id):
+        return None
+    pid = re.sub(r"[^A-Za-z0-9._-]+", "-", str(parcel_id).strip()).strip("-.")
+    return pid or None
+
+
+def _is_no_image(v) -> bool:
+    if is_missing(v):
+        return True
+    return str(v).strip().lower() in {"no image found", "none", "n/a", "null"}
+
+
+def _redact_url(url: str) -> str:
+    return re.sub(r"(?i)(key|signature|token)=[^&]+", r"\1=REDACTED", url or "")
+
+
+def _is_safe_https_image_url(url: str) -> bool:
+    if not url or not re.match(r"(?i)^https://", url):
+        return False
+    from urllib.parse import urlparse
+    host = (urlparse(url).hostname or "").lower()
+    if not host or host in UNSAFE_IMAGE_HOSTS or host.endswith(".googleapis.com"):
+        return False
+    return True
+
+
+def _looks_like_image(data: bytes) -> str | None:
+    if data[:3] == b"\xff\xd8\xff":
+        return "jpeg"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return "gif"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    return None
+
+
+def _save_jpeg(src, dest: Path) -> bool:
+    """Resize so the long edge is at most IMAGE_MAX_PX and write a reasonably sized JPEG."""
+    from PIL import Image
+
+    if isinstance(src, Path):
+        im = Image.open(src)
+    else:
+        im = Image.open(io.BytesIO(src))
+    im = im.convert("RGB")
+    w, h = im.size
+    if max(w, h) > IMAGE_MAX_PX:
+        im.thumbnail((IMAGE_MAX_PX, IMAGE_MAX_PX), Image.Resampling.LANCZOS)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(dest.name + ".tmp")
+    try:
+        im.save(tmp, "JPEG", quality=IMAGE_JPEG_QUALITY, optimize=True, progressive=True)
+        if tmp.stat().st_size < 100:
+            tmp.unlink(missing_ok=True)
+            return False
+        tmp.replace(dest)
+        return True
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
+def _existing_cache_ok(dest: Path) -> bool:
+    if not dest.is_file() or dest.stat().st_size < IMAGE_MIN_EXISTING:
+        return False
+    try:
+        from PIL import Image
+        with Image.open(dest) as im:
+            w, h = im.size
+            fmt = (im.format or "").upper()
+        if fmt not in {"JPEG", "JPG"} or max(w, h) > IMAGE_MAX_PX or dest.stat().st_size > IMAGE_RECOMPRESS_OVER:
+            if _save_jpeg(dest, dest):
+                _IMG_CACHE_STATS["recompressed"] += 1
+                return True
+            return False
+        _IMG_CACHE_STATS["reused"] += 1
+        return True
+    except Exception:
+        return False
+
+
+def _download_image(url: str, timeout: int = 25) -> bytes | None:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "batdongsanusa-rebuild/1.0 (static site image cache; https://batdongsanusa.com)",
+            "Accept": "image/jpeg,image/png,image/*;q=0.8",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = resp.read(2_000_000)
+            extra = resp.read(1)
+            if extra:
+                print(f"warning: image too large, skipped {_redact_url(url)}", file=sys.stderr)
+                return None
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        print(f"warning: image download failed {_redact_url(url)}: {exc}", file=sys.stderr)
+        return None
+    if _looks_like_image(data) is None:
+        print(f"warning: not an image ({ctype or 'no type'}) {_redact_url(url)}", file=sys.stderr)
+        return None
+    return data
+
+
+def cache_listing_image(row: dict, site_dir: Path) -> str | None:
+    """Copy or download a parcel photo into images/parcels/<id>.jpg. Never raises."""
+    pid = _parcel_filename(row.get("parcel_id"))
+    if not pid:
+        _IMG_CACHE_STATS["skipped"] += 1
+        return None
+    dest = Path(site_dir) / "images" / "parcels" / f"{pid}.jpg"
+    rel = f"images/parcels/{pid}.jpg"
+    try:
+        if _existing_cache_ok(dest):
+            return rel
+        src_path = row.get("image_path")
+        if not _is_no_image(src_path):
+            p = Path(str(src_path).strip())
+            if p.is_file():
+                if _save_jpeg(p, dest):
+                    _IMG_CACHE_STATS["copied"] += 1
+                    return rel
+        url = None if _is_no_image(row.get("image_url")) else str(row.get("image_url") or "").strip()
+        if url and _is_safe_https_image_url(url):
+            data = _download_image(url)
+            if data and _save_jpeg(data, dest):
+                _IMG_CACHE_STATS["downloaded"] += 1
+                time.sleep(0.1)
+                return rel
+            # one retry after a short pause
+            if data is None and _is_safe_https_image_url(url):
+                time.sleep(0.6)
+                data = _download_image(url)
+                if data and _save_jpeg(data, dest):
+                    _IMG_CACHE_STATS["downloaded"] += 1
+                    return rel
+        if dest.is_file() and dest.stat().st_size >= IMAGE_MIN_EXISTING:
+            return rel
+        _IMG_CACHE_STATS["failed" if (url or src_path) and not _is_no_image(row.get("image_url") or src_path) else "skipped"] += 1
+        return None
+    except Exception as exc:  # noqa: BLE001
+        print(f"warning: could not cache image for {pid}: {exc}", file=sys.stderr)
+        _IMG_CACHE_STATS["failed"] += 1
+        return None
+
+
+def clean_maps_url(v) -> str | None:
+    if is_missing(v) or _is_no_image(v):
+        return None
+    s = str(v).strip()
+    if re.match(r"(?i)^https://(www\.)?google\.com/maps(\?|/)", s) or re.match(r"(?i)^https://maps\.google\.com/\?", s):
+        return s
+    return None
+
+
+def clean_image_type(v) -> str | None:
+    if _is_no_image(v):
+        return None
+    s = str(v).strip().lower().replace(" ", "_")
+    if s in {"street_view", "streetview", "building_photo", "building", "aerial", "map"}:
+        return "street_view" if s in {"streetview"} else ("building_photo" if s == "building" else s)
+    return None
+
+
+def clean_image_source(v) -> str | None:
+    if _is_no_image(v):
+        return None
+    return str(v).strip() or None
+
+
+def find_image(parcel_id: str, site_dir: Path):
+    pid = _parcel_filename(parcel_id)
+    if not pid:
         return None, None
-    pid = str(parcel_id).strip()
-    local = site_dir / "images" / "parcels"
-    card = local / f"{pid}.jpg"
-    wide = local / f"{pid}-wide.jpg"
-    image = f"images/parcels/{pid}.jpg" if card.exists() else None
-    image_wide = f"images/parcels/{pid}-wide.jpg" if wide.exists() else image
-    return image, image_wide
+    card = Path(site_dir) / "images" / "parcels" / f"{pid}.jpg"
+    if card.is_file() and card.stat().st_size >= IMAGE_MIN_EXISTING:
+        rel = f"images/parcels/{pid}.jpg"
+        return rel, rel
+    return None, None
 
 
 def auction_type_of(row: dict) -> str:
@@ -489,24 +695,23 @@ def normalize_listing(row: dict, enrich: dict, site_dir: Path) -> dict:
 
     status = site_status_of(row)
     image, image_wide = find_image(row.get("parcel_id"), site_dir)
-    # Researcher photo: any of these fields, only if it is an http(s) URL or a site-relative images/ path.
-    # (Box filesystem paths such as /workspace/... cannot be served and are ignored.)
-    for fld in ("image_url", "photo_url", "image", "photo", "thumbnail", "picture", "image_path"):
-        cand = row.get(fld)
-        if is_missing(cand):
-            continue
-        cand = str(cand).strip()
-        if cand.startswith("images/") or re.match(r"(?i)^https?://", cand):
-            image = cand
-            if image_wide is None or not str(image_wide).startswith("images/"):
-                image_wide = cand
-            break
+    cached = cache_listing_image(row, site_dir)
+    if cached:
+        image = image_wide = cached
+    # Never copy Researcher image_url into the site JSON: some entries are
+    # referrer-locked Google Street View URLs that contain an API key, and
+    # the rest are cached locally so the live site stays self-contained.
+    image_type = clean_image_type(row.get("image_type"))
+    image_source = clean_image_source(row.get("image_source"))
+    google_maps_url = clean_maps_url(row.get("google_maps_url"))
 
     # Manual corrections: data-overrides/images.json (keyed by listing_id or parcel_id).
     ov = load_image_overrides(site_dir).get(str(row.get("listing_id") or "").strip()) \
         or load_image_overrides(site_dir).get(str(row.get("parcel_id") or "").strip())
     if ov is not None:
         image, image_wide = ov
+        if image is None:
+            image_type = image_source = None
 
     listing_id = None if is_missing(row.get("listing_id")) else str(row.get("listing_id")).strip()
     if not listing_id:
@@ -568,6 +773,9 @@ def normalize_listing(row: dict, enrich: dict, site_dir: Path) -> dict:
         "coverage_note_code": None,
         "image": image,
         "image_wide": image_wide,
+        "image_type": image_type,
+        "image_source": image_source,
+        "google_maps_url": google_maps_url,
         "is_sample": False,
     }
     # Prefer split case / certificate fields; compose a display string without sentinels.
@@ -927,6 +1135,16 @@ def main():
 
     enrich = load_enrichment()
     teammate = index_teammate_counties(load_json_or_csv(counties_path) if counties_path else [])
+    # Filter by county before normalize_listing so image caching only runs for
+    # this site's listings (otherwise a 5-county rebuild would download every
+    # statewide aerial).
+    if slugs:
+        raw_listings = [
+            r for r in raw_listings
+            if str(r.get("county_slug") or r.get("county") or "").strip().lower() in slugs
+        ]
+        if not raw_listings:
+            raise SystemExit(f"No listings matched --slugs {','.join(slugs)}")
     listings = [normalize_listing(r, enrich, site_dir) for r in raw_listings]
     if slugs:
         listings = [l for l in listings if (l.get("county_slug") or "").lower() in slugs]
@@ -1046,6 +1264,15 @@ def main():
     print(f"Source listings: {listings_path}")
     print(f"Source counties: {counties_path}")
     print(f"last_updated: {last_updated}")
+    st = _IMG_CACHE_STATS
+    dest = Path(args.site_dir) / "images" / "parcels"
+    jpgs = list(dest.glob("*.jpg")) if dest.is_dir() else []
+    mb = sum(f.stat().st_size for f in jpgs) / 1_000_000
+    print(
+        "images: reused {reused}, recompressed {recompressed}, copied {copied}, "
+        "downloaded {downloaded}, failed {failed}, skipped {skipped}".format(**st)
+    )
+    print(f"images/parcels: {len(jpgs)} files, {mb:.1f} MB")
 
 
 if __name__ == "__main__":
