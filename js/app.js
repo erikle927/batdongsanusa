@@ -803,6 +803,7 @@
           ${link("lich.html", "calendar", T("Lịch", "Calendar"))}
           ${link("ket-qua.html", "results", T("Kết quả", "Results"))}
           ${link("giao-duc.html", "education", T("Hướng dẫn", "Guide"))}
+          ${link("disclaimer.html", "disclaimer", T("Miễn trừ trách nhiệm", "Disclaimer"))}
         </nav>
       </div>
       <div class="coverage-bar"><div class="wrap" id="coverage-text"></div></div>`;
@@ -823,6 +824,7 @@
             <li><a href="lich.html">${T("Lịch đấu giá", "Auction calendar")}</a></li>
             <li><a href="ket-qua.html">${T("Kết quả đấu giá", "Auction results")}</a></li>
             <li><a href="giao-duc.html">${T("Hướng dẫn ngắn", "Quick guide")}</a></li>
+            <li><a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a></li>
           </ul>
         </div>
         <div>
@@ -845,8 +847,9 @@
         </div>
       </div>
       <div class="wrap legal">
-        ${T("Thông tin trên trang chỉ mang tính tham khảo, có thể thay đổi bất kỳ lúc nào, và <strong>không phải lời khuyên pháp lý, thuế, hay đầu tư</strong>. Hãy tự kiểm tra trên trang đấu giá chính thức của quận và hồ sơ công trước khi đặt cọc hoặc trả giá. Một số quyền thế chấp, thuế liên bang, hoặc nghĩa vụ khác có thể vẫn còn sau khi mua chứng thư thuế.",
-          "The information on this site is for reference only, may change at any time, and is <strong>not legal, tax or investment advice</strong>. Check the county's official auction site and public records yourself before placing a deposit or bidding. Some liens, federal taxes or other obligations may remain after you buy a tax deed.")}
+        <p>${T("Thông tin trên trang chỉ mang tính tham khảo và <strong>không phải lời khuyên pháp lý, thuế hay đầu tư</strong>. Luôn tự kiểm tra với văn phòng Clerk và trang đấu giá chính thức của quận trước khi trả giá.",
+          "The information on this site is for reference only and is <strong>not legal, tax or investment advice</strong>. Always verify with the county clerk and the official auction site before bidding.")}
+        <a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a></p>
       </div>`;
   }
 
@@ -1477,6 +1480,7 @@
             <tr><th>${T("Nền tảng", "Platform")}</th><td>${escapeHtml(l.auction_platform || "—")}</td></tr>
             <tr><th>${T("Kiểm tra lần cuối", "Last checked")}</th><td>${escapeHtml(fmtChecked(l.last_checked))}</td></tr>
           </table>
+          <p class="verify-note"><a href="disclaimer.html">${T("Hãy xác minh với quận trước khi trả giá", "Verify with the county before bidding")}</a></p>
           <div class="actions">
             ${l.auction_link ? `<a class="btn btn-gold" href="${escapeHtml(l.auction_link)}" rel="noopener" target="_blank">${T("Trang đấu giá của quận", "County auction page")}</a>` : ""}
             ${l.appraiser_url ? `<a class="btn btn-outline" href="${escapeHtml(l.appraiser_url)}" rel="noopener" target="_blank">Property Appraiser</a>` : ""}

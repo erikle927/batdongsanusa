@@ -24,6 +24,8 @@ window.VN_EN = {
   "Khu vực": "Areas",
   "LABEL|Khu vực": "Area",
   "Năm khu vực: Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando).": "Five areas: Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando).",
+  "Miễn trừ trách nhiệm": "Disclaimer",
+  "Miễn trừ trách nhiệm của Bất Động Sản USA: thông tin chỉ để tham khảo, không phải lời khuyên pháp lý, thuế hay đầu tư.": "Disclaimer for Bất Động Sản USA: information is for reference only and is not legal, tax or investment advice.",
 
   /* ---- home ---- */
   "Danh sách chứng thư thuế (tax deed) tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (thuộc quận Hernando). Chọn một khu vực để xem tài sản đang mở.": "Tax deed listings in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (in Hernando County). Pick an area to see open properties.",
@@ -92,6 +94,30 @@ window.VN_EN = {
   "Thửa nằm ngoài ranh giới thành phố, thuộc phần không thành lập của quận.": "The parcel lies outside city limits, in the county's unincorporated area.",
   "Giờ dự kiến": "Estimated time",
   "Giờ bán được suy ra từ giờ quen thuộc của quận, không do nguồn chính thức đăng cho phiên đó.": "The sale time is inferred from the county's usual time; the official source did not post it for that sale.",
+
+
+  /* ---- disclaimer ---- */
+  "Cập nhật lần cuối: 06/12/2026": "Last updated: Dec 6, 2026",
+  "Bất Động Sản USA cung cấp thông tin về đấu giá chứng thư thuế (tax deed) tại Florida chỉ để bạn tham khảo. Việc sử dụng trang này là quyết định của bạn và bạn tự chịu rủi ro.": "Bất Động Sản USA provides information about tax deed auctions in Florida for your reference only. Use of this site is your decision, and you use it at your own risk.",
+  "Không phải lời khuyên chuyên môn": "Not professional advice",
+  "Thông tin trên trang này không phải lời khuyên pháp lý, thuế, tài chính hay đầu tư. Bất Động Sản USA không phải văn phòng luật sư, môi giới bất động sản hay cố vấn tài chính, và không hình thành quan hệ luật sư–khách hàng hay môi giới–khách hàng với bạn.": "The information on this site is not legal, tax, financial or investment advice. Bất Động Sản USA is not a law firm, real estate broker or financial adviser, and no attorney–client or broker–client relationship is formed with you.",
+  "Dữ liệu có thể thiếu, cũ hoặc sai": "The data may be incomplete, outdated or wrong",
+  "Dữ liệu được tổng hợp từ các nguồn công của quận, gồm văn phòng Clerk, Tax Collector, Property Appraiser, và các trang đấu giá như RealAuction / RealTaxDeed. Thông tin có thể không đầy đủ, đã cũ, hoặc sai.": "The data is compiled from public county sources, including the Clerk, Tax Collector, Property Appraiser, and auction sites such as RealAuction / RealTaxDeed. The information may be incomplete, outdated or wrong.",
+  "Luôn đối chiếu với văn phòng Clerk của quận và trang đấu giá chính thức trước khi trả giá. Bạn tìm được các liên kết đó trên từng <a href=\"cac-quan.html\">trang khu vực</a> và trên trang chi tiết từng tài sản. <a href=\"giao-duc.html\">Hướng dẫn ngắn</a> giải thích thêm về quy trình, nhưng cũng không phải lời khuyên pháp lý.": "Always verify with the county clerk and the official auction site before bidding. You will find those links on each <a href=\"cac-quan.html\">area page</a> and on each property detail page. The <a href=\"giao-duc.html\">quick guide</a> explains more about the process, but it is also not legal advice.",
+  "Phiên đấu giá có thể thay đổi bất kỳ lúc nào": "Auctions can change at any time",
+  "Phiên đấu giá có thể bị hủy, hoãn, hoặc tài sản có thể được chuộc lại (redeemed) bất kỳ lúc nào. Danh sách, giá mở, giờ bán và trạng thái trên trang này có thể không còn đúng tại thời điểm bạn xem.": "An auction can be canceled, postponed, or the property can be redeemed at any time. Lists, opening bids, sale times and statuses on this site may no longer be correct when you view them.",
+  "Hãy tự thẩm định": "Do your own due diligence",
+  "Trước khi đặt cọc hoặc trả giá, bạn nên tự kiểm tra, gồm: tra cứu quyền sở hữu (title search); các khoản giữ lại (liens), kể cả thuế liên bang (IRS); phí hiệp hội nhà ở (HOA); xử lý vi phạm xây dựng (code enforcement); tình trạng thực tế của tài sản; và việc có người đang ở hay không. Đây không phải danh sách đầy đủ.": "Before you place a deposit or bid, you should check for yourself, including: a title search; liens, including IRS liens; homeowners association (HOA) fees; code enforcement; the actual condition of the property; and whether anyone is living there. This is not a complete list.",
+  "Rủi ro khi mua tại đấu giá": "Risks of buying at auction",
+  "Mua tại đấu giá chứng thư thuế hoặc phát mãi (foreclosure) có rủi ro, kể cả mất tiền đặt cọc nếu bạn không thanh toán đúng hạn, cũng như rủi ro về quyền sở hữu, tình trạng tài sản và khả năng nhận nhà.": "Buying at a tax deed or foreclosure auction carries risk, including loss of your deposit if you do not pay on time, as well as risks about title, the condition of the property, and whether you can take possession.",
+  "Ảnh chỉ để tham khảo": "Photos are for reference only",
+  "Ảnh trên trang là ảnh đường phố hoặc ảnh vệ tinh, chỉ để tham khảo. Ảnh có thể không phản ánh tình trạng hiện tại và có thể không đúng chính xác thửa đất được bán.": "Photos on this site are street or aerial images, for reference only. They may not show the current condition and may not be of the exact property being sold.",
+  "Không liên kết với cơ quan nhà nước": "Not affiliated with any government agency",
+  "Bất Động Sản USA không liên kết với, không đại diện cho, và không được bất kỳ quận hay cơ quan nhà nước nào bảo trợ.": "Bất Động Sản USA is not affiliated with, does not represent, and is not endorsed by any county or government agency.",
+  "Không bảo đảm và giới hạn trách nhiệm": "No warranty; limitation of liability",
+  "Thông tin được cung cấp nguyên trạng, không có bảo đảm về độ chính xác hay tính đầy đủ. Trong phạm vi pháp luật cho phép, Bất Động Sản USA không chịu trách nhiệm đối với thiệt hại phát sinh từ việc bạn sử dụng trang này hoặc tin vào thông tin trên trang. Bạn sử dụng trang này với rủi ro của chính mình.": "The information is provided as is, with no warranty as to accuracy or completeness. To the extent the law allows, Bất Động Sản USA is not liable for losses arising from your use of this site or your reliance on the information on it. You use this site at your own risk.",
+  "Bản dịch": "Translation",
+  "Bản tiếng Việt là bản dịch. Nếu bản tiếng Việt và bản tiếng Anh khác nhau, bản tiếng Anh có giá trị quyết định.": "The Vietnamese version is a translation. If the Vietnamese and English versions differ, the English version controls.",
 
   /* ---- alerts ---- */
   "Đăng ký thông báo": "Sign up for alerts",

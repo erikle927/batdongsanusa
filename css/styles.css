@@ -405,7 +405,12 @@ table.data a { font-weight: 600; text-decoration: none; }
 .site-footer h3 { color: #fff; margin: 0 0 8px; font-size: .95rem; }
 .site-footer ul { list-style: none; margin: 0; padding: 0; }
 .site-footer li { margin: 6px 0; }
-.legal { border-top: 1px solid rgba(255,255,255,.12); margin-top: 22px; padding-top: 14px; font-size: .78rem; opacity: .8; }
+.legal { border-top: 1px solid rgba(255,255,255,.12); margin-top: 22px; padding-top: 14px; font-size: .78rem; opacity: .9; }
+.legal p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.legal a { text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+.verify-note { margin: 12px 0 0; font-size: .88rem; font-weight: 650; }
+.verify-note a { color: var(--navy); text-decoration: underline; text-underline-offset: 2px; }
+.verify-note a:hover { color: var(--navy-3); }
 
 .empty {
   background: #fff; border: 1px dashed var(--line); border-radius: 12px;
