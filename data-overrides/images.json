@@ -1,0 +1,4 @@
+{
+  "_help": "Photo corrections. Key = listing_id or parcel_id. Value = https image URL, or images/... file in this repo, or {\"image\": url, \"image_wide\": url}, or null to hide a wrong photo. Keys starting with _ are ignored.",
+  "_example-listing-id": "https://example.com/photo.jpg"
+}

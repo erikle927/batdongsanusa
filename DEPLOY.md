@@ -31,6 +31,26 @@ Do not commit `screenshots/` or `.zip` files (they are gitignored). Keep `.nojek
 
 The local preview server (`python3 scripts/serve.py`, http://127.0.0.1:8766/) is only for checking the rebuild on the box. Do not point the live site at it.
 
+## Property photos
+
+Every listing card, table row (desktop) and detail page shows a photo, or a clean placeholder ("Ảnh không có sẵn" / "No photo available") when none exists. A broken image URL falls back to the placeholder automatically.
+
+Where photos come from, in order (later wins):
+
+1. Local aerials already in the repo: `images/parcels/<parcel_id>.jpg` (+ `-wide.jpg`).
+2. The Researcher data. `convert_listings.py` reads the first of these fields that holds an `https://...` URL or an `images/...` path: `image_url`, `photo_url`, `image`, `photo`, `thumbnail`, `picture`, `image_path`. Box paths like `/workspace/...` are ignored. If the field is missing everywhere the rebuild still works (placeholder).
+3. Manual corrections: `data-overrides/images.json` (never touched by rebuilds).
+
+```json
+{
+  "pinellas-2024-00510-20261118": "https://example.com/house.jpg",
+  "13-27-15-67896-000-0110": { "image": "https://example.com/card.jpg", "image_wide": "https://example.com/big.jpg" },
+  "hillsborough-2026-30-lands": null
+}
+```
+
+Key = `listing_id` or `parcel_id`. Value = image URL, a repo file such as `images/parcels/abc.jpg` (commit the file), an object with `image` / `image_wide`, or `null` to hide a wrong photo. Keys starting with `_` are ignored; an invalid entry prints a warning and is skipped. Then run `python3 scripts/rebuild_local.py`, commit and push as above. Only use photos you have the right to show (own photos, or a source that permits hotlinking).
+
 ## First-time Pages setup (already done)
 
 These commands were used once. Re-run only if Pages is disabled or the domain changes:

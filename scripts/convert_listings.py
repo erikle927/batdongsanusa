@@ -20,6 +20,7 @@ import argparse
 import csv
 import json
 import re
+import sys
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -353,6 +354,40 @@ def load_enrichment():
     return out
 
 
+_IMG_OV_CACHE = {}
+
+
+def load_image_overrides(site_dir: Path) -> dict:
+    """data-overrides/images.json -> {key: (image, image_wide)}. Never raises: a bad file is ignored."""
+    key = str(site_dir)
+    if key in _IMG_OV_CACHE:
+        return _IMG_OV_CACHE[key]
+    out = {}
+    f = Path(site_dir) / "data-overrides" / "images.json"
+    try:
+        raw = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    except Exception as exc:  # noqa: BLE001
+        print(f"warning: ignoring {f}: {exc}", file=sys.stderr)
+        raw = {}
+    for k, v in (raw.items() if isinstance(raw, dict) else []):
+        if k.startswith("_"):
+            continue
+        if v in (None, "", "none", False):
+            out[k] = (None, None)  # explicitly hide a wrong photo
+            continue
+        if isinstance(v, dict):
+            img = v.get("image") or v.get("url")
+            wide = v.get("image_wide") or img
+        else:
+            img = wide = v
+        if isinstance(img, str) and (img.startswith("images/") or re.match(r"(?i)^https?://", img)):
+            out[k] = (img, wide if isinstance(wide, str) else img)
+        else:
+            print(f"warning: image override {k!r} ignored (not an http(s) URL or images/ path)", file=sys.stderr)
+    _IMG_OV_CACHE[key] = out
+    return out
+
+
 def find_image(parcel_id: str, site_dir: Path):
     if is_missing(parcel_id):
         return None, None
@@ -454,13 +489,24 @@ def normalize_listing(row: dict, enrich: dict, site_dir: Path) -> dict:
 
     status = site_status_of(row)
     image, image_wide = find_image(row.get("parcel_id"), site_dir)
-    src_image = row.get("image_path") or row.get("image")
-    if not is_missing(src_image):
-        # Keep Researcher path if it points at something the site can serve; otherwise keep local parcel images.
-        if str(src_image).startswith("images/"):
-            image = str(src_image)
-        elif image is None:
-            image = None  # external box paths are not copied in v2
+    # Researcher photo: any of these fields, only if it is an http(s) URL or a site-relative images/ path.
+    # (Box filesystem paths such as /workspace/... cannot be served and are ignored.)
+    for fld in ("image_url", "photo_url", "image", "photo", "thumbnail", "picture", "image_path"):
+        cand = row.get(fld)
+        if is_missing(cand):
+            continue
+        cand = str(cand).strip()
+        if cand.startswith("images/") or re.match(r"(?i)^https?://", cand):
+            image = cand
+            if image_wide is None or not str(image_wide).startswith("images/"):
+                image_wide = cand
+            break
+
+    # Manual corrections: data-overrides/images.json (keyed by listing_id or parcel_id).
+    ov = load_image_overrides(site_dir).get(str(row.get("listing_id") or "").strip()) \
+        or load_image_overrides(site_dir).get(str(row.get("parcel_id") or "").strip())
+    if ov is not None:
+        image, image_wide = ov
 
     listing_id = None if is_missing(row.get("listing_id")) else str(row.get("listing_id")).strip()
     if not listing_id:

@@ -900,13 +900,35 @@
     </div>`;
   }
 
+  // ---- Property photos (real photo when l.image exists, otherwise a clean placeholder) ----
+  const SVG_HOUSE = '<svg class="ph-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M8 31 32 10l24 21" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 28v26h36V28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 54V38h12v16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+  const SVG_LAND = '<svg class="ph-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M6 50c10-14 18-14 26-4 8-12 16-12 26 4z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="46" cy="18" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M6 56h52" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
+  function placeholderHTML(l, small) {
+    const icon = l && l.property_type === "vacant_land" ? SVG_LAND : SVG_HOUSE;
+    return `<div class="ph-box${small ? " ph-small" : ""}">${icon}${small ? "" : `<span class="ph-text">${T("Ảnh không có sẵn", "No photo available")}</span>`}</div>`;
+  }
+  function safeImgUrl(u) {
+    return typeof u === "string" && /^(https?:\/\/|images\/)/i.test(u.trim()) ? u.trim() : null;
+  }
+  function photoHTML(l, opts) {
+    opts = opts || {};
+    const url = safeImgUrl(opts.wide ? (l.image_wide || l.image) : l.image);
+    if (!url) return placeholderHTML(l, opts.small);
+    const alt = `${T("Ảnh bất động sản", "Property photo")}: ${displayAddress(l, { short: true })}`;
+    return `<img class="ph-img" src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="${opts.eager ? "eager" : "lazy"}" decoding="async" data-ph="${opts.small ? "s" : "l"}" data-ptype="${escapeHtml(l.property_type || "")}">`;
+  }
+  // Broken image URL -> swap in the placeholder (error events don't bubble, so listen in the capture phase).
+  document.addEventListener("error", (e) => {
+    const t = e.target;
+    if (!t || t.tagName !== "IMG" || !t.classList.contains("ph-img")) return;
+    t.outerHTML = placeholderHTML({ property_type: t.dataset.ptype }, t.dataset.ph === "s");
+  }, true);
+
   function cardHTML(l) {
-    const img = l.image
-      ? `<img src="${l.image}" alt="${T("Ảnh trên không thửa", "Aerial photo of parcel")} ${l.parcel_id || ""}">`
-      : `<div class="ph-label">${areaLabel(l.county_slug || l.county)} · ${PROP_TYPE_LABEL[l.property_type] || T("Tài sản", "Property")}</div>`;
+    const img = photoHTML(l);
     const loc = [isUnincorporated(l) || l.city ? displayCity(l) : null, areaLabel(l.county_slug || l.county)].filter((x) => x && x !== "—").join(" · ");
     return `<a class="prop-card" href="chi-tiet.html?id=${encodeURIComponent(l.listing_id)}">
-      <div class="prop-photo">${img}</div>
+      <div class="prop-photo">${img}<span class="ph-chip">${escapeHtml(areaLabel(l.county_slug || l.county))}</span></div>
       <div class="prop-body">
         ${badgeRow(l)}
         <div class="prop-addr">${escapeHtml(displayAddress(l, { short: true }))}</div>
@@ -1185,12 +1207,12 @@
             <th>${H.bid}</th><th>${H.assessed}</th><th>${H.status}</th>
           </tr></thead>
           <tbody>${slice.map((l) => `<tr>
-            <td data-label="${H.addr}"><a href="chi-tiet.html?id=${encodeURIComponent(l.listing_id)}">${escapeHtml(displayAddress(l, { short: true }))}</a><div class="muted">${escapeHtml(textOrDash(l.parcel_id) === "—" ? "" : l.parcel_id)}</div></td>
+            <td data-label="${H.addr}"><div class="addr-cell"><span class="thumb">${photoHTML(l, { small: true })}</span><div><a href="chi-tiet.html?id=${encodeURIComponent(l.listing_id)}">${escapeHtml(displayAddress(l, { short: true }))}</a><div class="muted">${escapeHtml(textOrDash(l.parcel_id) === "—" ? "" : l.parcel_id)}</div></div></div></td>
             <td data-label="${H.county}">${escapeHtml(textOrDash(l.county))}<div class="muted">${escapeHtml(displayCity(l))}</div></td>
             <td data-label="${H.type}">${escapeHtml(PROP_TYPE_LABEL[l.property_type] || (isMissing(l.property_type) ? "—" : l.property_type))}<div class="muted">${escapeHtml(TYPE_LABEL[l.auction_type] || "")}</div></td>
             <td data-label="${H.date}">${fmtDateTime(l.sale_date, l.sale_time, l.time_is_assumed)}</td>
-            <td data-label="${H.bid}">${fmtMoney(l.opening_bid)}</td>
-            <td data-label="${H.assessed}">${fmtMoney(l.assessed_value)}</td>
+            <td class="nowrap" data-label="${H.bid}">${fmtMoney(l.opening_bid)}</td>
+            <td class="nowrap" data-label="${H.assessed}">${fmtMoney(l.assessed_value)}</td>
             <td data-label="${H.status}"><span class="badge ${statusClass(l.status)}">${STATUS_LABEL[l.status] || textOrDash(l.status)}</span>
               ${l.status === "sold" && l.winning_bid != null ? "<div class='muted'>" + T("Bán: ", "Sold: ") + fmtMoney(l.winning_bid) + "</div>" : ""}</td>
           </tr>`).join("")}</tbody></table></div>`;
@@ -1381,7 +1403,6 @@
     l = await loadFullListing(l);
     document.title = `${displayAddress(l)} — ${SITE_NAME}`;
     const county = state.counties.find((x) => x.slug === l.county_slug || x.name === l.county) || null;
-    const img = l.image_wide || l.image;
     const watching = watchList().includes(l.listing_id);
     root.innerHTML = `
       <div class="page-head">
@@ -1389,9 +1410,9 @@
         <h1>${escapeHtml(displayAddress(l))}</h1>
         <p>${escapeHtml(displayCity(l) === "—" ? areaLabel(l.county_slug || l.county) : displayCity(l) + " · " + areaLabel(l.county_slug || l.county))} · ${T("Thửa", "Parcel")} ${escapeHtml(textOrDash(l.parcel_id))}</p>
       </div>
+      <div class="detail-hero">${photoHTML(l, { wide: true, eager: true })}</div>
       <div class="detail-grid">
         <div>
-          <div class="detail-hero">${img ? `<img src="${img}" alt="${T("Ảnh trên không", "Aerial photo")}">` : `<div class="ph">${T("Chưa có ảnh trên không cho thửa này", "No aerial photo for this parcel yet")}</div>`}</div>
           <h2>${T("Thông tin tài sản", "Property details")}</h2>
           <table class="kv">
             <tr><th>${T("Mã thửa (Parcel ID)", "Parcel ID")}</th><td>${escapeHtml(l.parcel_id || "—")}</td></tr>
