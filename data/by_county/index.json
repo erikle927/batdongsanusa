@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07T07:06:40-05:00",
-  "last_updated": "2026-12-07T07:05:52-05:00",
+  "generated_at": "2026-12-08T07:31:48-05:00",
+  "last_updated": "2026-12-08T07:30:32-05:00",
   "counties": [
     {
       "slug": "hernando",
@@ -23,7 +23,7 @@
     {
       "slug": "pinellas",
       "file": "by_county/pinellas.json",
-      "count": 129,
+      "count": 137,
       "coverage_tier": "full"
     },
     {
