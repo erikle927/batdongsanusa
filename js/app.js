@@ -807,7 +807,7 @@
           ${link("disclaimer.html", "disclaimer", T("Miễn trừ trách nhiệm", "Disclaimer"))}
         </nav>
       </div>
-      <div class="coverage-bar"><div class="wrap" id="coverage-text"></div></div>`;
+      ${active === "listings" ? '<div class="coverage-bar"><div class="wrap" id="coverage-text"></div></div>' : ""}`;
   }
 
   function footerHTML() {
