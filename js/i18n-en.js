@@ -146,6 +146,20 @@ window.VN_EN = {
   "Đã lưu email trên trình duyệt này.": "Email saved in this browser.",
   "Trong lúc chờ, bạn vẫn có thể <a href=\"thong-bao.html\">tạo bộ lọc thông báo</a> và dùng nút “Theo dõi” trên trang chi tiết tài sản — dữ liệu lưu cục bộ trên máy bạn.": "In the meantime you can still <a href=\"thong-bao.html\">set up alert filters</a> and use the “Watch” button on a property page — the data is stored locally on your device.",
 
+  /* ---- accounts ---- */
+  "Tài khoản": "Account",
+  "Đăng nhập / Tạo tài khoản": "Sign in / Create account",
+  "Đăng nhập hoặc tạo tài khoản miễn phí để lưu tài sản và nhận thông báo đấu giá.": "Sign in or create a free account to save properties and get auction alerts.",
+  "Đăng nhập hoặc tạo tài khoản miễn phí để lưu tài sản và nhận thông báo.": "Sign in or create a free account to save properties and get alerts.",
+  "Tài sản đã lưu": "Saved properties",
+  "Các tài sản chứng thư thuế bạn đã lưu.": "The tax deed properties you have saved.",
+  "Những tài sản bạn đã bấm ♡ để lưu. Danh sách được đồng bộ với tài khoản của bạn.": "Properties you tapped ♡ to save. The list is synced with your account.",
+  "Chọn quận, loại đấu giá và ngưỡng giá mở. Khi đăng nhập, cài đặt được lưu vào tài khoản của bạn; nếu chưa đăng nhập, cài đặt chỉ lưu trên trình duyệt này.": "Choose a county, auction type and opening-bid limit. When you're signed in, your settings are saved to your account; otherwise they're saved only in this browser.",
+  "Đăng nhập để lưu cài đặt thông báo vào tài khoản.": "Sign in to save your alert settings to your account.",
+  "Lưu ý: hệ thống gửi email thông báo chưa hoạt động. Chúng tôi lưu cài đặt của bạn để bật khi sẵn sàng.": "Note: alert emails aren't being sent yet. We keep your settings so they can start when the system is ready.",
+  "Gửi email thông báo cho tôi": "Email me alerts",
+  "Đăng ký đã lưu trên trình duyệt này": "Sign-ups saved in this browser",
+
   /* ---- areas / loading ---- */
   "Năm khu vực được theo dõi trên trang này.": "The five areas tracked on this site.",
   "Đang tải…": "Loading…"

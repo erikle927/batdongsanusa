@@ -24,6 +24,8 @@
   <script>try{if(/[?&]lang=en/.test(location.search)||localStorage.getItem("vnTaxdeeds.lang")==="en")document.documentElement.className="lang-en-pending"}catch(e){}</script>
   <script src="js/i18n-en.js" defer></script>
   <script src="js/app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" defer></script>
+  <script src="js/auth.js" defer></script>
 </head>
 <body data-page="alerts">
   <header class="site-header"></header>
@@ -31,10 +33,11 @@
 
 <div class="wrap page-head">
   <h1>Đăng ký thông báo</h1>
-  <p>Chọn quận, loại đấu giá và ngưỡng giá mở. Phiên bản 1 lưu đăng ký trên trình duyệt của bạn (localStorage). Hệ thống gửi email / tài khoản sẽ được kết nối sau.</p>
+  <p>Chọn quận, loại đấu giá và ngưỡng giá mở. Khi đăng nhập, cài đặt được lưu vào tài khoản của bạn; nếu chưa đăng nhập, cài đặt chỉ lưu trên trình duyệt này.</p>
 </div>
 <div class="wrap section" style="padding-top:0">
-  <div class="note-tbd" style="margin-bottom:16px">Lưu ý kỹ thuật: phần mềm nền (backend) gửi thư chưa sẵn sàng. Form này là giao diện tạm thời để giữ nhu cầu của bạn.</div>
+  <p id="alerts-account-note" class="note-tbd" style="margin-bottom:16px">Đăng nhập để lưu cài đặt thông báo vào tài khoản.</p>
+  <p class="muted" style="margin-bottom:16px">Lưu ý: hệ thống gửi email thông báo chưa hoạt động. Chúng tôi lưu cài đặt của bạn để bật khi sẵn sàng.</p>
   <form id="alert-form" class="form-card">
     <div class="form-grid">
       <div class="full">
@@ -65,15 +68,18 @@
           <option value="24h">Trước phiên 24 giờ</option>
         </select>
       </div>
+      <div class="full check-row">
+        <label class="check-label"><input name="email_opt_in" type="checkbox" checked> <span>Gửi email thông báo cho tôi</span></label>
+      </div>
     </div>
     <p style="margin-top:16px">
       <button class="btn btn-gold" type="submit">Lưu đăng ký trên trình duyệt</button>
     </p>
     <p id="alert-ok" hidden class="note-tbd">Đã lưu trên trình duyệt này. Khi hệ thống email sẵn sàng, chúng tôi sẽ dùng các đăng ký này làm mẫu kết nối.</p>
   </form>
-  <h2 style="margin-top:28px">Đăng ký đã lưu</h2>
+  <h2 style="margin-top:28px">Đăng ký đã lưu trên trình duyệt này</h2>
   <div id="saved-alerts"></div>
-  <p class="muted"><a href="dang-nhap.html">Tạo tài khoản</a> (sắp ra mắt) sẽ đồng bộ thông báo giữa các thiết bị.</p>
+  
 </div>
 
   </main>

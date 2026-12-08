@@ -91,3 +91,30 @@ After a push, the site is usually live within a minute or two at https://batdong
 - Listing data (addresses, numbers) is shared by both languages. Dates show as `dd/mm/yyyy` in Vietnamese and `Dec 8, 2026` in English.
 - Mobile: responsive CSS at the end of `css/styles.css` (compact header with menu, VI/EN switch always visible, tables collapse into cards via `data-label` on small screens, compact calendar badges, 16px inputs, 44px tap targets).
 - Headless check used for this work: Playwright + the box's Chrome at 375x812, 360x740 and 1280x800 in both languages (no JS errors, no horizontal overflow, no leftover Vietnamese in English mode). Scripts live in `/workspace/vn-i18n-test/` (`check.py`, run with `./venv/bin/python check.py`); they expect a static server on port 8923 (`python3 -m http.server 8923 --bind 127.0.0.1` in this folder).
+
+## Accounts (Supabase Auth)
+
+- Supabase project: **batdongsanusa** (ref `fqquopmqgwndnnfzhiwb`, us-east-1, free plan, org "erikle927's Org").
+- Client: `js/auth.js` (loaded on every page after `js/app.js`), using supabase-js **2.120.0** pinned from jsDelivr
+  (`dist/umd/supabase.js`, with an SRI `integrity` hash). Upgrade = change the version + recompute the sha384 hash.
+- `js/auth.js` contains only the project URL and the **public publishable key** (`sb_publishable_...`). That key is
+  safe in the browser because every table is protected by RLS. **Never** put a `service_role` / secret key in this repo.
+- Features: email + password sign-up (email confirmation ON), sign-in, sign-out, forgot/reset password
+  (`dang-nhap.html?mode=signin|signup|forgot|reset`), header account menu (`#account-slot`), home call-to-action
+  (`#account-cta`), ♡ save buttons on cards and detail pages, `saved.html`, and alert settings saved to the account
+  on `thong-bao.html` when signed in (localStorage fallback when signed out). No alert emails are sent yet.
+- Tables (public schema, RLS on, owner-only policies `TO authenticated` with `(select auth.uid()) = user_id`;
+  `anon` has no grants):
+  - `saved_listings(user_id uuid → auth.users, listing_id text, created_at)`, PK (user_id, listing_id); select/insert/delete.
+  - `alert_prefs(user_id uuid PK → auth.users, counties text[], max_bid numeric, email_opt_in bool, auction_type, frequency, updated_at)`; select/insert/update/delete.
+- Auth email links point to `https://batdongsanusa.com/dang-nhap.html?confirmed=1` (sign-up) and
+  `https://batdongsanusa.com/dang-nhap.html?mode=reset` (password reset). On localhost the current origin is used.
+
+### Dashboard settings that must be set by hand (no API tool for these)
+
+1. Supabase Dashboard → project **batdongsanusa** → Authentication → URL Configuration
+   - Site URL: `https://batdongsanusa.com`
+   - Redirect URLs: add `https://batdongsanusa.com/**` and `https://www.batdongsanusa.com/**`
+2. Authentication → Emails → SMTP Settings: enable custom SMTP (Resend, Postmark, SES, SendGrid...).
+   The built-in mailer only delivers to members of the Supabase org and only a few emails per hour, so real
+   visitors cannot receive confirmation / reset emails until custom SMTP is set up.

@@ -796,6 +796,7 @@
           <button type="button" data-lang="vi" lang="vi" aria-pressed="${EN ? "false" : "true"}" title="Tiếng Việt">VI</button>
           <button type="button" data-lang="en" lang="en" aria-pressed="${EN ? "true" : "false"}" title="English">EN</button>
         </div>
+        <div class="account-slot" id="account-slot"></div>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-label="${T("Mở menu", "Open menu")}">☰</button>
         <nav class="main-nav">
           ${link("index.html", "home", T("Trang chủ", "Home"))}
@@ -960,7 +961,7 @@
   function cardHTML(l) {
     const img = photoHTML(l);
     const loc = [isUnincorporated(l) || l.city ? displayCity(l) : null, areaLabel(l.county_slug || l.county)].filter((x) => x && x !== "—").join(" · ");
-    return `<a class="prop-card" href="chi-tiet.html?id=${encodeURIComponent(l.listing_id)}">
+    return `<div class="prop-card-wrap"><a class="prop-card" href="chi-tiet.html?id=${encodeURIComponent(l.listing_id)}">
       <div class="prop-photo">${img}<span class="ph-chip">${escapeHtml(areaLabel(l.county_slug || l.county))}</span></div>
       <div class="prop-body">
         ${badgeRow(l)}
@@ -972,7 +973,11 @@
           <div class="amt">${fmtMoney(l.status === "sold" && l.winning_bid != null ? l.winning_bid : l.opening_bid)}</div></div>
         </div>
       </div>
-    </a>`;
+    </a>${saveHeartHTML(l.listing_id)}</div>`;
+  }
+
+  function saveHeartHTML(id) {
+    return `<button type="button" class="save-heart" data-save-id="${escapeHtml(id)}" aria-pressed="false" aria-label="${T("Lưu tài sản", "Save property")}" title="${T("Lưu tài sản", "Save property")}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.6l-1.3-1.2C5.6 14.8 2.4 11.9 2.4 8.3 2.4 5.4 4.7 3.2 7.5 3.2c1.7 0 3.3.8 4.5 2 1.2-1.2 2.8-2 4.5-2 2.8 0 5.1 2.2 5.1 5.1 0 3.6-3.2 6.5-8.3 11.1L12 20.6z"/></svg></button>`;
   }
 
   function escapeHtml(s) {
@@ -1436,7 +1441,6 @@
     l = await loadFullListing(l);
     document.title = `${displayAddress(l)} — ${SITE_NAME}`;
     const county = state.counties.find((x) => x.slug === l.county_slug || x.name === l.county) || null;
-    const watching = watchList().includes(l.listing_id);
     root.innerHTML = `
       <div class="page-head">
         ${badgeRow(l)}
@@ -1485,10 +1489,10 @@
             ${l.auction_link ? `<a class="btn btn-gold" href="${escapeHtml(l.auction_link)}" rel="noopener" target="_blank">${T("Trang đấu giá của quận", "County auction page")}</a>` : ""}
             ${l.appraiser_url ? `<a class="btn btn-outline" href="${escapeHtml(l.appraiser_url)}" rel="noopener" target="_blank">Property Appraiser</a>` : ""}
             ${safeMapUrl(l.google_maps_url) ? `<a class="btn btn-outline" href="${escapeHtml(safeMapUrl(l.google_maps_url))}" rel="noopener" target="_blank">${T("Xem bản đồ", "View on map")}</a>` : ""}
-            <button type="button" class="btn btn-navy" id="watch-btn">${watching ? T("Đang theo dõi — bỏ theo dõi", "Watching — tap to unwatch") : T("Theo dõi tài sản này", "Watch this property")}</button>
+            <button type="button" class="btn btn-navy save-btn" data-save-id="${escapeHtml(l.listing_id)}" aria-pressed="false"><span class="save-btn-icon" aria-hidden="true">♡</span> <span class="save-btn-label">${T("Lưu tài sản này", "Save this property")}</span></button>
             <a class="btn btn-outline" href="thong-bao.html?county=${encodeURIComponent(l.county_slug)}">${T("Nhận thông báo quận này", "Get alerts for this county")}</a>
           </div>
-          <p class="muted" style="margin-top:10px">${T("Tính năng theo dõi lưu trên trình duyệt (localStorage). Email thông báo thật sẽ được kết nối sau.", "Watching is saved in your browser (localStorage). Real email alerts will be connected later.")}</p>
+          <p class="muted" style="margin-top:10px">${T("Đăng nhập để lưu tài sản vào tài khoản và xem lại trên mọi thiết bị.", "Sign in to save properties to your account and see them on any device.")}</p>
         </aside>
       </div>
       <div class="section rules-block">
@@ -1496,11 +1500,6 @@
         ${rulesHTML(county)}
         <p class="muted">${T("Luôn đối chiếu với trang đấu giá chính thức của quận trước khi đặt cọc hoặc thanh toán. Đây không phải lời khuyên pháp lý.", "Always check the county's official auction site before placing a deposit or paying. This is not legal advice.")}</p>
       </div>`;
-    const btn = $("#watch-btn");
-    btn && btn.addEventListener("click", () => {
-      const on = toggleWatch(l.listing_id);
-      btn.textContent = on ? T("Đang theo dõi — bỏ theo dõi", "Watching — tap to unwatch") : T("Theo dõi tài sản này", "Watch this property");
-    });
   }
 
   function initCountiesIndex() {
@@ -1759,5 +1758,6 @@
     else if (page === "login") initLogin();
   }
 
+  window.BDS = { state, loadData, cardHTML, escapeHtml, areaLabel, fmtMoney, T, EN };
   document.addEventListener("DOMContentLoaded", boot);
 })();
