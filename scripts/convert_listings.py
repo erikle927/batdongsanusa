@@ -1150,6 +1150,20 @@ def main():
         listings = [l for l in listings if (l.get("county_slug") or "").lower() in slugs]
         if not listings:
             raise SystemExit(f"No listings matched --slugs {','.join(slugs)}")
+
+    # Property Appraiser link fixes before any output is built: Hillsborough HCPA folio -> PIN (cached in
+    # scripts/hcpa_folio_pin_cache.json), Pasco/Sarasota http -> https. Never fails the build.
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import appraiser_links
+        _hcpa_cache = appraiser_links._load_cache()
+        _st = {"hillsborough_seen": 0, "lookups": 0, "hillsborough_pin": 0,
+               "hillsborough_search_fallback": 0, "hillsborough_already_pin": 0}
+        appraiser_links.fix_listings(listings, _hcpa_cache, _st)
+        appraiser_links._save_cache(_hcpa_cache)
+        print("appraiser links: " + ", ".join(f"{k} {v}" for k, v in _st.items() if v))
+    except Exception as exc:  # noqa: BLE001
+        print(f"warning: appraiser link fix skipped: {exc}", file=sys.stderr)
     counties = build_counties(teammate, listings, slugs=slugs)
 
     now = datetime.now(ET)

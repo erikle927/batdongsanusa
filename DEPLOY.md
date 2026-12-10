@@ -157,3 +157,13 @@ After a push, the site is usually live within a minute or two at https://batdong
   Incremental: ids already in the manifest are never refetched; "no image" ids are retried after 7 days. Requests are throttled
   and retried, and any failure just leaves the card on the placeholder. Cards show a credit line ("Ảnh: ..." / "Photo: ...",
   or "Ảnh vệ tinh" / "Aerial: ..."). Commit `images/short-sales/` with the data.
+
+## Property Appraiser links (Hillsborough / Pasco / Sarasota)
+- Hillsborough: HCPA `#/parcel/basic/<id>` needs the PIN (strap), not the 10-digit folio. The source data uses the folio,
+  which shows "Cannot read property". `scripts/appraiser_links.py` (called from `convert_listings.py` before output is written)
+  maps folio -> PIN via `BasicSearch?folio=` (exact folio match only) and rewrites the link to
+  `https://gis.hcpafl.org/propertysearch/#/parcel/basic/<PIN>`. The map is cached in `scripts/hcpa_folio_pin_cache.json`
+  (commit it), so later rebuilds only look up new folios, sequentially with a 0.6 s delay.
+  If HCPA has no record for the folio, the link becomes `https://gis.hcpafl.org/propertysearch/#/search/basic/folio=<folio>`.
+
+- Pasco and Sarasota source links use `http://`, which returns HTTP 500; they are rewritten to `https://`.
