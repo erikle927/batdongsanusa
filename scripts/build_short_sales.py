@@ -10,8 +10,8 @@ If nothing is available (or the source is unreadable), an empty listings array i
 shows a friendly "Đang cập nhật / Coming soon" state. The script never fails the rebuild.
 
 COPYRIGHT: listing photo URLs (photo_urls, MLS photos) are NEVER copied, downloaded or written to the site.
-The only image a card can show is our own cached parcel image images/parcels/<parcel_id>.jpg (aerial /
-street photo from the tax deed data), when the parcel_id matches; otherwise the neutral placeholder.
+The only images a card can show are county public-record images fetched by scripts/short_sale_images.py into
+images/short-sales/<id>.jpg (appraiser building photo, else county aerial); otherwise the neutral placeholder.
 """
 import csv
 import collections
@@ -21,11 +21,12 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = Path("/workspace/short-sales")
 SRC_JSON = SRC_DIR / "short_sales_latest.json"
 OUT = ROOT / "data" / "short_sales.json"
-PARCEL_DIR = ROOT / "images" / "parcels"
 
 COUNTIES = {
     "pinellas": "Pinellas", "hillsborough": "Hillsborough", "pasco": "Pasco",
@@ -82,28 +83,6 @@ def parcel_key(pid):
     return re.sub(r"[^A-Za-z0-9]", "", str(pid or "")).upper()
 
 
-def parcel_image_index():
-    idx = {}
-    if PARCEL_DIR.is_dir():
-        for p in PARCEL_DIR.glob("*.jpg"):
-            idx.setdefault(parcel_key(p.stem), f"images/parcels/{p.name}")
-    return idx
-
-
-def parcel_meta_index():
-    """parcel -> (image_type, image_source) from our tax deed data, for badges on the cached parcel image."""
-    meta = {}
-    try:
-        doc = json.loads((ROOT / "data" / "auctions.json").read_text(encoding="utf-8"))
-        for l in doc.get("listings", []):
-            k = parcel_key(l.get("parcel_id"))
-            if k and k not in meta:
-                meta[k] = (l.get("image_type"), l.get("image_source"))
-    except Exception:
-        pass
-    return meta
-
-
 def load_source():
     if SRC_JSON.is_file():
         try:
@@ -146,9 +125,8 @@ def https_ok(url):
 
 def main():
     rows, generated_at, src = load_source()
-    pidx = parcel_image_index()
-    pmeta = parcel_meta_index()
     issues = collections.defaultdict(list)
+    jobs = []
     seen_addr = {}
     out, seen = [], set()
     dropped_photos = 0
@@ -208,14 +186,22 @@ def main():
                 issues["duplicate_address"].append(f"{item['id']} = {seen_addr[ak]}")
             else:
                 seen_addr[ak] = item["id"]
-        # parcel image from our own cache only
-        img = pidx.get(parcel_key(item["parcel_id"])) if item["parcel_id"] else None
-        item["image"] = img
-        t, src_ = pmeta.get(parcel_key(item["parcel_id"]), (None, None)) if img else (None, None)
-        item["image_type"] = t
-        item["image_source"] = src_
+        # public-record image jobs (fetched after the loop; lat/lon are used only to centre the county aerial)
+        item["image"] = item["image_type"] = item["image_source"] = None
+        jobs.append({"id": item["id"], "county_slug": item["county_slug"], "parcel_id": item["parcel_id"],
+                     "lat": clean_num(r.get("lat")), "lon": clean_num(r.get("lon"))})
         # never carry photo_urls / photos / image_urls
         out.append(item)
+    try:
+        import short_sale_images
+        got = short_sale_images.run(jobs)
+    except Exception as e:  # never break the rebuild because of images
+        print(f"short sales: image step skipped: {e}")
+        got = {}
+    for x in out:
+        g = got.get(x["id"])
+        if g:
+            x["image"], x["image_type"], x["image_source"] = g
     doc = {
         "generated_at": generated_at,
         
@@ -229,7 +215,7 @@ def main():
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     with_img = sum(1 for x in out if x["image"])
     print(f"short sales: {len(out)} listings from {src or 'no source (empty)'} -> {OUT.relative_to(ROOT)}; "
-          f"parcel images matched: {with_img}; listing photo_urls dropped: {dropped_photos}")
+          f"public-record images: {with_img}; listing photo_urls dropped: {dropped_photos}")
     return 0
 
 

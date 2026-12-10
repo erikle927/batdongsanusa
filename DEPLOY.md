@@ -149,3 +149,11 @@ After a push, the site is usually live within a minute or two at https://batdong
 - Data checks written to `issues` in `data/short_sales.json`: duplicate ids, duplicate addresses, missing/zero price,
   missing address, non-https listing URLs (an http:// URL is upgraded only if the https version responds), and brokerage
   suffixes ("INC"/"LLC") split from the agent name by a stray comma, which are merged back.
+- Short-sale photos (county public records only, never the MLS `photo_urls`): `scripts/short_sale_images.py` is called by
+  `build_short_sales.py` and writes `images/short-sales/<MLS id>.jpg` (max 800px, JPEG q82) plus `images/short-sales/manifest.json`.
+  Order: Manatee County Property Appraiser building photo (photo.server) -> county aerial centred on lat/lon (HCPA 2025,
+  Pinellas 2026, Pasco 2026, Sarasota 2026, Manatee 2025) -> Esri World Imagery only if the county service fails -> placeholder.
+  Hillsborough's `streetLevelURL` is Google Street View, so it is not used; Pinellas, Pasco and Sarasota publish no building photos.
+  Incremental: ids already in the manifest are never refetched; "no image" ids are retried after 7 days. Requests are throttled
+  and retried, and any failure just leaves the card on the placeholder. Cards show a credit line ("Ảnh: ..." / "Photo: ...",
+  or "Ảnh vệ tinh" / "Aerial: ..."). Commit `images/short-sales/` with the data.

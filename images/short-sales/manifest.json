@@ -1,0 +1,1864 @@
+{
+ "A12043427": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0556390530",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "A12135447": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0747623138",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "A4603773": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "note": "no coordinates",
+  "parcel_id": "0133051201",
+  "type": "none"
+ },
+ "A4647524": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "2026020119",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4656281": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "15-31-15-58320-010-0160",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4662245": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "934500000",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4667372": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "A4676132": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "2022011135",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4682482": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0392120218",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4684744": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "581139909",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4686619": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0394011056",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4689332": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "2413801453",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4692840": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0081040002",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4692859": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "2333100101",
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
+ },
+ "A4694855": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0515321602",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "A4695744": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "717621659",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4696505": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "583216809",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4696687": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "401606259",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4698644": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "1001006209",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4699843": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "401623209",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4699992": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0366118010",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4700144": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0020090040",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4700237": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "14-27-15-00000-330-0100",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4701979": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "419329459",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4702731": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "401639559",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4704318": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "1001276519",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4704386": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "583247409",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4705223": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "1773005853",
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
+ },
+ "A4705337": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0789322402",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "A4705799": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0606037540",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "A4706736": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "403619559",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4707966": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "4590700003",
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
+ },
+ "A4709339": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "646924009",
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
+ },
+ "A4709622": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "A4709717": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0293042460",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4710555": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0759080100",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "A4710559": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "579708409",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4712208": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "512931959",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4712717": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "1001276637",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "A4714312": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "673504209",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "A4714848": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0797101074",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "A4715453": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "2380710950",
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
+ },
+ "C7526147": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "1144073708",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "C7531941": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "1002006014",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "C7534232": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0421030059",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "D6143882": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0414090007",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "D6148250": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "1000249831",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "G5104168": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": "62816388830060030",
+  "type": "none"
+ },
+ "L4959953": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0724561292",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "O6277159": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0955154218",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "O6380881": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "33-26-17-0080-00000-1240",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "O6384235": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "512934809",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "O6399575": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "O6402798": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "7611700001",
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
+ },
+ "O6403074": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0795431374",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "O6416595": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0897333064",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "O6419357": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "2022151110",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "O6419387": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0857402250",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "O6436620": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "12-26-15-0070-01100-0210",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "O6440110": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0513650860",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "O6447182": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0636786532",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "O6457251": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "631602459",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "O6461556": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "14-26-19-0160-00000-0280",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "P7215054": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0986024704",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "S5142070": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "36-26-16-0080-01500-0100",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "S5157987": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "05-24-17-0010-00000-0360",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "S5162470": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "17-29-16-34650-000-0110",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8333772": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "19-26-19-0510-00000-3050",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8379590": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "10-25-16-055A-00000-2010",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8379780": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "11-25-16-0130-00000-5650",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8380852": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "19-26-20-0020-00400-0230",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8398713": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "30-27-16-22330-000-1220",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8408909": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "09-29-16-36701-320-1070",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8410762": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "01-30-15-89024-000-0180",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8414216": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "08-30-15-35856-002-0070",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8414722": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "03-25-16-051B-00000-1540",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8415688": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "11-26-21-0010-10900-0040",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8418561": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "33-30-17-81274-010-0210",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8421966": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "28-31-16-67338-020-0010",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8427797": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0574746474",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8430496": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "10-31-15-34470-024-0030",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8430698": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0904900000",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8432197": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "04-26-21-0140-00100-0370",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8433658": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0541631546",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8440726": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "10-30-15-06370-004-1040",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8441037": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0542440494",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8443260": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "20-26-21-0050-00000-1280",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8444922": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0644200100",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8446732": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "32-26-19-0150-00000-0200",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8447151": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "604554409",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "TB8450322": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "TB8453172": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "1675301909",
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8454290": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "08-25-18-0010-00000-0830",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8454441": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "32-25-16-0140-00E00-0090",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8455925": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "23-28-16-63936-056-0070",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8456035": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "18-28-16-91668-000-0220",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8456750": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "TB8458788": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "32-25-16-0120-00C00-0010",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8460006": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "03-29-15-36666-001-0150",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8462366": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0917071674",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8464687": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "34-28-15-94446-006-0200",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8467684": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "29-30-16-01908-022-0260",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8468761": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "29-26-20-0050-00000-1870",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8469203": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0542458294",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8471827": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0986024704",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8472407": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "29-26-16-0570-01000-0490",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8473889": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "03-31-16-50994-011-0050",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8475571": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "25-31-16-68040-002-0250",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8477750": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0729252016",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8478479": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "20-30-15-62817-001-0260",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8479068": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "24-26-15-087F-00002-6500",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8479672": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "28-25-16-0140-00000-0150",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8481017": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0576320474",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8482650": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "06-26-16-0010-00000-0350",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8482698": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "29-25-16-0760-00000-0280",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8484225": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "33-26-20-0160-00400-0040",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8484479": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "33-30-17-81216-005-0020",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8484534": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "30-31-16-51143-927-6927",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8485014": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "35-26-16-0040-00000-2640",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8486348": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "05-26-21-0140-01000-0010",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8486577": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0172110025",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8489244": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "22-30-15-04590-009-0040",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8490039": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "05-26-21-0090-00000-0050",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8490482": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0760207434",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8490642": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0575290000",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8490715": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "33-29-15-53298-009-0060",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8491880": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0678115056",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8492270": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "04-30-15-34526-000-0110",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8494890": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0780117084",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8495397": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "03-25-16-051E-00000-2540",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8495765": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "29-30-16-36828-121-0180",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8496838": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "35-25-21-0190-01200-0130",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8497644": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0674940672",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8498669": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0712360000",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8498840": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "23-30-15-16650-000-0250",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8499808": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "22-29-15-78498-003-0140",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8500467": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "TB8500635": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "33-24-21-0100-00D00-0220",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8500725": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "TB8500822": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0780650000",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8501010": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "19-26-16-0130-00000-0500",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8501210": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0896260768",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8502381": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "26-25-20-0020-00200-1810",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8504905": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0795468908",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8506023": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "605307309",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "TB8506442": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "05-32-17-18072-040-0400",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8508739": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0338632118",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8509919": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "576153909",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "TB8510491": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0563520640",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8511557": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "24-26-20-0050-00000-0280",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8514328": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "TB8514366": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0650263248",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8514863": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "15-26-20-0060-00800-0020",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8514884": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "35-24-16-0940-00000-6790",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8516489": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "13-25-17-0010-00500-0190",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8516814": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0771692486",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8517089": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "19-30-15-89082-009-0110",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8517555": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "32-30-16-53694-000-0070",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8519476": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0491505034",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8520649": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0574721512",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8521150": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "16-25-18-0120-00200-0050",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8521220": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "03-31-15-25074-000-0040",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8521389": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "22-25-16-0960-00000-3890",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8521592": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "TB8522321": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0541631806",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8525373": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0789321474",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8526890": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "941310203",
+  "source": "Manatee County Property Appraiser",
+  "type": "building_photo"
+ },
+ "TB8527864": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0701452012",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8529497": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "25-26-15-006B-00000-8270",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8529675": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "04-26-20-0020-00E00-0370",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8529750": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0556262232",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8529884": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "35-28-15-93429-000-0560",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8530299": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0514251426",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8531406": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "03-25-16-051K-00000-6020",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8533399": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "27-30-16-30024-009-0060",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8533522": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0054676228",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8533538": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0772852096",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8533727": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0797101398",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8536421": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "36-30-16-60696-002-0060",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8536984": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0563621696",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8538261": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "18-25-18-0070-00000-2340",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8538779": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "22-28-15-23310-004-0011",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8538943": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0382105182",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8539233": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0542432228",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8539314": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "22-25-16-076G-00001-3750",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8539342": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0516160744",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8539381": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "TB8539396": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "10-25-16-0510-00000-1600",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8539923": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "1565120000",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8540159": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "33-30-17-89757-003-0060",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8541144": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "09-31-15-01993-002-0020",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8541604": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0475181576",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8541941": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "1488210422",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8542160": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "36-31-15-61524-077-0150",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8542276": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "2027150000",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8542768": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "11-25-21-0060-00000-1020",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8542876": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "27-26-17-0160-00000-0760",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8543168": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0650266054",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8543703": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0437150028",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8544134": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "22-31-16-96174-016-0150",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8544286": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "15-26-21-0210-00000-0040",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8544288": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "16-26-16-0530-00000-6410",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8545507": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "27-31-16-12474-000-2100",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8545526": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "647136209",
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8546346": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "02-26-21-0180-00000-0740",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8548044": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0513583086",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8548520": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "36-31-15-78336-004-0280",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8548625": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "25-26-15-1000-00001-4470",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8548791": {
+  "checked": "2026-12-09",
+  "county": "sarasota",
+  "parcel_id": "0980036733",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8549052": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "01-29-15-14853-000-0050",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8549606": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "22-27-16-71692-220-0630",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8549999": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "34-24-16-013A-00000-2230",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8550622": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0856102604",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8550629": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0654560518",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8550647": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "32-26-16-0100-00000-0500",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8551534": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0965140000",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8552221": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0658680000",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8552312": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0541912122",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8552876": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "26-26-15-0040-00000-4520",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8552971": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "22-25-16-0960-00000-6880",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8553080": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "16-28-16-05069-000-0900",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8553806": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "29-26-16-0570-01000-0540",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8554206": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0556390730",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8554351": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0237429242",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8554659": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "35-24-17-0100-00000-0600",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8555429": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "33-26-19-0020-00000-0170",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8555494": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "2042505558",
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8555982": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0795468604",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8556029": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0797270856",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8556167": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0777880854",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8557407": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0541860244",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8557531": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0542430914",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8558126": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0738470170",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8558176": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "18-30-15-99252-003-0050",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8558246": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "2050100412",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8558666": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "12-26-21-006B-00000-0090",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8558683": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "33-29-15-69372-000-0180",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8559038": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "20-26-16-0700-00000-0130",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8559192": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "30-25-19-0040-07700-0040",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8559488": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "10-30-15-64314-021-0010",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8559510": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "31-30-16-00828-001-0060",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8559542": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0509630000",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8559649": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "16-25-18-0120-00900-0350",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8559958": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "TB8560456": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "08-29-15-27822-000-1109",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8560551": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "33-31-16-31698-000-1010",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8561089": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "04-31-17-81414-004-0100",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8563095": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "03-27-16-18909-002-0150",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8563629": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "12-26-16-0090-00000-0640",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8564048": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "06-28-16-33404-000-1104",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8564165": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "11-25-16-0120-00000-4080",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8564314": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "21-26-18-0010-00F00-0070",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8564498": {
+  "checked": "2026-12-09",
+  "county": "manatee",
+  "parcel_id": "746522959",
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8564659": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "TB8565248": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "TB8565407": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0896260838",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8566632": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0520440014",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8567187": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0491506702",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8567209": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "23-31-15-91818-011-0010",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8568157": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "03-25-16-0050-00000-0180",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8570097": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "note": "no coordinates",
+  "parcel_id": null,
+  "type": "none"
+ },
+ "TB8571074": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "33-24-21-0100-00D00-0280",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8571375": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0604750000",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ },
+ "TB8572508": {
+  "checked": "2026-12-09",
+  "county": "pasco",
+  "parcel_id": "31-26-18-0060-01500-0610",
+  "source": "Pasco County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8573200": {
+  "checked": "2026-12-09",
+  "county": "pinellas",
+  "parcel_id": "16-31-16-62622-001-0090",
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
+ },
+ "TB8573696": {
+  "checked": "2026-12-09",
+  "county": "hillsborough",
+  "parcel_id": "0567742458",
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
+ }
+}

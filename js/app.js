@@ -1147,7 +1147,22 @@
   const ssNum = (v) => (v != null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
   function ssUrl(u) { return typeof u === "string" && /^https:\/\//i.test(u.trim()) ? u.trim() : null; }
   function ssParcelImage(l) {
-    return typeof l.image === "string" && /^images\/parcels\/[A-Za-z0-9._-]+\.jpg$/i.test(l.image) ? l.image : null;
+    return typeof l.image === "string" && /^images\/(short-sales|parcels)\/[A-Za-z0-9._-]+\.jpg$/i.test(l.image) ? l.image : null;
+  }
+  // Credit line for a county public-record image (never an MLS listing photo).
+  const SS_CREDITS = {
+    "Manatee County Property Appraiser": ["Ảnh: Sở Thẩm định Thuế quận Manatee", "Photo: Manatee County Property Appraiser"],
+    "HCPA Aerials 2025": ["Ảnh vệ tinh: Sở Thẩm định Thuế quận Hillsborough", "Aerial: Hillsborough County Property Appraiser"],
+    "Pinellas County Aerials 2026": ["Ảnh vệ tinh: GIS quận Pinellas", "Aerial: Pinellas County GIS"],
+    "Pasco County Aerials 2026": ["Ảnh vệ tinh: GIS quận Pasco", "Aerial: Pasco County GIS"],
+    "Sarasota County Aerials 2026": ["Ảnh vệ tinh: GIS quận Sarasota", "Aerial: Sarasota County GIS"],
+    "Manatee County Aerials 2025": ["Ảnh vệ tinh: GIS quận Manatee", "Aerial: Manatee County GIS"],
+    "Esri World Imagery": ["Ảnh vệ tinh: Esri", "Aerial: Esri"],
+  };
+  function ssCredit(l) {
+    const c = SS_CREDITS[l.image_source];
+    if (c) return T(c[0], c[1]);
+    return l.image_type === "building_photo" ? T("Ảnh: Sở Thẩm định Thuế quận", "Photo: County Property Appraiser") : T("Ảnh vệ tinh: GIS quận", "Aerial: County GIS");
   }
   function ssDiscount(l) {
     const jv = ssNum(l.just_value), lp = ssNum(l.list_price);
@@ -1180,7 +1195,11 @@
     const tag = url ? "a" : "div";
     const extNote = url ? ` <span class="ss-ext" aria-hidden="true">↗</span>` : "";
     const img = ssParcelImage(l);
-    const photo = img ? photoHTML(Object.assign({}, l, { image: img }), { overlay: true }) : placeholderHTML(l, false);
+    const photo = img
+      ? photoHTML(Object.assign({}, l, { image: img, image_type: null, image_source: null }), { overlay: true }) +
+        (l.image_type === "aerial" ? `<span class="ss-pin" aria-hidden="true"></span>` : "") +
+        `<span class="ss-credit">${escapeHtml(ssCredit(l))}</span>`
+      : placeholderHTML(l, false);
     const price = ssNum(l.list_price);
     const facts = [];
     if (ssNum(l.beds) != null) facts.push(`${ssNum(l.beds)} ${T("PN", "Beds")}`);
