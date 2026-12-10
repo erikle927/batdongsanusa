@@ -126,6 +126,8 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     if (!document.getElementById("bs-root") && !document.getElementById("bs-home")) return;
+    // Home is public: the teaser is members-only, so skip it for signed-out visitors.
+    if (B.isPublicPage && B.isPublicPage() && !(await B.getSession())) return;
     try {
       const doc = await B.fetchJson("data/buyer_stats.json");
       renderSection(doc);

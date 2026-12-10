@@ -4,28 +4,39 @@ Live site: https://batdongsanusa.com
 Repo: https://github.com/erikle927/batdongsanusa  
 Pages source: branch `main`, folder `/` (repo root). Custom domain: `batdongsanusa.com`.
 
-The published site is static HTML/CSS/JS plus JSON under `data/`. There is no server. Relative paths and `fetch("data/...")` work on GitHub Pages.
+The published site is static HTML/CSS/JS. There is no server. **The data is members-only and is NOT on GitHub Pages**:
+`data/` is in `.gitignore`; the JSON lives in the private Supabase Storage bucket `site-data` (see "Members-only access" below).
 
-## After a data refresh
+## After a data refresh (researcher ping)
 
 On the box, with the latest Researcher files in `/workspace/tax-deed-data/`:
 
 ```bash
 cd /workspace/vn-taxdeeds-local
-python3 scripts/rebuild_local.py
+python3 scripts/rebuild_local.py      # rebuild data/ AND upload changed files to Storage bucket "site-data"
 ```
 
-That rewrites only the JSON under `data/` (and county slices). It does not change the HTML, CSS or JS, so the Vietnamese/English language switch and the mobile layout are kept on every rebuild (see "Languages and mobile" below). Confirm the homepage heading is still `Bất Động Sản USA`.
+`rebuild_local.py` rebuilds `data/*.json` + `data/by_county/*.json` locally, then runs `scripts/upload_data.py`, which upserts
+only files whose sha256 changed (state in `data/.upload_state.json`) using the secret key in
+`~/.secrets/supabase_service_role` (chmod 600, never committed, never printed). The live site shows the new data as soon as
+the upload finishes; it needs no push. If the upload fails you'll see `WARNING: upload to Supabase Storage failed`; fix and
+run `python3 scripts/upload_data.py` (add `--all` to force every file). `python3 scripts/rebuild_local.py --no-upload` builds
+locally without touching live data. The rebuild does not change the HTML, CSS or JS, so the language switch and mobile layout
+are kept. `generated_at` timestamps no longer need reverting (data/ is not in git).
 
-Then commit and push to `main` (GitHub Pages rebuilds automatically):
+Then commit and push anything else that changed (images under `images/parcels`, `images/short-sales`, HTML/CSS/JS):
 
 ```bash
 cd /workspace/vn-taxdeeds-local
-git add -A   # data/ plus any HTML/CSS/JS edits; screenshots and zips are gitignored
-git status
+git add -A   # data/, screenshots and zips are gitignored
+git status   # must NOT list data/*.json
 git commit -m "Refresh tax deed listings"
 git push origin main
 ```
+
+If the service key file is ever missing: it is the project's secret API key (Supabase dashboard -> Project Settings -> API
+Keys), or fetch it with the Management API token (`GET /v1/projects/fqquopmqgwndnnfzhiwb/api-keys?reveal=true`) straight into
+`~/.secrets/supabase_service_role` without printing it.
 
 Do not commit `screenshots/` or `.zip` files (they are gitignored). Keep `.nojekyll` and the `CNAME` file (`batdongsanusa.com`) in the repo root.
 
@@ -91,6 +102,25 @@ After a push, the site is usually live within a minute or two at https://batdong
 - Listing data (addresses, numbers) is shared by both languages. Dates show as `dd/mm/yyyy` in Vietnamese and `Dec 8, 2026` in English.
 - Mobile: responsive CSS at the end of `css/styles.css` (compact header with menu, VI/EN switch always visible, tables collapse into cards via `data-label` on small screens, compact calendar badges, 16px inputs, 44px tap targets).
 - Headless check used for this work: Playwright + the box's Chrome at 375x812, 360x740 and 1280x800 in both languages (no JS errors, no horizontal overflow, no leftover Vietnamese in English mode). Scripts live in `/workspace/vn-i18n-test/` (`check.py`, run with `./venv/bin/python check.py`); they expect a static server on port 8923 (`python3 -m http.server 8923 --bind 127.0.0.1` in this folder).
+
+## Members-only access (sign-up required)
+
+- **Public pages** (no sign-in): `index.html` (landing view only: hero, what members get, sign-up call to action — no listing
+  data, teasers or stats unless signed in), `dang-nhap.html`, `quyen-rieng-tu.html`, `disclaimer.html` (legal page).
+- **Protected pages** (everything else: tai-san, chi-tiet, lich, ket-qua, da-ban, ban-ngan, chung-chi-thue, cac-quan, quan,
+  giao-duc, saved, thong-bao): an inline `<head>` script sends visitors with no stored Supabase session to
+  `dang-nhap.html?next=<page>`; after sign-in (or the email confirmation link) they return to `next`. `app.js boot()` checks
+  `getSession()` again, and signing out on a protected page leaves it. New protected pages must get the same head script
+  (copy it from `tai-san.html`) — only `PUBLIC_PAGES` in `js/app.js` / `js/auth.js` are public.
+- **Real enforcement is server-side**: data is only in the PRIVATE bucket `site-data` with storage RLS policy
+  `"site-data: authenticated read"` = `FOR SELECT TO authenticated USING (bucket_id = 'site-data')`. No anon policy exists, so
+  the publishable key alone gets "Object not found". `js/app.js fetchJson("data/...")` downloads via
+  `window.BDS_SB.storage.from("site-data").download(...)` with the user's session and caches per tab (memory +
+  sessionStorage `bds.data.v1:*`, cleared on sign-out). An expired/invalid session is sent back to sign-in.
+- **Still public**: images (`images/parcels/*`, `images/short-sales/*`) and the HTML/JS/CSS. Old commits in git history
+  still contain the old `data/*.json` (removed from the tree in the gating commit, not purged from history).
+- Auth URL config: Site URL `https://batdongsanusa.com`; redirect allow list `https://batdongsanusa.com/**`,
+  `https://www.batdongsanusa.com/**`.
 
 ## Accounts (Supabase Auth)
 

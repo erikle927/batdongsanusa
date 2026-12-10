@@ -25,4 +25,12 @@ subprocess.call([sys.executable, str(ROOT / "scripts" / "build_short_sales.py")]
 subprocess.call([sys.executable, str(ROOT / "scripts" / "build_tax_certificates.py")])
 # Buyer stats (ket-qua.html section + homepage teaser): statewide buyer_type counts -> data/buyer_stats.json; never fails the rebuild
 subprocess.call([sys.executable, str(ROOT / "scripts" / "build_buyer_stats.py")])
+# Members-only data: data/ is NOT published on GitHub Pages (it's in .gitignore). Upload changed files to the private
+# Supabase Storage bucket "site-data" (readable only by signed-in users). Key: ~/.secrets/supabase_service_role.
+# Pass --no-upload to build locally without touching the live data.
+if "--no-upload" not in sys.argv:
+    up = subprocess.call([sys.executable, str(ROOT / "scripts" / "upload_data.py")])
+    if up != 0:
+        print("WARNING: upload to Supabase Storage failed -- the live site still shows the previous data. "
+              "Fix and re-run: python3 scripts/upload_data.py", file=sys.stderr)
 raise SystemExit(rc)

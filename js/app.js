@@ -735,10 +735,76 @@
     return c;
   }
 
+  /* ---------- members-only data ----------
+     Site data (data/*.json, data/by_county/*.json) is NOT published on GitHub Pages any more. It lives in the PRIVATE
+     Supabase Storage bucket "site-data"; a storage RLS policy lets only signed-in (authenticated) users read it.
+     We download it with the visitor's own session through the shared supabase-js client from auth.js (window.BDS_SB)
+     and keep it in memory + sessionStorage for this tab. */
+  const DATA_BUCKET = "site-data";
+  const PUBLIC_PAGES = { home: 1, login: 1, privacy: 1, disclaimer: 1 };
+  const _dataCache = {};
+  const SS_PREFIX = "bds.data.v1:";
+  let _sessionPromise = null;
+
+  function isPublicPage() { return !!PUBLIC_PAGES[pageName()]; }
+
+  function loginRedirect() {
+    let pg = location.pathname.split("/").pop() || "index.html";
+    if (!/\.html$/.test(pg)) pg += ".html";
+    const cur = pg + location.search;
+    location.replace("dang-nhap.html?next=" + encodeURIComponent(cur));
+  }
+
+  // Resolves to the current Supabase session (or null when signed out / auth unavailable).
+  function getSession() {
+    if (!_sessionPromise) {
+      _sessionPromise = (async () => {
+        const sb = window.BDS_SB;
+        if (!sb) return null;
+        try {
+          const { data } = await sb.auth.getSession();
+          return (data && data.session) || null;
+        } catch (_) { return null; }
+      })();
+    }
+    return _sessionPromise;
+  }
+
   async function fetchJson(url) {
-    const res = await fetch(url, { cache: "no-cache" });
-    if (!res.ok) throw new Error(url + " " + res.status);
-    return res.json();
+    const m = /^data\/(.+\.json)$/.exec(url);
+    if (!m) {
+      const res = await fetch(url, { cache: "no-cache" });
+      if (!res.ok) throw new Error(url + " " + res.status);
+      return res.json();
+    }
+    const key = m[1];
+    if (_dataCache[key]) return _dataCache[key];
+    _dataCache[key] = (async () => {
+      try {
+        const hit = sessionStorage.getItem(SS_PREFIX + key);
+        if (hit) return JSON.parse(hit);
+      } catch (_) {}
+      const session = await getSession();
+      if (!session) {
+        if (!isPublicPage()) loginRedirect();
+        throw new Error(T("Cần đăng nhập để xem dữ liệu.", "Please sign in to see the data."));
+      }
+      const { data, error } = await window.BDS_SB.storage.from(DATA_BUCKET).download(key);
+      if (error || !data) {
+        const st = error && (error.statusCode || error.status || (error.originalError && error.originalError.status));
+        // expired/invalid session -> back to sign-in
+        if (!isPublicPage() && /^(400|401|403)$/.test(String(st || ""))) {
+          try { await window.BDS_SB.auth.signOut({ scope: "local" }); } catch (_) {}
+          loginRedirect();
+        }
+        throw new Error(key + " " + ((error && error.message) || "download failed"));
+      }
+      const text = await data.text();
+      try { sessionStorage.setItem(SS_PREFIX + key, text); } catch (_) { /* quota: memory cache only */ }
+      return JSON.parse(text);
+    })();
+    _dataCache[key].catch(() => { delete _dataCache[key]; });
+    return _dataCache[key];
   }
 
   async function loadFullListing(listing) {
@@ -2112,6 +2178,20 @@
   async function boot() {
     translateStatic();
     mountShell();
+    const page0 = pageName();
+    const session = await getSession();
+    if (!session && !isPublicPage()) { loginRedirect(); return; }
+    document.documentElement.classList.toggle("is-member", !!session);
+    if (!session) {
+      // Public pages show no listing data to signed-out visitors.
+      if (page0 === "login") initLogin();
+      return;
+    }
+    if (page0 === "login" || page0 === "privacy" || page0 === "disclaimer") {
+      if (page0 === "login") initLogin();
+      return;
+    }
+    if (page0 === "home") { const mh = $("#member-home"); if (mh) mh.hidden = false; }
     try {
       await loadData();
     } catch (err) {
@@ -2140,6 +2220,6 @@
     if (page === "home") initHomeSold();
   }
 
-  window.BDS = { state, loadData, cardHTML, soldCardHTML, escapeHtml, areaLabel, fmtMoney, T, EN, pagerHTML, bindPager, fillSelect, fetchJson };
+  window.BDS = { state, loadData, cardHTML, soldCardHTML, escapeHtml, areaLabel, fmtMoney, T, EN, pagerHTML, bindPager, fillSelect, fetchJson, getSession, isPublicPage };
   document.addEventListener("DOMContentLoaded", boot);
 })();

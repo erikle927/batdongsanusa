@@ -24,6 +24,15 @@
       });
     }
   } catch (e) { sb = null; }
+  // One shared client: app.js uses it to download members-only data from the private Storage bucket.
+  window.BDS_SB = sb;
+
+  // Pages anyone can open. Everything else needs a signed-in session (see the head gate script + app.js boot).
+  const PUBLIC_PAGES = { home: 1, login: 1, privacy: 1, disclaimer: 1 };
+  const isPublicPage = () => !!PUBLIC_PAGES[(document.body && document.body.dataset.page) || ""];
+  function clearDataCache() {
+    try { Object.keys(sessionStorage).forEach((k) => { if (k.indexOf("bds.data.") === 0) sessionStorage.removeItem(k); }); } catch (_) {}
+  }
 
   const auth = { user: null, ready: false, recovery: false };
   const saved = new Set();
@@ -111,11 +120,14 @@
     $(".acct-signout", slot).addEventListener("click", signOut);
   }
 
+  let signingOut = false;
   async function signOut() {
     if (!sb) return;
+    signingOut = true;
     try { await sb.auth.signOut(); } catch (_) {}
     saved.clear();
-    if (/^(saved\.html)/.test(here())) location.href = "index.html";
+    clearDataCache();
+    if (!isPublicPage()) location.href = "index.html";
     else location.reload();
   }
 
@@ -261,7 +273,11 @@
     if (!root) return;
     const qs = new URLSearchParams(location.search);
     mode = mode || (auth.recovery ? "reset" : qs.get("mode")) || "signin";
-    if (auth.user && mode !== "reset") mode = "account";
+    if (auth.user && mode !== "reset") {
+      // Signed in (password sign-in, or the email confirmation link) and we know where they were going: go there.
+      if (nextUrl() && !auth.recovery) { location.replace(nextUrl()); return; }
+      mode = "account";
+    }
     if (!sb) {
       root.innerHTML = `<div class="form-card auth-panel"><p class="auth-msg err">${T("Không tải được hệ thống tài khoản. Vui lòng tải lại trang.", "The account system didn't load. Please reload the page.")}</p></div>`;
       return;
@@ -273,6 +289,8 @@
     let body = "";
     const confirmed = qs.get("confirmed") === "1" && mode === "signin"
       ? `<p class="auth-msg ok">${T("Email đã được xác nhận. Mời bạn đăng nhập.", "Your email is confirmed. Please sign in.")}</p>` : "";
+    const gateMsg = !auth.user && nextUrl() && (mode === "signin" || mode === "signup")
+      ? `<p class="auth-msg gate">🔒 ${T("Trang này chỉ dành cho thành viên. Vui lòng đăng nhập, hoặc đăng ký miễn phí để xem.", "This page is for members only. Please sign in, or sign up for free to see it.")}</p>` : "";
     const hashErr = /error_code=([a-z_]+)/.exec(location.hash || "");
     const linkErr = hashErr ? `<p class="auth-msg err">${esc(friendlyError({ code: hashErr[1] }))}</p>` : "";
     if (mode === "signin") {
@@ -321,7 +339,7 @@
           <button type="button" class="btn btn-outline acct-signout2">${T("Đăng xuất", "Sign out")}</button>
         </div>`;
     }
-    root.innerHTML = `<div class="form-card auth-panel">${tabs}${confirmed}${linkErr}<div id="auth-msg" aria-live="polite"></div>${body}</div>`;
+    root.innerHTML = `<div class="form-card auth-panel">${tabs}${gateMsg}${confirmed}${linkErr}<div id="auth-msg" aria-live="polite"></div>${body}</div>`;
     $$("[data-mode]", root).forEach((b) => b.addEventListener("click", (e) => {
       e.preventDefault();
       const m = b.getAttribute("data-mode");
@@ -364,7 +382,7 @@
       if (mode === "signup") {
         const { data, error } = await sb.auth.signUp({
           email: email.trim(), password: pass,
-          options: { emailRedirectTo: ORIGIN + "/dang-nhap.html?confirmed=1" },
+          options: { emailRedirectTo: ORIGIN + "/dang-nhap.html?confirmed=1" + (nextUrl() ? "&next=" + encodeURIComponent(nextUrl()) : "") },
         });
         if (error) throw error;
         if (data && data.session) { location.href = nextUrl() || "index.html"; return; }
@@ -519,6 +537,10 @@
     sb.auth.onAuthStateChange((event, s) => {
       const prev = auth.user && auth.user.id;
       auth.user = s ? s.user : null;
+      if (event === "SIGNED_OUT") {
+        clearDataCache();
+        if (!isPublicPage() && !signingOut) { location.replace("dang-nhap.html?next=" + encodeURIComponent(here())); return; }
+      }
       if (event === "PASSWORD_RECOVERY") {
         auth.recovery = true;
         if (document.body.dataset.page !== "login") { location.href = "dang-nhap.html?mode=reset"; return; }

@@ -5,3 +5,7 @@ screenshots/
 __pycache__/
 *.pyc
 .cache/
+
+# Site data is members-only: it lives in the private Supabase Storage bucket "site-data"
+# (uploaded by scripts/upload_data.py), never on GitHub Pages.
+data/
