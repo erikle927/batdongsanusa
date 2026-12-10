@@ -179,6 +179,15 @@ After a push, the site is usually live within a minute or two at https://batdong
 - Hillsborough rows (if a public list ever appears) would link through `appraiser_links.py` (`appraiser_url()` in the build script).
 - Purchase prices in the Sarasota PDF are as of the PDF date (shown on each card); county-held interest accrues at 1.5%/month.
 
+## Buyer stats: counties where 3rd-party bidders win the most (`ket-qua.html` section + homepage teaser)
+
+- `scripts/build_buyer_stats.py` (last step of `rebuild_local.py`, never fails the rebuild) reads the statewide
+  `/workspace/tax-deed-data/master_listings.json` and writes `data/buyer_stats.json`: per county, sold listings whose
+  `buyer_type` is "3rd Party Bidder" or "Cert Holder", plus the 3rd-party share %. It also stores the sale-date window and
+  `as_of` (newest `last_updated`). No numbers are hardcoded. `generated_at` only changes when content changes.
+- `js/buyer-stats.js` renders the section on `ket-qua.html` (sortable by count or %, minimum-recorded-sales filter, our 5
+  areas highlighted) and a top-5 teaser on the homepage (`#bs-home-section`).
+
 ## Property Appraiser links (Hillsborough / Pasco / Sarasota)
 - Hillsborough: HCPA `#/parcel/basic/<id>` needs the PIN (strap), not the 10-digit folio. The source data uses the folio,
   which shows "Cannot read property". `scripts/appraiser_links.py` (called from `convert_listings.py` before output is written)

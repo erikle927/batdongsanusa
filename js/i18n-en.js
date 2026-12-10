@@ -207,6 +207,10 @@ window.VN_EN = {
 
   /* ---- short sales ---- */
   "Bán ngắn": "Short Sales",
+  /* ---- buyer stats (home teaser) ---- */
+  "Quận có nhiều người mua bên thứ ba thắng nhất": "Counties where 3rd-party bidders win the most",
+  "Xem bảng xếp hạng →": "See the ranking →",
+
   /* ---- tax certificates (chung-chi-thue.html) ---- */
   "Chứng chỉ thuế (Tax Certificate) — Bất Động Sản USA": "Tax Certificates — Bất Động Sản USA",
   "Hướng dẫn chứng chỉ thuế bất động sản Florida (tax certificate, lien): đấu giá hạ lãi suất từ 18%, lãi tối thiểu 5%, chờ 2 năm, hết hạn 7 năm; lịch bán 2027 và chứng chỉ do quận giữ tại Pinellas, Hillsborough, Pasco, Sarasota và Hernando.": "Guide to Florida property tax certificates (liens): bid-down auctions from 18%, 5% minimum return, 2-year wait, 7-year expiry; 2027 sale schedules and county-held certificates in Pinellas, Hillsborough, Pasco, Sarasota and Hernando.",

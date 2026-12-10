@@ -1,0 +1,357 @@
+{
+ "generated_at": "2026-12-10T18:32:30Z",
+ "source": "master_listings.json",
+ "as_of": "2026-12-10",
+ "sale_date_min": "2026-11-03",
+ "sale_date_max": "2026-12-09",
+ "totals": {
+  "listings": 4782,
+  "sold": 829,
+  "third_party": 697,
+  "cert_holder": 132,
+  "known": 829,
+  "counties": 34
+ },
+ "counties": [
+  {
+   "county": "Marion",
+   "county_slug": "marion",
+   "third_party": 142,
+   "cert_holder": 18,
+   "known": 160,
+   "third_party_pct": 88.8,
+   "in_site": false,
+   "rank": 1
+  },
+  {
+   "county": "Putnam",
+   "county_slug": "putnam",
+   "third_party": 92,
+   "cert_holder": 67,
+   "known": 159,
+   "third_party_pct": 57.9,
+   "in_site": false,
+   "rank": 2
+  },
+  {
+   "county": "Highlands",
+   "county_slug": "highlands",
+   "third_party": 83,
+   "cert_holder": 9,
+   "known": 92,
+   "third_party_pct": 90.2,
+   "in_site": false,
+   "rank": 3
+  },
+  {
+   "county": "Charlotte",
+   "county_slug": "charlotte",
+   "third_party": 59,
+   "cert_holder": 1,
+   "known": 60,
+   "third_party_pct": 98.3,
+   "in_site": false,
+   "rank": 4
+  },
+  {
+   "county": "Volusia",
+   "county_slug": "volusia",
+   "third_party": 49,
+   "cert_holder": 8,
+   "known": 57,
+   "third_party_pct": 86.0,
+   "in_site": false,
+   "rank": 5
+  },
+  {
+   "county": "Washington",
+   "county_slug": "washington",
+   "third_party": 33,
+   "cert_holder": 11,
+   "known": 44,
+   "third_party_pct": 75.0,
+   "in_site": false,
+   "rank": 6
+  },
+  {
+   "county": "Jackson",
+   "county_slug": "jackson",
+   "third_party": 24,
+   "cert_holder": 3,
+   "known": 27,
+   "third_party_pct": 88.9,
+   "in_site": false,
+   "rank": 7
+  },
+  {
+   "county": "Lee",
+   "county_slug": "lee",
+   "third_party": 22,
+   "cert_holder": 1,
+   "known": 23,
+   "third_party_pct": 95.7,
+   "in_site": false,
+   "rank": 8
+  },
+  {
+   "county": "Bay",
+   "county_slug": "bay",
+   "third_party": 22,
+   "cert_holder": 2,
+   "known": 24,
+   "third_party_pct": 91.7,
+   "in_site": false,
+   "rank": 9
+  },
+  {
+   "county": "Polk",
+   "county_slug": "polk",
+   "third_party": 19,
+   "cert_holder": 0,
+   "known": 19,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 10
+  },
+  {
+   "county": "Citrus",
+   "county_slug": "citrus",
+   "third_party": 19,
+   "cert_holder": 1,
+   "known": 20,
+   "third_party_pct": 95.0,
+   "in_site": false,
+   "rank": 11
+  },
+  {
+   "county": "Hernando",
+   "county_slug": "hernando",
+   "third_party": 19,
+   "cert_holder": 2,
+   "known": 21,
+   "third_party_pct": 90.5,
+   "in_site": true,
+   "rank": 12
+  },
+  {
+   "county": "Lake",
+   "county_slug": "lake",
+   "third_party": 15,
+   "cert_holder": 0,
+   "known": 15,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 13
+  },
+  {
+   "county": "Pasco",
+   "county_slug": "pasco",
+   "third_party": 14,
+   "cert_holder": 0,
+   "known": 14,
+   "third_party_pct": 100.0,
+   "in_site": true,
+   "rank": 14
+  },
+  {
+   "county": "Sarasota",
+   "county_slug": "sarasota",
+   "third_party": 11,
+   "cert_holder": 0,
+   "known": 11,
+   "third_party_pct": 100.0,
+   "in_site": true,
+   "rank": 15
+  },
+  {
+   "county": "Osceola",
+   "county_slug": "osceola",
+   "third_party": 8,
+   "cert_holder": 0,
+   "known": 8,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 16
+  },
+  {
+   "county": "Broward",
+   "county_slug": "broward",
+   "third_party": 7,
+   "cert_holder": 1,
+   "known": 8,
+   "third_party_pct": 87.5,
+   "in_site": false,
+   "rank": 17
+  },
+  {
+   "county": "Escambia",
+   "county_slug": "escambia",
+   "third_party": 6,
+   "cert_holder": 0,
+   "known": 6,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 18
+  },
+  {
+   "county": "Palm Beach",
+   "county_slug": "palm-beach",
+   "third_party": 6,
+   "cert_holder": 0,
+   "known": 6,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 19
+  },
+  {
+   "county": "Santa Rosa",
+   "county_slug": "santa-rosa",
+   "third_party": 6,
+   "cert_holder": 0,
+   "known": 6,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 20
+  },
+  {
+   "county": "Clay",
+   "county_slug": "clay",
+   "third_party": 5,
+   "cert_holder": 0,
+   "known": 5,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 21
+  },
+  {
+   "county": "Leon",
+   "county_slug": "leon",
+   "third_party": 5,
+   "cert_holder": 4,
+   "known": 9,
+   "third_party_pct": 55.6,
+   "in_site": false,
+   "rank": 22
+  },
+  {
+   "county": "Orange",
+   "county_slug": "orange",
+   "third_party": 4,
+   "cert_holder": 0,
+   "known": 4,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 23
+  },
+  {
+   "county": "Pinellas",
+   "county_slug": "pinellas",
+   "third_party": 4,
+   "cert_holder": 0,
+   "known": 4,
+   "third_party_pct": 100.0,
+   "in_site": true,
+   "rank": 24
+  },
+  {
+   "county": "Walton",
+   "county_slug": "walton",
+   "third_party": 4,
+   "cert_holder": 0,
+   "known": 4,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 25
+  },
+  {
+   "county": "Hillsborough",
+   "county_slug": "hillsborough",
+   "third_party": 4,
+   "cert_holder": 1,
+   "known": 5,
+   "third_party_pct": 80.0,
+   "in_site": true,
+   "rank": 26
+  },
+  {
+   "county": "Manatee",
+   "county_slug": "manatee",
+   "third_party": 4,
+   "cert_holder": 1,
+   "known": 5,
+   "third_party_pct": 80.0,
+   "in_site": false,
+   "rank": 27
+  },
+  {
+   "county": "St. Lucie",
+   "county_slug": "st-lucie",
+   "third_party": 3,
+   "cert_holder": 0,
+   "known": 3,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 28
+  },
+  {
+   "county": "Hendry",
+   "county_slug": "hendry",
+   "third_party": 3,
+   "cert_holder": 1,
+   "known": 4,
+   "third_party_pct": 75.0,
+   "in_site": false,
+   "rank": 29
+  },
+  {
+   "county": "Flagler",
+   "county_slug": "flagler",
+   "third_party": 1,
+   "cert_holder": 0,
+   "known": 1,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 30
+  },
+  {
+   "county": "Miami-Dade",
+   "county_slug": "miami-dade",
+   "third_party": 1,
+   "cert_holder": 0,
+   "known": 1,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 31
+  },
+  {
+   "county": "Seminole",
+   "county_slug": "seminole",
+   "third_party": 1,
+   "cert_holder": 0,
+   "known": 1,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 32
+  },
+  {
+   "county": "Suwannee",
+   "county_slug": "suwannee",
+   "third_party": 1,
+   "cert_holder": 0,
+   "known": 1,
+   "third_party_pct": 100.0,
+   "in_site": false,
+   "rank": 33
+  },
+  {
+   "county": "Alachua",
+   "county_slug": "alachua",
+   "third_party": 1,
+   "cert_holder": 1,
+   "known": 2,
+   "third_party_pct": 50.0,
+   "in_site": false,
+   "rank": 34
+  }
+ ]
+}

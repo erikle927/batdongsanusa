@@ -23,4 +23,6 @@ subprocess.call([sys.executable, str(ROOT / "scripts" / "build_short_sales.py")]
 # Tax certificates page (chung-chi-thue.html): public county-held certificate lists -> data/tax_certificates.json;
 # network or parse failures keep the previous data and never fail the rebuild
 subprocess.call([sys.executable, str(ROOT / "scripts" / "build_tax_certificates.py")])
+# Buyer stats (ket-qua.html section + homepage teaser): statewide buyer_type counts -> data/buyer_stats.json; never fails the rebuild
+subprocess.call([sys.executable, str(ROOT / "scripts" / "build_buyer_stats.py")])
 raise SystemExit(rc)
