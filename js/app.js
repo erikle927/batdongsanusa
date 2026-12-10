@@ -1152,10 +1152,17 @@
   function ssDiscount(l) {
     const jv = ssNum(l.just_value), lp = ssNum(l.list_price);
     if (jv != null && jv > 0 && lp != null && lp > 0) return { usd: jv - lp, pct: ((jv - lp) / jv) * 100, jv, lp };
-    const u = ssNum(l.est_discount_usd);
-    if (u != null && lp != null && lp > 0 && lp + u > 0) return { usd: u, pct: (u / (lp + u)) * 100, jv: lp + u, lp };
     return null;
   }
+  function ssStatus(l) {
+    const s = String(l.status || "").toLowerCase();
+    return s === "active" || s === "pending" ? s : "unverified";
+  }
+  const SS_STATUS_LABEL = {
+    active: () => T("Đang bán", "Active"),
+    pending: () => T("Đang chờ", "Pending"),
+    unverified: () => T("Chưa xác minh", "Unverified"),
+  };
   function ssTitle(l) {
     const parts = [];
     if (l.address) parts.push(l.address);
@@ -1189,9 +1196,9 @@
       const pct = `${Math.abs(d.pct).toFixed(1).replace(/\.0$/, "")}%`;
       bar = `<${tag} class="sold-equity ${pos ? "pos" : "neg"}"${ext} tabindex="-1">
         <span class="se-icon" aria-hidden="true">$</span>
-        <span class="se-text"><span class="se-label">${T("Giảm giá ước tính (so với giá trị quận)", "Est. discount vs. county value")}</span>
+        <span class="se-text"><span class="se-label">${T("Giá niêm yết so với giá trị quận", "List price vs. county just value")}</span>
         <span class="se-sub">${T("Giá trị thẩm định (just value) của quận ", "County just (market) value ")}${fmtUSD0(d.jv)}${T(" − giá rao ", " − list price ")}${fmtUSD0(d.lp)}</span></span>
-        <span class="se-amt">${fmtUSD0(d.usd)}<small class="se-pct">${pct} ${pos ? T("thấp hơn", "below") : T("cao hơn", "above")}</small></span>
+        <span class="se-amt se-pct-big"><span class="se-pct-num">${pct}</span><span class="se-pct-word">${pos ? T("thấp hơn giá trị quận", "below county value") : T("cao hơn giá trị quận", "above county value")}</span></span>
       </${tag}>`;
     }
     const attrib = (l.listing_agent || l.brokerage)
@@ -1202,7 +1209,7 @@
       <${tag} class="sold-photo prop-photo"${ext} aria-label="${escapeHtml(ssTitle(l))}${url ? T(" (mở trang tin đăng ở tab mới)", " (opens the listing page in a new tab)") : ""}">
         ${photo}
         <span class="sold-badge">${price != null ? T("Giá rao ", "List ") + fmtUSD0(price) : T("Giá rao: chưa có", "List price n/a")}</span>
-        <span class="sold-date ss-label">${T("Bán ngắn (Short Sale)", "Short Sale")}</span>
+        <span class="ss-labels"><span class="sold-date ss-label">${T("Bán ngắn (Short Sale)", "Short Sale")}</span>${ssStatus(l) !== "active" ? `<span class="ss-status ss-status-${ssStatus(l)}">${SS_STATUS_LABEL[ssStatus(l)]()}</span>` : ""}</span>
       </${tag}>
       <div class="sold-body ss-body">
         <div class="sold-main">
@@ -1239,14 +1246,16 @@
         <div><label for="ss-beds">${T("Phòng ngủ", "Beds")}</label><select id="ss-beds" name="beds">
           <option value="">${T("Bất kỳ", "Any")}</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option>
         </select></div>
+        <div><label for="ss-status">${T("Trạng thái", "Status")}</label><select id="ss-status" name="status"></select></div>
         <div><label for="ss-sort">${T("Sắp xếp", "Sort")}</label><select id="ss-sort" name="sort">
           <option value="new">${T("Mới nhất", "Newest")}</option>
           <option value="price">${T("Giá thấp nhất", "Lowest price")}</option>
-          <option value="discount">${T("Giảm giá nhiều nhất", "Biggest discount")}</option>
+          <option value="discount">${T("Rẻ nhất so với giá trị quận", "Lowest vs. county value")}</option>
         </select></div>
       </form>
       <div class="toolbar"><div><strong id="ss-count"></strong></div></div>
-      <div id="ss-list"></div>`;
+      <div id="ss-list"></div>
+      <p class="muted ss-note">${T("Giá niêm yết so với giá trị quận không có nghĩa là một món hời được bảo đảm. Giá bán ngắn cần được ngân hàng (bên cho vay) chấp thuận. Tin đăng thay đổi nhanh; hãy kiểm tra trên trang tin đăng.", "List price vs. county just value is not a guaranteed deal. Short-sale prices need lender approval. Listings change fast; verify on the listing page.")}</p>`;
     const form = $("#ss-filters", root);
     const present = new Set(all.map((l) => l.county_slug).filter(Boolean));
     const opts = SS_COUNTIES.filter((c) => present.has(c.value));
@@ -1254,6 +1263,22 @@
     fillSelect(form.elements.county, opts, T("Tất cả khu vực", "All areas"));
     const params = new URLSearchParams(location.search);
     if (params.get("county") && form.elements.county) form.elements.county.value = params.get("county");
+    const statusSel = form.elements.status;
+    const fillStatus = () => {
+      const c = form.elements.county.value;
+      const pool = all.filter((l) => !c || l.county_slug === c);
+      const n = (st) => pool.filter((l) => ssStatus(l) === st).length;
+      const cur = statusSel.value || params.get("status") || "default";
+      statusSel.innerHTML = [
+        ["default", T(`Đang bán + Đang chờ (${n("active") + n("pending")})`, `Active + Pending (${n("active") + n("pending")})`)],
+        ["all", T(`Tất cả (${pool.length})`, `All (${pool.length})`)],
+        ["active", T(`Đang bán (${n("active")})`, `Active (${n("active")})`)],
+        ["pending", T(`Đang chờ (${n("pending")})`, `Pending (${n("pending")})`)],
+        ["unverified", T(`Chưa xác minh (${n("unverified")})`, `Unverified (${n("unverified")})`)],
+      ].map(([v, t]) => `<option value="${v}">${escapeHtml(t)}</option>`).join("");
+      statusSel.value = [...statusSel.options].some((o) => o.value === cur) ? cur : "default";
+    };
+    fillStatus();
     let page = 1;
     const SS_PAGE = 24;
     const render = () => {
@@ -1262,12 +1287,16 @@
       const max = form.elements.max.value === "" ? null : Number(form.elements.max.value);
       const beds = form.elements.beds.value === "" ? null : Number(form.elements.beds.value);
       const sort = form.elements.sort.value;
+      const statusF = statusSel.value || "default";
       const list = all.filter((l) => {
         if (c && l.county_slug !== c) return false;
         const p = ssNum(l.list_price);
         if (min != null && (p == null || p < min)) return false;
         if (max != null && (p == null || p > max)) return false;
         if (beds != null && (ssNum(l.beds) == null || ssNum(l.beds) < beds)) return false;
+        const st = ssStatus(l);
+        if (statusF === "default" && st === "unverified") return false;
+        if ((statusF === "active" || statusF === "pending" || statusF === "unverified") && st !== statusF) return false;
         return true;
       });
       const big = Infinity;
@@ -1275,8 +1304,10 @@
         if (sort === "price") {
           const d = (ssNum(a.list_price) ?? big) - (ssNum(b.list_price) ?? big); if (d) return d;
         } else if (sort === "discount") {
+          // lowest list price relative to county just value first (below value before above value);
+          // listings without a county value go last
           const da = ssDiscount(a), db = ssDiscount(b);
-          const d = (db ? db.usd : -big) - (da ? da.usd : -big); if (d) return d;
+          const d = (db ? db.pct : -big) - (da ? da.pct : -big); if (d) return d;
         } else {
           // newest: fewer days on market first; if DOM unknown, later date_checked first
           const d = (ssNum(a.dom) ?? big) - (ssNum(b.dom) ?? big); if (d) return d;
@@ -1288,9 +1319,13 @@
       const pages = Math.max(1, Math.ceil(list.length / SS_PAGE));
       if (page > pages) page = pages;
       const slice = list.slice((page - 1) * SS_PAGE, page * SS_PAGE);
-      const withD = list.filter((l) => ssDiscount(l) != null).length;
-      $("#ss-count").textContent = list.length
-        ? T(`${list.length} tin bán ngắn · ${withD} có giảm giá ước tính`, `${list.length} short sale ${list.length === 1 ? "listing" : "listings"} · ${withD} with est. discount`)
+      const ds = list.map(ssDiscount).filter(Boolean);
+      const below = ds.filter((d) => d.usd > 0).length;
+      const cnt = (st) => list.filter((l) => ssStatus(l) === st).length;
+      $("#ss-count").innerHTML = list.length
+        ? `${escapeHtml(T(`${list.length} tin bán ngắn`, `${list.length} short sale ${list.length === 1 ? "listing" : "listings"}`))}` +
+          `<span class="ss-count-sub">${escapeHtml(T(`Đang bán ${cnt("active")} · Đang chờ ${cnt("pending")} · Chưa xác minh ${cnt("unverified")}`, `Active ${cnt("active")} · Pending ${cnt("pending")} · Unverified ${cnt("unverified")}`))}</span>` +
+          `<span class="ss-count-sub">${escapeHtml(T(`${ds.length} có so sánh với giá trị quận · ${below} thấp hơn giá trị quận`, `${ds.length} compared with county value · ${below} below county value`))}</span>`
         : T("0 tin", "0 listings");
       const out = $("#ss-list");
       if (!list.length) { out.innerHTML = `<div class="empty">${T("Không có tin bán ngắn phù hợp bộ lọc.", "No short sale listings match these filters.")}</div>`; return; }
@@ -1298,7 +1333,7 @@
       bindPager(out, (n) => { page = n; out.scrollIntoView({ block: "start" }); render(); });
     };
     form.addEventListener("input", () => { page = 1; render(); });
-    form.addEventListener("change", () => { page = 1; render(); });
+    form.addEventListener("change", (e) => { page = 1; if (e.target === form.elements.county) fillStatus(); render(); });
     form.addEventListener("submit", (e) => e.preventDefault());
     render();
   }

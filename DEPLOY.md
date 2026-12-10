@@ -141,3 +141,11 @@ After a push, the site is usually live within a minute or two at https://batdong
   `est_discount_usd`, if present, is used and the county value is derived from it).
 - Counties for this page: Pinellas, Hillsborough, Pasco, Manatee, Sarasota.
 - Nav: "Miễn trừ trách nhiệm / Disclaimer" was moved out of the main nav (it stays in the footer) to make room for "Bán ngắn / Short Sales".
+- Status: each listing has `status` active / pending / unverified (blank or unknown becomes unverified). Cards show a small
+  "Đang chờ / Pending" or "Chưa xác minh / Unverified" badge. The status filter defaults to Active + Pending; Unverified
+  is shown only when chosen. The filter options and the count line show counts.
+- Bottom bar "Giá niêm yết so với giá trị quận / List price vs. county just value" = `just_value` vs `list_price`, hidden when
+  `just_value` is null. Sort "Rẻ nhất so với giá trị quận / Lowest vs. county value" orders by percentage, below-value first.
+- Data checks written to `issues` in `data/short_sales.json`: duplicate ids, duplicate addresses, missing/zero price,
+  missing address, non-https listing URLs (an http:// URL is upgraded only if the https version responds), and brokerage
+  suffixes ("INC"/"LLC") split from the agent name by a stray comma, which are merged back.

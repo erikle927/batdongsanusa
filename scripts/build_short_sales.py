@@ -14,6 +14,7 @@ The only image a card can show is our own cached parcel image images/parcels/<pa
 street photo from the tax deed data), when the parcel_id matches; otherwise the neutral placeholder.
 """
 import csv
+import collections
 import datetime as dt
 import json
 import re
@@ -127,10 +128,28 @@ def load_source():
     return None, None, None
 
 
+def https_ok(url):
+    """True if an https URL responds with a status < 400 (HEAD, then GET). Never raises."""
+    import urllib.request
+    import ssl
+    for method in ("HEAD", "GET"):
+        try:
+            req = urllib.request.Request(url, method=method, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=10, context=ssl.create_default_context()) as resp:
+                return resp.status < 400
+        except Exception as e:
+            code = getattr(e, "code", None)
+            if code and code < 500 and method == "GET":
+                return False
+    return False
+
+
 def main():
     rows, generated_at, src = load_source()
     pidx = parcel_image_index()
     pmeta = parcel_meta_index()
+    issues = collections.defaultdict(list)
+    seen_addr = {}
     out, seen = [], set()
     dropped_photos = 0
     for i, r in enumerate(rows or []):
@@ -151,8 +170,44 @@ def main():
         if not item["id"]:
             item["id"] = f"ss-{slug or 'x'}-{parcel_key(item['parcel_id']) or i}"
         if item["id"] in seen:
+            issues["duplicate_id_skipped"].append(item["id"])
             continue
         seen.add(item["id"])
+        # status: normalize; unknown/blank -> unverified
+        st = (item["status"] or "").strip().lower()
+        if st not in ("active", "pending", "unverified"):
+            if st:
+                issues["unknown_status_set_unverified"].append(f"{item['id']}: {st}")
+            st = "unverified"
+        item["status"] = st
+        # http:// listing link: upgrade to https:// only if the https version answers (< 400); otherwise no link
+        raw_url = clean_text(r.get("listing_url"))
+        if raw_url and not item["listing_url"]:
+            if re.match(r"^http://", raw_url, re.I):
+                https = "https://" + raw_url[7:]
+                if https_ok(https):
+                    item["listing_url"] = https
+                    issues["http_url_upgraded_to_https"].append(f"{item['id']}: {https}")
+                else:
+                    issues["non_https_url_dropped"].append(f"{item['id']}: {raw_url}")
+            else:
+                issues["invalid_url_dropped"].append(f"{item['id']}: {raw_url}")
+        # brokerage split by a stray comma, e.g. agent "SERRALLES GROUP", brokerage "INC"
+        br = (item["brokerage"] or "").strip()
+        if br.upper().rstrip(".") in ("INC", "LLC", "PA", "PLLC", "CORP") and item["listing_agent"]:
+            item["listing_agent"] = f"{item['listing_agent']}, {br}"
+            item["brokerage"] = None
+            issues["brokerage_suffix_merged_into_agent"].append(item["id"])
+        if item["list_price"] is None or item["list_price"] <= 0:
+            issues["missing_or_zero_list_price"].append(item["id"])
+        if not item["address"]:
+            issues["missing_address"].append(item["id"])
+        ak = re.sub(r"[^a-z0-9]", "", f"{item['address'] or ''}{item['zip'] or ''}".lower())
+        if ak:
+            if ak in seen_addr:
+                issues["duplicate_address"].append(f"{item['id']} = {seen_addr[ak]}")
+            else:
+                seen_addr[ak] = item["id"]
         # parcel image from our own cache only
         img = pidx.get(parcel_key(item["parcel_id"])) if item["parcel_id"] else None
         item["image"] = img
@@ -168,6 +223,7 @@ def main():
         "listing_count": len(out),
         "counties": sorted({x["county_slug"] for x in out if x["county_slug"]}),
         "listings": out,
+        "issues": dict(issues),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
