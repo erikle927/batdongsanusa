@@ -103,6 +103,11 @@ After a push, the site is usually live within a minute or two at https://batdong
 - Mobile: responsive CSS at the end of `css/styles.css` (compact header with menu, VI/EN switch always visible, tables collapse into cards via `data-label` on small screens, compact calendar badges, 16px inputs, 44px tap targets).
 - Headless check used for this work: Playwright + the box's Chrome at 375x812, 360x740 and 1280x800 in both languages (no JS errors, no horizontal overflow, no leftover Vietnamese in English mode). Scripts live in `/workspace/vn-i18n-test/` (`check.py`, run with `./venv/bin/python check.py`); they expect a static server on port 8923 (`python3 -m http.server 8923 --bind 127.0.0.1` in this folder).
 
+## Cache busting
+GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
+pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
+`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261210b`).
+
 ## Members-only access (sign-up required)
 
 - **Public pages** (no sign-in): `index.html` (landing view only: hero, what members get, sign-up call to action — no listing

@@ -58,13 +58,15 @@
       session_not_found: T("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "Your session expired. Please sign in again."),
       otp_expired: T("Liên kết đã hết hạn hoặc đã được dùng. Hãy yêu cầu liên kết mới.", "This link has expired or was already used. Request a new one."),
     };
+    M.unexpected_failure = M.email_send_failed = T("Chưa gửi được email xác nhận lúc này. Vui lòng thử lại sau vài phút.", "We couldn't send the confirmation email right now. Please try again in a few minutes.");
     if (M[code]) return M[code];
+    if (/error sending|sending (confirmation|recovery)|unexpected_failure/.test(msg) || status === 500) return M.email_send_failed;
     if (/invalid login/.test(msg)) return M.invalid_credentials;
     if (/not confirmed/.test(msg)) return M.email_not_confirmed;
     if (/already registered|already exists/.test(msg)) return M.user_already_exists;
     if (/password should|weak/.test(msg)) return M.weak_password;
     if (/rate limit/.test(msg) || status === 429) return M.over_request_rate_limit;
-    if (/failed to fetch|network/.test(msg)) return T("Không kết nối được máy chủ. Kiểm tra mạng và thử lại.", "Couldn't reach the server. Check your connection and try again.");
+    if (/failed to fetch|network|load failed|timeout|timed out/.test(msg)) return T("Không kết nối được máy chủ. Kiểm tra mạng và thử lại.", "Couldn't reach the server. Check your connection and try again.");
     return T("Có lỗi xảy ra. Vui lòng thử lại.", "Something went wrong. Please try again.");
   }
 
@@ -295,14 +297,14 @@
     const linkErr = hashErr ? `<p class="auth-msg err">${esc(friendlyError({ code: hashErr[1] }))}</p>` : "";
     if (mode === "signin") {
       body = `<form id="auth-form" class="form-grid" novalidate>
-        ${field("au-email", "Email", "email", 'autocomplete="email" required placeholder="' + T("ban@example.com", "you@example.com") + '"')}
+        ${field("au-email", "Email", "email", 'autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="' + T("ban@example.com", "you@example.com") + '"')}
         ${field("au-pass", T("Mật khẩu", "Password"), "password", 'autocomplete="current-password" required')}
         <div class="full"><button class="btn btn-gold auth-submit" type="submit">${T("Đăng nhập", "Sign in")}</button></div>
         <div class="full auth-links"><a href="dang-nhap.html?mode=forgot" data-mode="forgot">${T("Quên mật khẩu?", "Forgot password?")}</a></div>
       </form>`;
     } else if (mode === "signup") {
       body = `<form id="auth-form" class="form-grid" novalidate>
-        ${field("au-email", "Email", "email", 'autocomplete="email" required placeholder="' + T("ban@example.com", "you@example.com") + '"')}
+        ${field("au-email", "Email", "email", 'autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="' + T("ban@example.com", "you@example.com") + '"')}
         ${field("au-pass", T("Mật khẩu (ít nhất 8 ký tự)", "Password (at least 8 characters)"), "password", 'autocomplete="new-password" minlength="8" required')}
         ${field("au-pass2", T("Nhập lại mật khẩu", "Confirm password"), "password", 'autocomplete="new-password" minlength="8" required')}
         <div class="full"><button class="btn btn-gold auth-submit" type="submit">${T("Tạo tài khoản", "Create account")}</button></div>
@@ -313,7 +315,7 @@
       body = `<h2 class="auth-h">${T("Quên mật khẩu", "Forgot password")}</h2>
       <p class="muted">${T("Nhập email của bạn. Chúng tôi sẽ gửi liên kết để đặt mật khẩu mới.", "Enter your email and we'll send a link to set a new password.")}</p>
       <form id="auth-form" class="form-grid" novalidate>
-        ${field("au-email", "Email", "email", 'autocomplete="email" required placeholder="' + T("ban@example.com", "you@example.com") + '"')}
+        ${field("au-email", "Email", "email", 'autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="' + T("ban@example.com", "you@example.com") + '"')}
         <div class="full"><button class="btn btn-gold auth-submit" type="submit">${T("Gửi liên kết đặt lại", "Send reset link")}</button></div>
         <div class="full auth-links"><a href="dang-nhap.html" data-mode="signin">← ${T("Quay lại đăng nhập", "Back to sign in")}</a></div>
       </form>`;
@@ -339,7 +341,14 @@
           <button type="button" class="btn btn-outline acct-signout2">${T("Đăng xuất", "Sign out")}</button>
         </div>`;
     }
-    root.innerHTML = `<div class="form-card auth-panel">${tabs}${gateMsg}${confirmed}${linkErr}<div id="auth-msg" aria-live="polite"></div>${body}</div>`;
+    root.innerHTML = `<div class="form-card auth-panel">${tabs}${gateMsg}${confirmed}${linkErr}${body}</div>`;
+    // Result/error messages go right under the button (not at the top of the panel, where a phone keyboard hides them)
+    {
+      const panel = $(".auth-panel", root), box = document.createElement("div");
+      box.id = "auth-msg"; box.setAttribute("aria-live", "polite"); box.setAttribute("role", "status");
+      const sb2 = $(".auth-submit", root);
+      if (sb2 && sb2.parentElement) sb2.parentElement.insertAdjacentElement("afterend", box); else panel.appendChild(box);
+    }
     $$("[data-mode]", root).forEach((b) => b.addEventListener("click", (e) => {
       e.preventDefault();
       const m = b.getAttribute("data-mode");
@@ -355,11 +364,15 @@
 
   function showMsg(kind, text) {
     const box = $("#auth-msg");
-    if (box) box.innerHTML = `<p class="auth-msg ${kind}">${esc(text)}</p>`;
+    if (!box) return;
+    if (!text) { box.innerHTML = ""; return; }
+    box.innerHTML = `<p class="auth-msg ${kind}" ${kind === "err" ? 'role="alert"' : ""}>${esc(text)}</p>`;
+    try { box.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) { box.scrollIntoView(); }
   }
 
   async function submitAuth(mode, form) {
-    const email = ($("#au-email", form) || {}).value;
+    // iOS autofill/keyboard can add capitals, spaces or invisible characters: normalise (Supabase emails are case-insensitive)
+    const email = String(($("#au-email", form) || {}).value || "").replace(/[\s\u200b-\u200d\ufeff]+/g, "").toLowerCase();
     const pass = ($("#au-pass", form) || {}).value;
     const pass2 = ($("#au-pass2", form) || {}).value;
     const btn = $(".auth-submit", form);
@@ -372,27 +385,35 @@
     }
     btn && (btn.disabled = true);
     showMsg("info", T("Đang xử lý…", "Working…"));
+    const btnLabel = btn && btn.textContent; if (btn) btn.textContent = T("Đang xử lý…", "Working…");
+    const withTimeout = (pr) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 25000))]);
     try {
       if (mode === "signin") {
-        const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pass });
+        const { error } = await withTimeout(sb.auth.signInWithPassword({ email: email.trim(), password: pass }));
         if (error) throw error;
         location.href = nextUrl() || "index.html";
         return;
       }
       if (mode === "signup") {
-        const { data, error } = await sb.auth.signUp({
+        const { data, error } = await withTimeout(sb.auth.signUp({
           email: email.trim(), password: pass,
           options: { emailRedirectTo: ORIGIN + "/dang-nhap.html?confirmed=1" + (nextUrl() ? "&next=" + encodeURIComponent(nextUrl()) : "") },
-        });
+        }));
         if (error) throw error;
         if (data && data.session) { location.href = nextUrl() || "index.html"; return; }
+        // Supabase hides "already registered" by returning a fake success with no identities and NO email: say so.
+        if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          showMsg("err", T("Email này đã có tài khoản (không có email mới được gửi). Hãy đăng nhập, hoặc bấm “Quên mật khẩu?” để đặt lại mật khẩu.", "This email already has an account, so no new email was sent. Please sign in, or use “Forgot password?” to reset it."));
+          const box = $("#auth-msg");
+          if (box) box.insertAdjacentHTML("beforeend", `<p class="auth-links"><a href="dang-nhap.html${nextUrl() ? "?next=" + encodeURIComponent(nextUrl()) : ""}">${T("Đăng nhập", "Sign in")}</a> · <a href="dang-nhap.html?mode=forgot">${T("Quên mật khẩu?", "Forgot password?")}</a></p>`);
+          return;
+        }
         form.innerHTML = `<div class="full"><p class="auth-msg ok">${T("Gần xong! Chúng tôi đã gửi email xác nhận đến", "Almost done! We sent a confirmation email to")} <strong>${esc(email.trim())}</strong>. ${T("Mở thư và bấm liên kết để kích hoạt tài khoản (kiểm tra cả mục Spam). Nếu email này đã có tài khoản, hãy đăng nhập hoặc đặt lại mật khẩu.", "Open it and click the link to activate your account (check Spam too). If this email already has an account, sign in or reset your password instead.")}</p></div>`;
-        showMsg("ok", "");
-        $("#auth-msg").innerHTML = "";
+        try { form.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) {}
         return;
       }
       if (mode === "forgot") {
-        const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: ORIGIN + "/dang-nhap.html?mode=reset" });
+        const { error } = await withTimeout(sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: ORIGIN + "/dang-nhap.html?mode=reset" }));
         if (error) throw error;
         showMsg("ok", T("Nếu email này có tài khoản, bạn sẽ nhận được liên kết đặt lại mật khẩu trong vài phút.", "If this email has an account, you'll get a password reset link in a few minutes."));
         form.reset();
@@ -407,9 +428,10 @@
         return;
       }
     } catch (err) {
+      try { console.error("[auth]", mode, err && (err.code || err.status), err && err.message); } catch (_) {}
       showMsg("err", friendlyError(err));
     } finally {
-      btn && (btn.disabled = false);
+      if (btn) { btn.disabled = false; if (btnLabel) btn.textContent = btnLabel; }
     }
   }
 
