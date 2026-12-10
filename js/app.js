@@ -805,7 +805,7 @@
           ${link("lich.html", "calendar", T("Lịch", "Calendar"))}
           ${link("ket-qua.html", "results", T("Kết quả", "Results"))}
           ${link("giao-duc.html", "education", T("Hướng dẫn", "Guide"))}
-          ${link("disclaimer.html", "disclaimer", T("Miễn trừ trách nhiệm", "Disclaimer"))}
+          ${link("ban-ngan.html", "short-sales", T("Bán ngắn", "Short Sales"))}
         </nav>
       </div>
       ${active === "listings" ? '<div class="coverage-bar"><div class="wrap" id="coverage-text"></div></div>' : ""}`;
@@ -824,6 +824,7 @@
           <ul>
             <li><a href="tai-san.html">${T("Danh sách tài sản", "Property listings")}</a></li>
             <li><a href="da-ban.html">${T("Đã bán gần đây", "Recently sold")}</a></li>
+            <li><a href="ban-ngan.html">${T("Bán ngắn (Short sales)", "Short sales")}</a></li>
             <li><a href="lich.html">${T("Lịch đấu giá", "Auction calendar")}</a></li>
             <li><a href="ket-qua.html">${T("Kết quả đấu giá", "Auction results")}</a></li>
             <li><a href="giao-duc.html">${T("Hướng dẫn ngắn", "Quick guide")}</a></li>
@@ -1135,6 +1136,171 @@
     const list = soldList().sort((a, b) => (b.sale_date || "").localeCompare(a.sale_date || "") || (a.parcel_id || "").localeCompare(b.parcel_id || "")).slice(0, 3);
     if (!list.length) { const sec = box.closest("section"); sec && (sec.hidden = true); return; }
     box.innerHTML = `<div class="sold-grid">${list.map(soldCardHTML).join("")}</div>`;
+  }
+
+
+  /* ---------- Short sales (MLS listings, not auctions) ---------- */
+  const SS_COUNTIES = [
+    { value: "pinellas", label: "Pinellas" }, { value: "hillsborough", label: "Hillsborough" },
+    { value: "pasco", label: "Pasco" }, { value: "manatee", label: "Manatee" }, { value: "sarasota", label: "Sarasota" },
+  ];
+  const ssNum = (v) => (v != null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+  function ssUrl(u) { return typeof u === "string" && /^https:\/\//i.test(u.trim()) ? u.trim() : null; }
+  function ssParcelImage(l) {
+    return typeof l.image === "string" && /^images\/parcels\/[A-Za-z0-9._-]+\.jpg$/i.test(l.image) ? l.image : null;
+  }
+  function ssDiscount(l) {
+    const jv = ssNum(l.just_value), lp = ssNum(l.list_price);
+    if (jv != null && jv > 0 && lp != null && lp > 0) return { usd: jv - lp, pct: ((jv - lp) / jv) * 100, jv, lp };
+    const u = ssNum(l.est_discount_usd);
+    if (u != null && lp != null && lp > 0 && lp + u > 0) return { usd: u, pct: (u / (lp + u)) * 100, jv: lp + u, lp };
+    return null;
+  }
+  function ssTitle(l) {
+    const parts = [];
+    if (l.address) parts.push(l.address);
+    if (l.city && !(l.address && l.address.toLowerCase().includes(String(l.city).toLowerCase()))) parts.push(l.city);
+    let t = parts.join(", ");
+    if (!l.address && l.parcel_id) {
+      t = `${T("Bán ngắn", "Short sale")} ${l.parcel_id}` + (l.city ? `, ${l.city}` : (l.county ? `, ${l.county} County` : ""));
+    }
+    if (!t) t = l.parcel_id ? `${T("Thửa", "Parcel")} ${l.parcel_id}` : T("Địa chỉ chưa có", "Address not available");
+    return /\bFL\b/i.test(t) ? t : t + ", FL" + (l.zip ? " " + l.zip : "");
+  }
+  function ssCardHTML(l) {
+    const url = ssUrl(l.listing_url);
+    const ext = url ? ` href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer nofollow"` : "";
+    const tag = url ? "a" : "div";
+    const extNote = url ? ` <span class="ss-ext" aria-hidden="true">↗</span>` : "";
+    const img = ssParcelImage(l);
+    const photo = img ? photoHTML(Object.assign({}, l, { image: img }), { overlay: true }) : placeholderHTML(l, false);
+    const price = ssNum(l.list_price);
+    const facts = [];
+    if (ssNum(l.beds) != null) facts.push(`${ssNum(l.beds)} ${T("PN", "Beds")}`);
+    if (ssNum(l.baths) != null) facts.push(`${ssNum(l.baths)} ${T("WC", "Baths")}`);
+    if (ssNum(l.sqft) != null && ssNum(l.sqft) > 0) facts.push(`${ssNum(l.sqft).toLocaleString("en-US")} sqft`);
+    const stats = [];
+    if (ssNum(l.dom) != null) stats.push(`<span><strong>${ssNum(l.dom)}</strong> ${T("ngày trên thị trường", "days on market")}</span>`);
+    if (ssNum(l.price_cuts) != null) stats.push(`<span><strong>${ssNum(l.price_cuts)}</strong> ${T("lần giảm giá", ssNum(l.price_cuts) === 1 ? "price cut" : "price cuts")}</span>`);
+    const d = ssDiscount(l);
+    let bar = "";
+    if (d) {
+      const pos = d.usd >= 0;
+      const pct = `${Math.abs(d.pct).toFixed(1).replace(/\.0$/, "")}%`;
+      bar = `<${tag} class="sold-equity ${pos ? "pos" : "neg"}"${ext} tabindex="-1">
+        <span class="se-icon" aria-hidden="true">$</span>
+        <span class="se-text"><span class="se-label">${T("Giảm giá ước tính (so với giá trị quận)", "Est. discount vs. county value")}</span>
+        <span class="se-sub">${T("Giá trị thẩm định (just value) của quận ", "County just (market) value ")}${fmtUSD0(d.jv)}${T(" − giá rao ", " − list price ")}${fmtUSD0(d.lp)}</span></span>
+        <span class="se-amt">${fmtUSD0(d.usd)}<small class="se-pct">${pct} ${pos ? T("thấp hơn", "below") : T("cao hơn", "above")}</small></span>
+      </${tag}>`;
+    }
+    const attrib = (l.listing_agent || l.brokerage)
+      ? `<div class="ss-attrib">${T("Tin đăng: ", "Listing: ")}${escapeHtml([l.listing_agent, l.brokerage].filter(Boolean).join(" · "))}</div>`
+      : "";
+    const loc = [l.county ? l.county : null].filter(Boolean).join("");
+    return `<div class="sold-card ss-card">
+      <${tag} class="sold-photo prop-photo"${ext} aria-label="${escapeHtml(ssTitle(l))}${url ? T(" (mở trang tin đăng ở tab mới)", " (opens the listing page in a new tab)") : ""}">
+        ${photo}
+        <span class="sold-badge">${price != null ? T("Giá rao ", "List ") + fmtUSD0(price) : T("Giá rao: chưa có", "List price n/a")}</span>
+        <span class="sold-date ss-label">${T("Bán ngắn (Short Sale)", "Short Sale")}</span>
+      </${tag}>
+      <div class="sold-body ss-body">
+        <div class="sold-main">
+          <${tag} class="sold-addr ss-addr-link"${ext}>${escapeHtml(ssTitle(l))}${extNote}</${tag}>
+          ${loc ? `<span class="sold-loc">${escapeHtml(loc)}</span>` : ""}
+          ${facts.length ? `<span class="sold-facts">${escapeHtml(facts.join(" · "))}</span>` : ""}
+          ${stats.length ? `<span class="ss-stats">${stats.join(" · ")}</span>` : ""}
+        </div>
+      </div>
+      ${attrib}
+      ${bar}
+    </div>`;
+  }
+
+  async function initShortSales() {
+    const root = $("#short-root");
+    if (!root) return;
+    let doc = null;
+    try { doc = await fetchJson("data/short_sales.json"); } catch (_) { doc = null; }
+    const all = doc && Array.isArray(doc.listings) ? doc.listings : [];
+    if (!all.length) {
+      root.innerHTML = `<div class="empty ss-soon">
+        <p class="ss-soon-title">${T("Đang cập nhật", "Coming soon")}</p>
+        <p>${T("Danh sách bán ngắn cho Pinellas, Hillsborough, Pasco, Manatee và Sarasota đang được chuẩn bị. Vui lòng quay lại sau.", "Short sale listings for Pinellas, Hillsborough, Pasco, Manatee and Sarasota are being prepared. Please check back soon.")}</p>
+        <p><a class="btn btn-outline" href="tai-san.html?status=upcoming">${T("Xem tài sản đấu giá đang mở", "Browse open auction properties")}</a></p>
+      </div>`;
+      return;
+    }
+    root.innerHTML = `
+      <form id="ss-filters" class="filters filters-simple ss-filters">
+        <div><label for="ss-county">${T("Khu vực", "Area")}</label><select id="ss-county" name="county"></select></div>
+        <div><label for="ss-min">${T("Giá rao tối thiểu ($)", "Min list price ($)")}</label><input id="ss-min" name="min" type="number" min="0" step="1000" inputmode="numeric"></div>
+        <div><label for="ss-max">${T("Giá rao tối đa ($)", "Max list price ($)")}</label><input id="ss-max" name="max" type="number" min="0" step="1000" inputmode="numeric"></div>
+        <div><label for="ss-beds">${T("Phòng ngủ", "Beds")}</label><select id="ss-beds" name="beds">
+          <option value="">${T("Bất kỳ", "Any")}</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option>
+        </select></div>
+        <div><label for="ss-sort">${T("Sắp xếp", "Sort")}</label><select id="ss-sort" name="sort">
+          <option value="new">${T("Mới nhất", "Newest")}</option>
+          <option value="price">${T("Giá thấp nhất", "Lowest price")}</option>
+          <option value="discount">${T("Giảm giá nhiều nhất", "Biggest discount")}</option>
+        </select></div>
+      </form>
+      <div class="toolbar"><div><strong id="ss-count"></strong></div></div>
+      <div id="ss-list"></div>`;
+    const form = $("#ss-filters", root);
+    const present = new Set(all.map((l) => l.county_slug).filter(Boolean));
+    const opts = SS_COUNTIES.filter((c) => present.has(c.value));
+    for (const s of present) if (!SS_COUNTIES.some((c) => c.value === s)) opts.push({ value: s, label: s });
+    fillSelect(form.elements.county, opts, T("Tất cả khu vực", "All areas"));
+    const params = new URLSearchParams(location.search);
+    if (params.get("county") && form.elements.county) form.elements.county.value = params.get("county");
+    let page = 1;
+    const SS_PAGE = 24;
+    const render = () => {
+      const c = form.elements.county.value;
+      const min = form.elements.min.value === "" ? null : Number(form.elements.min.value);
+      const max = form.elements.max.value === "" ? null : Number(form.elements.max.value);
+      const beds = form.elements.beds.value === "" ? null : Number(form.elements.beds.value);
+      const sort = form.elements.sort.value;
+      const list = all.filter((l) => {
+        if (c && l.county_slug !== c) return false;
+        const p = ssNum(l.list_price);
+        if (min != null && (p == null || p < min)) return false;
+        if (max != null && (p == null || p > max)) return false;
+        if (beds != null && (ssNum(l.beds) == null || ssNum(l.beds) < beds)) return false;
+        return true;
+      });
+      const big = Infinity;
+      list.sort((a, b) => {
+        if (sort === "price") {
+          const d = (ssNum(a.list_price) ?? big) - (ssNum(b.list_price) ?? big); if (d) return d;
+        } else if (sort === "discount") {
+          const da = ssDiscount(a), db = ssDiscount(b);
+          const d = (db ? db.usd : -big) - (da ? da.usd : -big); if (d) return d;
+        } else {
+          // newest: fewer days on market first; if DOM unknown, later date_checked first
+          const d = (ssNum(a.dom) ?? big) - (ssNum(b.dom) ?? big); if (d) return d;
+          const ca = a.date_checked || "", cb = b.date_checked || "";
+          if (ca !== cb) return ca < cb ? 1 : -1;
+        }
+        return String(a.id || "").localeCompare(String(b.id || ""));
+      });
+      const pages = Math.max(1, Math.ceil(list.length / SS_PAGE));
+      if (page > pages) page = pages;
+      const slice = list.slice((page - 1) * SS_PAGE, page * SS_PAGE);
+      const withD = list.filter((l) => ssDiscount(l) != null).length;
+      $("#ss-count").textContent = list.length
+        ? T(`${list.length} tin bán ngắn · ${withD} có giảm giá ước tính`, `${list.length} short sale ${list.length === 1 ? "listing" : "listings"} · ${withD} with est. discount`)
+        : T("0 tin", "0 listings");
+      const out = $("#ss-list");
+      if (!list.length) { out.innerHTML = `<div class="empty">${T("Không có tin bán ngắn phù hợp bộ lọc.", "No short sale listings match these filters.")}</div>`; return; }
+      out.innerHTML = `<div class="sold-grid">${slice.map(ssCardHTML).join("")}</div>` + pagerHTML(page, pages, list.length);
+      bindPager(out, (n) => { page = n; out.scrollIntoView({ block: "start" }); render(); });
+    };
+    form.addEventListener("input", () => { page = 1; render(); });
+    form.addEventListener("change", () => { page = 1; render(); });
+    form.addEventListener("submit", (e) => e.preventDefault());
+    render();
   }
 
   function escapeHtml(s) {
@@ -1914,6 +2080,7 @@
     else if (page === "alerts") initAlerts();
     else if (page === "login") initLogin();
     else if (page === "sold") initSold();
+    else if (page === "short-sales") initShortSales();
     if (page === "home") initHomeSold();
   }
 

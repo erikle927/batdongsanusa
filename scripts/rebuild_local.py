@@ -17,4 +17,7 @@ cmd = [
     "--site-dir", str(ROOT),
     "--slugs", SLUGS,
 ]
-raise SystemExit(subprocess.call(cmd))
+rc = subprocess.call(cmd)
+# Short sales page (ban-ngan.html): reads /workspace/short-sales/ if present; never fails the rebuild
+subprocess.call([sys.executable, str(ROOT / "scripts" / "build_short_sales.py")])
+raise SystemExit(rc)

@@ -125,3 +125,19 @@ After a push, the site is usually live within a minute or two at https://batdong
 - Card = photo + "Sold for $X" (`winning_bid`) + auction date, address, save heart, and an "Auction Equity" bar.
 - **Auction Equity = `just_value` (county Property Appraiser just/market value estimate) − `winning_bid`.** It is shown only when both numbers exist and are > 0 (a negative result is shown as "−", in grey). `assessed_value` is not used.
 - The homepage "Recently sold" section shows the 3 newest sold listings; it hides itself if there are none.
+
+## Short sales page (`ban-ngan.html`)
+
+- Data comes from Lisa's file `/workspace/short-sales/short_sales_latest.json` (or, if that is missing, per-county CSVs in
+  `/workspace/short-sales/<county>/*.csv`). `python3 scripts/rebuild_local.py` calls `scripts/build_short_sales.py`, which
+  cleans the rows and writes `data/short_sales.json`. If there is no source, it writes an empty list and the page shows
+  "Đang cập nhật / Coming soon". The short-sales step never fails the rebuild.
+- **Copyright:** `photo_urls` (MLS listing photos) are dropped by the build script and never downloaded, copied or hotlinked.
+  A card shows our own cached parcel image `images/parcels/<parcel_id>.jpg` only when the parcel_id matches; otherwise it
+  shows the neutral placeholder.
+- Cards link out to `listing_url` (https only, new tab, `rel="noopener noreferrer nofollow"`). The listing agent and
+  brokerage are shown on the card as MLS attribution.
+- Est. discount = county `just_value` − `list_price`, shown only when both exist (otherwise the source's
+  `est_discount_usd`, if present, is used and the county value is derived from it).
+- Counties for this page: Pinellas, Hillsborough, Pasco, Manatee, Sarasota.
+- Nav: "Miễn trừ trách nhiệm / Disclaimer" was moved out of the main nav (it stays in the footer) to make room for "Bán ngắn / Short Sales".

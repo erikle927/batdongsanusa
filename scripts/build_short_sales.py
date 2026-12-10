@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Build data/short_sales.json for ban-ngan.html from Lisa's short-sale data.
+
+Source: /workspace/short-sales/short_sales_latest.json
+        {"generated_at": ..., "listings": [{id, parcel_id, address, city, zip, county, list_price, beds, baths,
+         sqft, lot_size, year_built, dom, price_cuts, just_value, est_discount_usd, est_discount_pct, hoa,
+         listing_agent, brokerage, listing_url, lender_notes, photo_urls, source, date_checked, status, lat, lon}]}
+If that file is missing, per-county CSVs /workspace/short-sales/<county>/*.csv are used instead.
+If nothing is available (or the source is unreadable), an empty listings array is written and the page
+shows a friendly "Đang cập nhật / Coming soon" state. The script never fails the rebuild.
+
+COPYRIGHT: listing photo URLs (photo_urls, MLS photos) are NEVER copied, downloaded or written to the site.
+The only image a card can show is our own cached parcel image images/parcels/<parcel_id>.jpg (aerial /
+street photo from the tax deed data), when the parcel_id matches; otherwise the neutral placeholder.
+"""
+import csv
+import datetime as dt
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC_DIR = Path("/workspace/short-sales")
+SRC_JSON = SRC_DIR / "short_sales_latest.json"
+OUT = ROOT / "data" / "short_sales.json"
+PARCEL_DIR = ROOT / "images" / "parcels"
+
+COUNTIES = {
+    "pinellas": "Pinellas", "hillsborough": "Hillsborough", "pasco": "Pasco",
+    "manatee": "Manatee", "sarasota": "Sarasota",
+}
+KEEP = ["id", "parcel_id", "address", "city", "zip", "county", "county_slug", "list_price", "beds", "baths",
+        "sqft", "lot_size", "year_built", "dom", "price_cuts", "just_value", "est_discount_usd",
+        "est_discount_pct", "hoa", "listing_agent", "brokerage", "listing_url", "source", "date_checked",
+        "status", "image", "image_type", "image_source"]
+NUMERIC = ["list_price", "beds", "baths", "sqft", "lot_size", "year_built", "dom", "price_cuts", "just_value",
+           "est_discount_usd", "est_discount_pct"]
+MISSING = {"", "n/a", "na", "none", "null", "not found", "unknown", "-", "—"}
+
+
+def clean_text(v):
+    if v is None:
+        return None
+    if isinstance(v, (list, dict)):
+        return None
+    s = re.sub(r"\s+", " ", str(v)).strip()
+    return None if s.lower() in MISSING else s
+
+
+def clean_num(v):
+    if v is None or isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return v if v == v and abs(v) != float("inf") else None
+    s = str(v).strip().lower()
+    if s in MISSING:
+        return None
+    s = s.replace("$", "").replace(",", "").replace("%", "").strip()
+    try:
+        f = float(s)
+    except ValueError:
+        return None
+    return int(f) if f.is_integer() else f
+
+
+def county_slug(v):
+    s = (clean_text(v) or "").lower()
+    s = re.sub(r"\bcounty\b", "", s).strip().replace(" ", "-")
+    return s
+
+
+def safe_listing_url(v):
+    s = clean_text(v)
+    if s and re.match(r"^https://", s, re.I):
+        return s
+    return None
+
+
+def parcel_key(pid):
+    return re.sub(r"[^A-Za-z0-9]", "", str(pid or "")).upper()
+
+
+def parcel_image_index():
+    idx = {}
+    if PARCEL_DIR.is_dir():
+        for p in PARCEL_DIR.glob("*.jpg"):
+            idx.setdefault(parcel_key(p.stem), f"images/parcels/{p.name}")
+    return idx
+
+
+def parcel_meta_index():
+    """parcel -> (image_type, image_source) from our tax deed data, for badges on the cached parcel image."""
+    meta = {}
+    try:
+        doc = json.loads((ROOT / "data" / "auctions.json").read_text(encoding="utf-8"))
+        for l in doc.get("listings", []):
+            k = parcel_key(l.get("parcel_id"))
+            if k and k not in meta:
+                meta[k] = (l.get("image_type"), l.get("image_source"))
+    except Exception:
+        pass
+    return meta
+
+
+def load_source():
+    if SRC_JSON.is_file():
+        try:
+            doc = json.loads(SRC_JSON.read_text(encoding="utf-8"))
+        except Exception as e:  # malformed file: keep the site working
+            print(f"short sales: could not read {SRC_JSON}: {e}")
+            return None, None, "unreadable"
+        rows = doc.get("listings", []) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
+        gen = doc.get("generated_at") if isinstance(doc, dict) else None
+        return rows, gen, str(SRC_JSON)
+    csvs = sorted(p for p in SRC_DIR.glob("*/*.csv") if p.parent.name.lower() in COUNTIES)
+    if csvs:
+        rows = []
+        for p in csvs:
+            with p.open(encoding="utf-8-sig", newline="") as fh:
+                for r in csv.DictReader(fh):
+                    r.setdefault("county", p.parent.name)
+                    if not r.get("county"):
+                        r["county"] = p.parent.name
+                    rows.append(r)
+        return rows, None, ", ".join(str(p) for p in csvs)
+    return None, None, None
+
+
+def main():
+    rows, generated_at, src = load_source()
+    pidx = parcel_image_index()
+    pmeta = parcel_meta_index()
+    out, seen = [], set()
+    dropped_photos = 0
+    for i, r in enumerate(rows or []):
+        if not isinstance(r, dict):
+            continue
+        if r.get("photo_urls"):
+            dropped_photos += 1
+        item = {}
+        for k in KEEP:
+            if k in NUMERIC:
+                item[k] = clean_num(r.get(k))
+            else:
+                item[k] = clean_text(r.get(k))
+        slug = county_slug(r.get("county"))
+        item["county_slug"] = slug or None
+        item["county"] = COUNTIES.get(slug) or clean_text(r.get("county"))
+        item["listing_url"] = safe_listing_url(r.get("listing_url"))
+        if not item["id"]:
+            item["id"] = f"ss-{slug or 'x'}-{parcel_key(item['parcel_id']) or i}"
+        if item["id"] in seen:
+            continue
+        seen.add(item["id"])
+        # parcel image from our own cache only
+        img = pidx.get(parcel_key(item["parcel_id"])) if item["parcel_id"] else None
+        item["image"] = img
+        t, src_ = pmeta.get(parcel_key(item["parcel_id"]), (None, None)) if img else (None, None)
+        item["image_type"] = t
+        item["image_source"] = src_
+        # never carry photo_urls / photos / image_urls
+        out.append(item)
+    doc = {
+        "generated_at": generated_at,
+        
+        "source_file": src,
+        "listing_count": len(out),
+        "counties": sorted({x["county_slug"] for x in out if x["county_slug"]}),
+        "listings": out,
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    with_img = sum(1 for x in out if x["image"])
+    print(f"short sales: {len(out)} listings from {src or 'no source (empty)'} -> {OUT.relative_to(ROOT)}; "
+          f"parcel images matched: {with_img}; listing photo_urls dropped: {dropped_photos}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as e:
+        print(f"short sales: unexpected error, writing empty file: {e}")
+        OUT.write_text(json.dumps({"generated_at": None, "listing_count": 0, "counties": [], "listings": []}) + "\n")
+        sys.exit(0)

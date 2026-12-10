@@ -204,4 +204,14 @@ window.VN_EN = {
   "Các tài sản chứng thư thuế đã bán tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando), mới nhất trước. Xem giá bán và chênh lệch so với giá trị thẩm định của quận.": "Tax deed properties sold in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando), newest first. See the sold price and how it compares with the county's value estimate.",
   "Mới bán gần đây": "Recently sold",
   "Xem tất cả →": "See all →",
+
+  /* ---- short sales ---- */
+  "Bán ngắn": "Short Sales",
+  "Bán ngắn — Bất Động Sản USA": "Short Sales — Bất Động Sản USA",
+  "Danh sách nhà bán ngắn (short sale) tại Pinellas, Hillsborough, Pasco, Manatee và Sarasota.": "Short sale home listings in Pinellas, Hillsborough, Pasco, Manatee and Sarasota.",
+  "Bán ngắn (Short Sales)": "Short Sales",
+  "Nhà bán ngắn đang rao bán trên thị trường (không phải đấu giá) tại Pinellas, Hillsborough, Pasco, Manatee và Sarasota.": "Short sale homes listed on the market (not auctions) in Pinellas, Hillsborough, Pasco, Manatee and Sarasota.",
+  "Bán ngắn là gì?": "What is a short sale?",
+  "Bán ngắn (short sale) là khi người bán nợ ngân hàng nhiều hơn giá bán nhà, và <strong>ngân hàng (bên cho vay) đồng ý nhận số tiền ít hơn số nợ còn lại</strong>. Vì cần ngân hàng duyệt, quá trình thường mất <strong>vài tuần đến vài tháng</strong>. Bạn nên <strong>mua qua một môi giới có giấy phép</strong>, và <strong>giá bán luôn phụ thuộc vào việc ngân hàng chấp thuận</strong>.": "A short sale is when the seller owes the bank more than the home's sale price, and <strong>the lender agrees to accept less than the loan balance</strong>. Because the lender must approve it, the process usually takes <strong>weeks to months</strong>. You should <strong>buy with a licensed real estate agent</strong>, and <strong>prices are always subject to lender approval</strong>.",
+  "Tin đăng thay đổi nhanh. Hãy kiểm tra lại trên trang tin đăng trước khi quyết định. <a href=\"disclaimer.html\">Miễn trừ trách nhiệm</a>": "Listings change fast. Verify on the listing page before you decide. <a href=\"disclaimer.html\">Disclaimer</a>",
 };
