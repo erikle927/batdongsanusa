@@ -207,6 +207,12 @@ window.VN_EN = {
 
   /* ---- short sales ---- */
   "Bán ngắn": "Short Sales",
+  /* ---- tax certificates (chung-chi-thue.html) ---- */
+  "Chứng chỉ thuế (Tax Certificate) — Bất Động Sản USA": "Tax Certificates — Bất Động Sản USA",
+  "Hướng dẫn chứng chỉ thuế bất động sản Florida (tax certificate, lien): đấu giá hạ lãi suất từ 18%, lãi tối thiểu 5%, chờ 2 năm, hết hạn 7 năm; lịch bán 2027 và chứng chỉ do quận giữ tại Pinellas, Hillsborough, Pasco, Sarasota và Hernando.": "Guide to Florida property tax certificates (liens): bid-down auctions from 18%, 5% minimum return, 2-year wait, 7-year expiry; 2027 sale schedules and county-held certificates in Pinellas, Hillsborough, Pasco, Sarasota and Hernando.",
+  "Chứng chỉ thuế (Tax Certificate)": "Tax Certificates",
+  "Chứng chỉ thuế bất động sản là một quyền thế chấp (lien) trên tài sản chưa đóng thuế, không phải quyền sở hữu. Hướng dẫn bằng tiếng Việt, lịch bán 2027 và chứng chỉ đang bán tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando).": "A property tax certificate is a lien on a property with unpaid taxes, not ownership. A plain-language guide, 2027 sale schedules and certificates for sale in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando).",
+
   "Bán ngắn — Bất Động Sản USA": "Short Sales — Bất Động Sản USA",
   "Danh sách nhà bán ngắn (short sale) tại Pinellas, Hillsborough, Pasco, Manatee và Sarasota.": "Short sale home listings in Pinellas, Hillsborough, Pasco, Manatee and Sarasota.",
   "Bán ngắn (Short Sales)": "Short Sales",

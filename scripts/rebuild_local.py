@@ -20,4 +20,7 @@ cmd = [
 rc = subprocess.call(cmd)
 # Short sales page (ban-ngan.html): reads /workspace/short-sales/ if present; never fails the rebuild
 subprocess.call([sys.executable, str(ROOT / "scripts" / "build_short_sales.py")])
+# Tax certificates page (chung-chi-thue.html): public county-held certificate lists -> data/tax_certificates.json;
+# network or parse failures keep the previous data and never fail the rebuild
+subprocess.call([sys.executable, str(ROOT / "scripts" / "build_tax_certificates.py")])
 raise SystemExit(rc)

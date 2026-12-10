@@ -158,6 +158,27 @@ After a push, the site is usually live within a minute or two at https://batdong
   and retried, and any failure just leaves the card on the placeholder. Cards show a credit line ("Ảnh: ..." / "Photo: ...",
   or "Ảnh vệ tinh" / "Aerial: ..."). Commit `images/short-sales/` with the data.
 
+## Tax certificates page (`chung-chi-thue.html`, nav "Chứng chỉ thuế / Tax Certificates")
+
+- Property tax certificates (real estate liens), not tax deeds. The page is rendered by `js/tax-certificates.js` (guide,
+  per-county 2027 dates/platform/links, filterable list) from `data/tax_certificates.json`; all text uses `T(vi, en)`.
+- The guide cites Florida Statutes ch. 197 (197.172, .402, .432, .4725, .472, .482, .502, .542); figures were verified against the
+  2026 statute text on leg.state.fl.us and each Tax Collector's page on 2026-12-10. Re-check the facts and the `COUNTIES`
+  block in `scripts/build_tax_certificates.py` (2027 sale dates, platforms, links) each autumn; `python3 scripts/build_tax_certificates.py --check-links`
+  prints the HTTP status of every link (LienHub, county-taxes.com and RealAuction answer scripts with a Cloudflare 403 browser check;
+  they are linked from the counties' own official pages and open fine in a browser).
+- `python3 scripts/rebuild_local.py` runs `scripts/build_tax_certificates.py` last. It never fails the rebuild and keeps the previous
+  data if a fetch fails. `generated_at` only changes when content changes (no timestamp-only diffs to revert).
+- **Only genuinely public, unauthenticated data is ingested.** Sarasota publishes its county-held certificates as a PDF
+  (`https://www.sarasotataxcollector.gov/files/docs/CountyHeldCertificates.pdf`, parsed with `pdftotext -layout`; needs poppler-utils).
+  Addresses / property use come from the Sarasota Property Appraiser's public parcel page (`/propertysearch/parcel/<id>`,
+  robots.txt allows it, 1.1 s throttle, cached in `scripts/sarasota_parcel_cache.json`; commit the cache).
+- Pinellas, Hillsborough, Pasco and Hernando keep county-held certificates inside LienHub / RealAuction / county-taxes.com
+  (Cloudflare browser check and/or registered-bidder login). We do not bypass that, so those counties are `list_status:"links_only"`:
+  the page shows a clear note and official links, never invented data.
+- Hillsborough rows (if a public list ever appears) would link through `appraiser_links.py` (`appraiser_url()` in the build script).
+- Purchase prices in the Sarasota PDF are as of the PDF date (shown on each card); county-held interest accrues at 1.5%/month.
+
 ## Property Appraiser links (Hillsborough / Pasco / Sarasota)
 - Hillsborough: HCPA `#/parcel/basic/<id>` needs the PIN (strap), not the 10-digit folio. The source data uses the folio,
   which shows "Cannot read property". `scripts/appraiser_links.py` (called from `convert_listings.py` before output is written)

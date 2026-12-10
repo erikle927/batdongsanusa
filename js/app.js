@@ -806,6 +806,7 @@
           ${link("ket-qua.html", "results", T("Kết quả", "Results"))}
           ${link("giao-duc.html", "education", T("Hướng dẫn", "Guide"))}
           ${link("ban-ngan.html", "short-sales", T("Bán ngắn", "Short Sales"))}
+          ${link("chung-chi-thue.html", "tax-certs", T("Chứng chỉ thuế", "Tax Certificates"))}
         </nav>
       </div>
       ${active === "listings" ? '<div class="coverage-bar"><div class="wrap" id="coverage-text"></div></div>' : ""}`;
@@ -825,6 +826,7 @@
             <li><a href="tai-san.html">${T("Danh sách tài sản", "Property listings")}</a></li>
             <li><a href="da-ban.html">${T("Đã bán gần đây", "Recently sold")}</a></li>
             <li><a href="ban-ngan.html">${T("Bán ngắn (Short sales)", "Short sales")}</a></li>
+            <li><a href="chung-chi-thue.html">${T("Chứng chỉ thuế (lien)", "Tax certificates (liens)")}</a></li>
             <li><a href="lich.html">${T("Lịch đấu giá", "Auction calendar")}</a></li>
             <li><a href="ket-qua.html">${T("Kết quả đấu giá", "Auction results")}</a></li>
             <li><a href="giao-duc.html">${T("Hướng dẫn ngắn", "Quick guide")}</a></li>
@@ -2138,6 +2140,6 @@
     if (page === "home") initHomeSold();
   }
 
-  window.BDS = { state, loadData, cardHTML, soldCardHTML, escapeHtml, areaLabel, fmtMoney, T, EN };
+  window.BDS = { state, loadData, cardHTML, soldCardHTML, escapeHtml, areaLabel, fmtMoney, T, EN, pagerHTML, bindPager, fillSelect, fetchJson };
   document.addEventListener("DOMContentLoaded", boot);
 })();
