@@ -801,6 +801,7 @@
         <nav class="main-nav">
           ${link("index.html", "home", T("Trang chủ", "Home"))}
           ${link("tai-san.html", "listings", T("Tài sản", "Properties"))}
+          ${link("da-ban.html", "sold", T("Đã bán", "Recently Sold"))}
           ${link("lich.html", "calendar", T("Lịch", "Calendar"))}
           ${link("ket-qua.html", "results", T("Kết quả", "Results"))}
           ${link("giao-duc.html", "education", T("Hướng dẫn", "Guide"))}
@@ -822,6 +823,7 @@
           <h3>${T("Khám phá", "Explore")}</h3>
           <ul>
             <li><a href="tai-san.html">${T("Danh sách tài sản", "Property listings")}</a></li>
+            <li><a href="da-ban.html">${T("Đã bán gần đây", "Recently sold")}</a></li>
             <li><a href="lich.html">${T("Lịch đấu giá", "Auction calendar")}</a></li>
             <li><a href="ket-qua.html">${T("Kết quả đấu giá", "Auction results")}</a></li>
             <li><a href="giao-duc.html">${T("Hướng dẫn ngắn", "Quick guide")}</a></li>
@@ -980,6 +982,159 @@
 
   function saveHeartHTML(id) {
     return `<button type="button" class="save-heart" data-save-id="${escapeHtml(id)}" aria-pressed="false" aria-label="${T("Lưu tài sản", "Save property")}" title="${T("Lưu tài sản", "Save property")}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.6l-1.3-1.2C5.6 14.8 2.4 11.9 2.4 8.3 2.4 5.4 4.7 3.2 7.5 3.2c1.7 0 3.3.8 4.5 2 1.2-1.2 2.8-2 4.5-2 2.8 0 5.1 2.2 5.1 5.1 0 3.6-3.2 6.5-8.3 11.1L12 20.6z"/></svg></button>`;
+  }
+
+
+  /* ---------- Recently sold ---------- */
+  // Auction Equity = county just (market) value estimate - sold price. Only when both numbers exist.
+  function isSoldListing(l) { return l.status === "sold"; }
+  function soldPrice(l) {
+    const v = l.winning_bid;
+    return v != null && v !== "" && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null;
+  }
+  function justValue(l) {
+    const v = l.just_value;
+    return v != null && v !== "" && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null;
+  }
+  function auctionEquity(l) {
+    const p = soldPrice(l), v = justValue(l);
+    return p != null && v != null ? v - p : null;
+  }
+  function fmtUSD0(n) { return "$" + Math.round(Math.abs(Number(n))).toLocaleString("en-US"); }
+  function fmtShortDate(iso) {
+    const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return "";
+    return EN ? `${m[2]}/${m[3]}/${m[1]}` : `${m[3]}/${m[2]}/${m[1]}`;
+  }
+  function soldFacts(l) {
+    const parts = [];
+    if (l.beds != null && Number.isFinite(Number(l.beds))) parts.push(`${Number(l.beds)} ${T("PN", "Beds")}`);
+    if (l.baths != null && Number.isFinite(Number(l.baths))) parts.push(`${Number(l.baths)} ${T("WC", "Baths")}`);
+    if (l.sqft != null && Number(l.sqft) > 0) parts.push(`${Number(l.sqft).toLocaleString("en-US")} sqft`);
+    if (parts.length) return parts.join(" · ");
+    const alt = [];
+    if (PROP_TYPE_LABEL[l.property_type]) alt.push(PROP_TYPE_LABEL[l.property_type].replace(/\s*\(.*\)$/, ""));
+    if (l.acres != null && Number(l.acres) > 0) alt.push(`${Number(l.acres).toLocaleString("en-US", { maximumFractionDigits: 2 })} ${T("mẫu Anh", "acres")}`);
+    return alt.join(" · ");
+  }
+  function soldTitle(l) {
+    const a = displayAddress(l, { short: true });
+    const noAddr = isMissing(l.address) || /^(unknown|confidential|not found)$/i.test(String(l.address).trim()) || /^No site address/i.test(String(l.address).trim());
+    if (!noAddr || isMissing(l.parcel_id)) return a;
+    const kind = (PROP_TYPE_LABEL[l.property_type] || T("Tài sản", "Property")).replace(/\s*\(.*\)$/, "");
+    const place = (!isUnincorporated(l) && l.city) ? prettyCity(l.city) : (l.county ? l.county + " County" : "");
+    return `${kind} ${l.parcel_id}${place ? ", " + place : ""}, FL${l.zip ? " " + l.zip : ""}`;
+  }
+  function soldCardHTML(l) {
+    const href = `chi-tiet.html?id=${encodeURIComponent(l.listing_id)}`;
+    const price = soldPrice(l);
+    const eq = auctionEquity(l);
+    const kind = l.auction_type === "foreclosure" ? T("Đấu giá phát mãi", "Foreclosure Auction") : T("Đấu giá chứng thư thuế", "Tax Deed Auction");
+    const loc = [isUnincorporated(l) || l.city ? displayCity(l) : null, areaLabel(l.county_slug || l.county)].filter((x) => x && x !== "—").join(" · ");
+    const facts = soldFacts(l);
+    let bar = "";
+    if (eq != null) {
+      const pos = eq >= 0;
+      bar = `<a class="sold-equity ${pos ? "pos" : "neg"}" href="${href}" tabindex="-1">
+        <span class="se-icon" aria-hidden="true">$</span>
+        <span class="se-text"><span class="se-label">${"Auction Equity"}</span>
+        <span class="se-sub">${T("Giá trị thẩm định (just value) của quận ", "County just (market) value ")}${fmtUSD0(justValue(l))}${T(" − giá bán ", " − sold ")}${fmtUSD0(price)}</span></span>
+        <span class="se-amt">${pos ? "+" : "−"} ${fmtUSD0(eq)}</span>
+      </a>`;
+    }
+    return `<div class="sold-card">
+      <a class="sold-photo prop-photo" href="${href}" aria-label="${escapeHtml(soldTitle(l))}">
+        ${photoHTML(l, { overlay: true })}
+        <span class="sold-badge">${price != null ? T("Đã bán ", "Sold for ") + fmtUSD0(price) : T("Đã bán", "Sold")}</span>
+        <span class="sold-date">${kind} ${escapeHtml(fmtShortDate(l.sale_date))}</span>
+      </a>
+      <div class="sold-body">
+        <a class="sold-main" href="${href}">
+          <span class="sold-addr">${escapeHtml(soldTitle(l))}</span>
+          <span class="sold-loc">${escapeHtml(loc)}</span>
+          ${facts ? `<span class="sold-facts">${escapeHtml(facts)}</span>` : ""}
+        </a>
+        ${saveHeartHTML(l.listing_id)}
+      </div>
+      ${bar}
+    </div>`;
+  }
+
+  function soldList() {
+    return state.listings.filter(isSoldListing);
+  }
+
+  function initSold() {
+    const root = $("#sold-root");
+    if (!root) return;
+    const all = soldList();
+    const counties = areaOptions();
+    root.innerHTML = `
+      <form id="sold-filters" class="filters filters-simple sold-filters">
+        <div><label for="s-county">${T("Khu vực", "Area")}</label><select id="s-county" name="county"></select></div>
+        <div><label for="s-min">${T("Giá bán tối thiểu ($)", "Min sold price ($)")}</label><input id="s-min" name="min" type="number" min="0" step="100" inputmode="numeric"></div>
+        <div><label for="s-max">${T("Giá bán tối đa ($)", "Max sold price ($)")}</label><input id="s-max" name="max" type="number" min="0" step="100" inputmode="numeric"></div>
+        <div><label for="s-sort">${T("Sắp xếp", "Sort")}</label><select id="s-sort" name="sort">
+          <option value="date">${T("Mới bán nhất", "Newest sale first")}</option>
+          <option value="price-desc">${T("Giá bán cao nhất", "Highest sold price")}</option>
+          <option value="equity-desc">${T("Chênh lệch giá cao nhất", "Highest equity")}</option>
+        </select></div>
+      </form>
+      <div class="toolbar"><div><strong id="sold-count"></strong></div></div>
+      <div id="sold-list"></div>
+      <p class="muted sold-note">${T(
+        "Chênh lệch giá (Auction Equity) = giá trị thẩm định (just value) của Property Appraiser quận trừ giá bán. Đây chỉ là ước tính của quận, không phải giá thị trường hay giá trị thực tế, và chỉ hiện khi có đủ cả hai con số. Ảnh chỉ để tham khảo. Luôn tự kiểm tra trước khi trả giá.",
+        "Auction Equity = the county Property Appraiser's just (market) value estimate minus the sold price. It is the county's estimate only, not a market price or a guaranteed value, and it is shown only when both numbers are available. Photos are for reference only. Always verify before bidding.")}
+        <a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a></p>`;
+    const form = $("#sold-filters", root);
+    fillSelect(form.elements.county, counties, T("Tất cả khu vực", "All areas"));
+    const params = new URLSearchParams(location.search);
+    if (params.get("county")) form.elements.county.value = params.get("county");
+    let page = 1;
+    const render = () => {
+      const c = form.elements.county.value;
+      const min = form.elements.min.value === "" ? null : Number(form.elements.min.value);
+      const max = form.elements.max.value === "" ? null : Number(form.elements.max.value);
+      const sort = form.elements.sort.value;
+      let list = all.filter((l) => {
+        if (c && l.county_slug !== c && l.county !== c) return false;
+        const p = soldPrice(l);
+        if (min != null && (p == null || p < min)) return false;
+        if (max != null && (p == null || p > max)) return false;
+        return true;
+      });
+      const num = (v) => (v == null ? -Infinity : v);
+      list.sort((a, b) => {
+        if (sort === "price-desc") { const d = num(soldPrice(b)) - num(soldPrice(a)); if (d) return d; }
+        else if (sort === "equity-desc") { const d = num(auctionEquity(b)) - num(auctionEquity(a)); if (d) return d; }
+        const da = a.sale_date || "", db = b.sale_date || "";
+        if (da !== db) return da < db ? 1 : -1;
+        return (a.parcel_id || "").localeCompare(b.parcel_id || "");
+      });
+      const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (page > pages) page = pages;
+      const slice = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+      const withEq = list.filter((l) => auctionEquity(l) != null).length;
+      $("#sold-count").textContent = list.length
+        ? T(`${list.length} tài sản đã bán · ${withEq} có chênh lệch giá`, `${list.length} sold ${list.length === 1 ? "property" : "properties"} · ${withEq} with equity figure`)
+        : T("0 tài sản", "0 properties");
+      const out = $("#sold-list");
+      if (!list.length) { out.innerHTML = `<div class="empty">${T("Không có tài sản đã bán phù hợp bộ lọc.", "No sold properties match these filters.")}</div>`; return; }
+      out.innerHTML = `<div class="sold-grid">${slice.map(soldCardHTML).join("")}</div>` + pagerHTML(page, pages, list.length);
+      bindPager(out, (n) => { page = n; out.scrollIntoView({ block: "start" }); render(); });
+    };
+    form.addEventListener("input", () => { page = 1; render(); });
+    form.addEventListener("change", () => { page = 1; render(); });
+    form.addEventListener("submit", (e) => e.preventDefault());
+    render();
+  }
+
+  function initHomeSold() {
+    const box = $("#sold-teaser");
+    if (!box) return;
+    const list = soldList().sort((a, b) => (b.sale_date || "").localeCompare(a.sale_date || "") || (a.parcel_id || "").localeCompare(b.parcel_id || "")).slice(0, 3);
+    if (!list.length) { const sec = box.closest("section"); sec && (sec.hidden = true); return; }
+    box.innerHTML = `<div class="sold-grid">${list.map(soldCardHTML).join("")}</div>`;
   }
 
   function escapeHtml(s) {
@@ -1758,8 +1913,10 @@
     else if (page === "county") initCountyPage();
     else if (page === "alerts") initAlerts();
     else if (page === "login") initLogin();
+    else if (page === "sold") initSold();
+    if (page === "home") initHomeSold();
   }
 
-  window.BDS = { state, loadData, cardHTML, escapeHtml, areaLabel, fmtMoney, T, EN };
+  window.BDS = { state, loadData, cardHTML, soldCardHTML, escapeHtml, areaLabel, fmtMoney, T, EN };
   document.addEventListener("DOMContentLoaded", boot);
 })();

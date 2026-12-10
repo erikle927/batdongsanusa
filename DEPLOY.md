@@ -118,3 +118,10 @@ After a push, the site is usually live within a minute or two at https://batdong
 2. Authentication → Emails → SMTP Settings: enable custom SMTP (Resend, Postmark, SES, SendGrid...).
    The built-in mailer only delivers to members of the Supabase org and only a few emails per hour, so real
    visitors cannot receive confirmation / reset emails until custom SMTP is set up.
+
+## Recently sold page (`da-ban.html`)
+
+- Built entirely in the browser from `data/auctions.json` (listings with `status == "sold"`), so a normal `python3 scripts/rebuild_local.py` refresh updates it. No hand-edited data and no extra build step.
+- Card = photo + "Sold for $X" (`winning_bid`) + auction date, address, save heart, and an "Auction Equity" bar.
+- **Auction Equity = `just_value` (county Property Appraiser just/market value estimate) − `winning_bid`.** It is shown only when both numbers exist and are > 0 (a negative result is shown as "−", in grey). `assessed_value` is not used.
+- The homepage "Recently sold" section shows the 3 newest sold listings; it hides itself if there are none.

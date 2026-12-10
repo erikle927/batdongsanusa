@@ -196,4 +196,12 @@ window.VN_EN = {
   "Nếu chúng tôi thay đổi chính sách này, chúng tôi sẽ đăng bản cập nhật trên trang này và cập nhật ngày hiệu lực ở đầu trang.": "If we change this policy, we will post the updated policy on this page and update the effective date at the top of the page.",
   "Liên hệ": "Contact",
   "Bất Động Sản USA<br>batdongsanusa.com<br>Pinellas Park, Florida<br>Email: <a href=\"mailto:info@batdongsanusa.com\">info@batdongsanusa.com</a>": "Bất Động Sản USA<br>batdongsanusa.com<br>Pinellas Park, Florida<br>Email: <a href=\"mailto:info@batdongsanusa.com\">info@batdongsanusa.com</a>",
+
+  /* ---- recently sold ---- */
+  "Đã bán gần đây — Bất Động Sản USA": "Recently Sold — Bất Động Sản USA",
+  "Tài sản chứng thư thuế đã bán gần đây tại Pinellas, Hillsborough, Pasco, Sarasota và Hernando: giá bán, ngày đấu giá và chênh lệch so với giá trị thẩm định của quận.": "Tax deed properties recently sold in Pinellas, Hillsborough, Pasco, Sarasota and Hernando: sold price, auction date, and the difference from the county's value estimate.",
+  "Đã bán gần đây": "Recently Sold",
+  "Các tài sản chứng thư thuế đã bán tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando), mới nhất trước. Xem giá bán và chênh lệch so với giá trị thẩm định của quận.": "Tax deed properties sold in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando), newest first. See the sold price and how it compares with the county's value estimate.",
+  "Mới bán gần đây": "Recently sold",
+  "Xem tất cả →": "See all →",
 };

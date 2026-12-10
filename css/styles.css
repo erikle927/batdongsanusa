@@ -810,3 +810,54 @@ main a, main p, main li, main dd, main td, main th, main summary, .rules-en { ov
   .nav-toggle { width: 42px; height: 42px; flex-shrink: 0; }
 }
 @media (max-width: 340px) { .brand-mark { display: none; } .header-inner { gap: 6px; } }
+
+/* ===== Recently sold cards ===== */
+.sold-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 700px) { .sold-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .sold-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sold-card {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow);
+}
+.sold-photo { display: block; color: inherit; }
+.sold-photo .ph-type { top: auto; bottom: 10px; left: 10px; max-width: 55%; }
+.sold-photo .ph-credit { bottom: 10px; right: 10px; }
+.sold-badge, .sold-date { position: absolute; top: 10px; z-index: 2; pointer-events: none; font-size: .8rem; line-height: 1.2; }
+.sold-badge {
+  left: 10px; background: #fff; color: #111; font-weight: 800; padding: 6px 11px; border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.25); max-width: 48%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sold-date {
+  right: 10px; background: rgba(15,23,35,.78); color: #fff; font-weight: 600; padding: 6px 10px; border-radius: 8px;
+  max-width: calc(52% - 20px); text-align: right; overflow-wrap: anywhere;
+}
+.sold-body { position: relative; display: flex; align-items: flex-start; gap: 8px; padding: 12px 8px 12px 14px; flex: 1; }
+.sold-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; color: inherit; text-decoration: none; }
+.sold-addr { font-weight: 700; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+.sold-loc, .sold-facts { font-size: .86rem; color: var(--muted); }
+.sold-facts { color: var(--ink); font-weight: 600; }
+.sold-body .save-heart { position: static; flex-shrink: 0; background: transparent; box-shadow: none; width: 44px; height: 44px; }
+.sold-equity {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; text-decoration: none; color: inherit;
+  border-top: 1px solid rgba(0,0,0,.06);
+}
+.sold-equity.pos { background: #e6f5ea; }
+.sold-equity.neg { background: #f3f1ea; }
+.se-icon {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+  font-weight: 800; font-size: .95rem; color: #fff; background: #2e9a55;
+}
+.sold-equity.neg .se-icon { background: #8d8a7e; }
+.se-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.se-label { font-weight: 700; font-size: .92rem; color: #1b4d2e; }
+.sold-equity.neg .se-label { color: #4d4a40; }
+.se-sub { font-size: .72rem; color: #4f6656; overflow-wrap: anywhere; }
+.sold-equity.neg .se-sub { color: #6b685d; }
+.se-amt { font-weight: 800; font-size: 1.05rem; color: #1f8f47; white-space: nowrap; }
+.sold-equity.neg .se-amt { color: #8a5a12; }
+.sold-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .sold-filters { grid-template-columns: 1fr 1fr; } }
+.sold-note { margin-top: 20px; font-size: .85rem; }
+#sold-teaser .sold-grid { margin-bottom: 4px; }
+@media (max-width: 560px) { .sold-filters > div:first-child, .sold-filters > div:last-child { grid-column: 1 / -1; } }
