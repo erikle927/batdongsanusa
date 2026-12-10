@@ -167,3 +167,10 @@ After a push, the site is usually live within a minute or two at https://batdong
   If HCPA has no record for the folio, the link becomes `https://gis.hcpafl.org/propertysearch/#/search/basic/folio=<folio>`.
 
 - Pasco and Sarasota source links use `http://`, which returns HTTP 500; they are rewritten to `https://`.
+- Mobile (iPhone/Android phones): HCPA's `propertysearch/js/app.js` redirects small screens to `https://gis.hcpafl.org/MobileSearch/`
+  (JS, keeps the hash; the mobile app ignores `#/parcel/basic/<PIN>` and shows a blank search form). `?usefullsite=true`
+  (the "Link to Full Site" parameter) disables that redirect. So Hillsborough links are
+  `https://gis.hcpafl.org/propertysearch/?usefullsite=true#/parcel/basic/<PIN>` (search fallback:
+  `https://gis.hcpafl.org/propertysearch/?usefullsite=true#/search/basic/folio=<folio>`). Tested on iPhone 13 (portrait and
+  landscape), Pixel 7, iPad Mini and desktop Chrome. `MobileSearch/?pin=<PIN>` also opens the parcel on the mobile site, but
+  shows the mobile layout on desktop too.

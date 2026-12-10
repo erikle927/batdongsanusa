@@ -25,9 +25,10 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parent
 CACHE = SCRIPTS / "hcpa_folio_pin_cache.json"
 BASIC = "https://gis.hcpafl.org/CommonServices/property/search/BasicSearch"
-HCPA_PIN_URL = "https://gis.hcpafl.org/propertysearch/#/parcel/basic/{pin}"
-HCPA_SEARCH_URL = "https://gis.hcpafl.org/propertysearch/#/search/basic/folio={folio}"
-HCPA_RE = re.compile(r"^(https?://gis\.hcpafl\.org/propertysearch/#/parcel/basic/)([^/?#&]+)$", re.I)
+HCPA_PIN_URL = "https://gis.hcpafl.org/propertysearch/?usefullsite=true#/parcel/basic/{pin}"
+HCPA_SEARCH_URL = "https://gis.hcpafl.org/propertysearch/?usefullsite=true#/search/basic/folio={folio}"
+HCPA_RE = re.compile(r"^https?://gis\.hcpafl\.org/propertysearch/(?:\?[^#]*)?#/parcel/basic/([^/?#&]+)$", re.I)
+HCPA_SEARCH_RE = re.compile(r"^https?://gis\.hcpafl\.org/propertysearch/(?:\?[^#]*)?#/search/basic/folio=([^&#]+)$", re.I)
 UPGRADE_HOSTS = ("search.pascopa.com", "www.sc-pa.com", "sc-pa.com")
 DELAY_S = 0.6
 UA = "batdongsanusa-rebuild/1.0 (https://batdongsanusa.com)"
@@ -74,7 +75,7 @@ def fix_listings(listings, cache, stats):
             continue
         m = HCPA_RE.match(u.strip())
         if m:
-            ident = m.group(2).strip()
+            ident = m.group(1).strip()
             if re.fullmatch(r"\d{10}", ident):
                 stats["hillsborough_seen"] += 1
                 pin = cache.get(ident, {}).get("pin")
@@ -91,7 +92,19 @@ def fix_listings(listings, cache, stats):
                     l["appraiser_url"] = HCPA_SEARCH_URL.format(folio=ident)
                     stats["hillsborough_search_fallback"] += 1
             else:
+                # already a PIN: make sure the mobile redirect is turned off
+                new_u = HCPA_PIN_URL.format(pin=ident)
+                if new_u != u:
+                    l["appraiser_url"] = new_u
+                    stats["hillsborough_usefullsite_added"] = stats.get("hillsborough_usefullsite_added", 0) + 1
                 stats["hillsborough_already_pin"] += 1
+            continue
+        ms = HCPA_SEARCH_RE.match(u.strip())
+        if ms:
+            new_u = HCPA_SEARCH_URL.format(folio=ms.group(1))
+            if new_u != u:
+                l["appraiser_url"] = new_u
+                stats["hillsborough_search_usefullsite_added"] = stats.get("hillsborough_search_usefullsite_added", 0) + 1
             continue
         if u.lower().startswith("http://"):
             host = urllib.parse.urlparse(u).netloc.lower()
