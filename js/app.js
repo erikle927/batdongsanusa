@@ -826,6 +826,7 @@
             <li><a href="ket-qua.html">${T("Kết quả đấu giá", "Auction results")}</a></li>
             <li><a href="giao-duc.html">${T("Hướng dẫn ngắn", "Quick guide")}</a></li>
             <li><a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a></li>
+            <li><a href="quyen-rieng-tu.html">${T("Chính sách quyền riêng tư", "Privacy Policy")}</a></li>
           </ul>
         </div>
         <div>
@@ -850,7 +851,8 @@
       <div class="wrap legal">
         <p>${T("Thông tin trên trang chỉ mang tính tham khảo và <strong>không phải lời khuyên pháp lý, thuế hay đầu tư</strong>. Luôn tự kiểm tra với văn phòng Clerk và trang đấu giá chính thức của quận trước khi trả giá.",
           "The information on this site is for reference only and is <strong>not legal, tax or investment advice</strong>. Always verify with the county clerk and the official auction site before bidding.")}
-        <a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a></p>
+        <a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a> ·
+        <a href="quyen-rieng-tu.html">${T("Chính sách quyền riêng tư", "Privacy Policy")}</a></p>
       </div>`;
   }
 

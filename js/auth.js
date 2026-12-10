@@ -288,7 +288,8 @@
         ${field("au-pass", T("Mật khẩu (ít nhất 8 ký tự)", "Password (at least 8 characters)"), "password", 'autocomplete="new-password" minlength="8" required')}
         ${field("au-pass2", T("Nhập lại mật khẩu", "Confirm password"), "password", 'autocomplete="new-password" minlength="8" required')}
         <div class="full"><button class="btn btn-gold auth-submit" type="submit">${T("Tạo tài khoản", "Create account")}</button></div>
-        <p class="full muted auth-fine">${T("Chúng tôi sẽ gửi email xác nhận. Bằng việc đăng ký, bạn đồng ý với", "We'll send a confirmation email. By signing up you agree to the")} <a href="disclaimer.html">${T("miễn trừ trách nhiệm", "disclaimer")}</a>.</p>
+        <p class="full muted auth-fine">${T("Chúng tôi sẽ gửi email xác nhận.", "We'll send a confirmation email.")}</p>
+        <p class="full muted auth-fine">${T("Khi đăng ký, bạn đồng ý với", "By signing up, you agree to the")} <a href="quyen-rieng-tu.html">${T("Chính sách quyền riêng tư", "Privacy Policy")}</a> ${T("và", "and the")} <a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a>.</p>
       </form>`;
     } else if (mode === "forgot") {
       body = `<h2 class="auth-h">${T("Quên mật khẩu", "Forgot password")}</h2>
