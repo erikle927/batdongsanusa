@@ -24,7 +24,12 @@ run `python3 scripts/upload_data.py` (add `--all` to force every file). `python3
 locally without touching live data. The rebuild does not change the HTML, CSS or JS, so the language switch and mobile layout
 are kept. `generated_at` timestamps no longer need reverting (data/ is not in git).
 
-Then commit and push anything else that changed (images under `images/parcels`, `images/short-sales`, HTML/CSS/JS):
+`rebuild_local.py` also runs `scripts/build_public_pages.py`, which regenerates the **public** county pages `khu-vuc/*.html`,
+`sitemap.xml` and the public listing count on the home page from `/workspace/tax-deed-data/counties.json` (county-level facts
+and counts only, never listing rows). Those files are in git, so they need the push below.
+
+Then commit and push anything else that changed (`khu-vuc/`, `sitemap.xml`, `index.html`, images under `images/parcels`,
+`images/short-sales`, HTML/CSS/JS):
 
 ```bash
 cd /workspace/vn-taxdeeds-local
@@ -121,6 +126,9 @@ After a push, the site is usually live within a minute or two at https://batdong
 
 - Vietnamese is the default; English is a one-tap switch (VI / EN buttons in the header on every page). The choice is saved in `localStorage` (`vnTaxdeeds.lang`) and also works from a link: `?lang=en` or `?lang=vi`.
 - One set of pages. All dynamic text (cards, calendar, detail pages, rules, labels, footer) uses `T("vietnamese", "english")` in `js/app.js`. Static HTML text (headings, form labels, guide, titles/meta) is translated at load from the dictionary in `js/i18n-en.js` (key = the Vietnamese text in the HTML, value = English). When you edit Vietnamese text in an HTML page, update the matching key in `js/i18n-en.js`.
+- Newer pages (guides, about, contact, preview, unsubscribe, khu-vuc/) carry their English inline instead of in the dictionary:
+  `data-en="text"`, `data-en-html="markup"`, `data-en-placeholder`, `data-en-aria`, and `<meta name="bds:title-en">` /
+  `<meta name="bds:description-en">` for the title and description. Edit both languages in the same tag.
 - Listing data (addresses, numbers) is shared by both languages. Dates show as `dd/mm/yyyy` in Vietnamese and `Dec 8, 2026` in English.
 - Mobile: responsive CSS at the end of `css/styles.css` (compact header with menu, VI/EN switch always visible, tables collapse into cards via `data-label` on small screens, compact calendar badges, 16px inputs, 44px tap targets).
 - Headless check used for this work: Playwright + the box's Chrome at 375x812, 360x740 and 1280x800 in both languages (no JS errors, no horizontal overflow, no leftover Vietnamese in English mode). Scripts live in `/workspace/vn-i18n-test/` (`check.py`, run with `./venv/bin/python check.py`); they expect a static server on port 8923 (`python3 -m http.server 8923 --bind 127.0.0.1` in this folder).
@@ -128,14 +136,19 @@ After a push, the site is usually live within a minute or two at https://batdong
 ## Cache busting
 GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
 pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
-`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261211b`).
+`python3 scripts/normalize_heads.py --version <new> && python3 scripts/build_public_pages.py` (root pages + this file, then
+the generated `khu-vuc/` pages). The current value is `20261211c`.
 
 ## Members-only access (sign-up required)
 
-- **Public pages** (no sign-in): `index.html` (landing view only: hero, what members get, sign-up call to action — no listing
-  data, teasers or stats unless signed in), `dang-nhap.html`, `quyen-rieng-tu.html`, `disclaimer.html` (legal page).
+- **Public pages** (no sign-in): `index.html` (landing view: hero with the open-listing COUNT, what members get, newsletter
+  box, sign-up call to action — no listing data, teasers or stats unless signed in), `dang-nhap.html`, `giao-duc.html`
+  (guides), `xem-truoc.html` (preview with FAKE sample data), `gioi-thieu.html`, `lien-he.html`, `huy-dang-ky.html`,
+  `quyen-rieng-tu.html`, `disclaimer.html`, and `khu-vuc/` (67 county pages + index: next auction date, platform, official
+  links and a listing count only). Public pages are `STATIC_PUBLIC` in `js/app.js`: they never download `site-data`, even for
+  signed-in members.
 - **Protected pages** (everything else: tai-san, chi-tiet, lich, ket-qua, da-ban, ban-ngan, chung-chi-thue, cac-quan, quan,
-  giao-duc, saved, thong-bao): an inline `<head>` script sends visitors with no stored Supabase session to
+  saved, thong-bao): an inline `<head>` script sends visitors with no stored Supabase session to
   `dang-nhap.html?next=<page>`; after sign-in (or the email confirmation link) they return to `next`. `app.js boot()` checks
   `getSession()` again, and signing out on a protected page leaves it. New protected pages must get the same head script
   (copy it from `tai-san.html`) — only `PUBLIC_PAGES` in `js/app.js` / `js/auth.js` are public.
@@ -327,7 +340,7 @@ To turn it on (do the steps in this order so visitors are never locked out):
 1. Cloudflare dashboard → Turnstile → Add widget. Hostnames: `batdongsanusa.com`, `www.batdongsanusa.com` (add
    `localhost` only if you test locally). Widget mode: Managed. Copy the **site key** and the **secret key**.
 2. In `js/auth.js` set `TURNSTILE_SITE_KEY = "<site key>"` (public; never put the secret key in the repo).
-3. Bump `?v=` in all `*.html` and in this file, then commit and push. Wait for GitHub Pages to deploy and check that the
+3. Bump `?v=` everywhere (`python3 scripts/normalize_heads.py --version <new> && python3 scripts/build_public_pages.py`), then commit and push. Wait for GitHub Pages to deploy and check that the
    widget shows on `dang-nhap.html` (sign in, sign up, forgot password).
 4. Only then enable verification in Supabase: Authentication → Attack Protection → Enable CAPTCHA protection,
    provider **Turnstile**, paste the **secret key**. (Management API equivalent: `security_captcha_enabled: true`,
@@ -336,4 +349,46 @@ To turn it on (do the steps in this order so visitors are never locked out):
 5. Test sign-in, sign-up and forgot password on the live site.
 
 To turn it off again: disable CAPTCHA in Supabase first, then set `TURNSTILE_SITE_KEY = ""`, bump `?v=`, commit and push.
-The CSP already allows `https://challenges.cloudflare.com`.
+The CSP already allows `https://challenges.cloudflare.com` (on every page, including `khu-vuc/`).
+(Checked 2026-12-11: these steps are still accurate after the marketing work; Turnstile is only on `dang-nhap.html`, the
+newsletter and contact forms do not use it.)
+
+## Marketing features (2026-12-11)
+
+**Analytics (in-house, cookieless).** `js/analytics.js` (every page) inserts rows into `public.analytics_events`:
+`page_view`, `signup_started`, `signup_completed`, `email_confirmed`, `property_saved`, `newsletter_subscribed`,
+`contact_sent`. A row has the event, the path (no query/hash), the external referrer (origin + path, page views only), utm_*
+from the first page of the tab, a random per-tab id in sessionStorage (`bds.sid`), the language and, when signed in, the user
+id. **No cookies, no IP.** Nothing is sent when the browser has Do Not Track or Global Privacy Control on. Browsers can only
+INSERT (column grants + RLS); nobody can read the table with the publishable key.
+Report: `python3 scripts/analytics_report.py` (7 and 30 days; `--json` for raw). Uses the Management API token.
+
+**Attribution at sign-up.** The first landing page of a tab stores utm_*, the external referrer and the landing path in
+sessionStorage `bds.attr.v1`; sign-up sends them in `options.data` (user_metadata) with `newsletter_opt_in` and `signup_lang`.
+
+**Newsletter.** Unchecked opt-in at sign-up + an email-only box on the home page and in the footer.
+Table `public.newsletter_subscribers` (unique lowercase email, random `unsubscribe_token`, `unsubscribed_at`). Browsers may
+only INSERT email/source/lang (source home/footer/form). A duplicate email returns a neutral "you're on the list" message.
+The sign-up opt-in is added by the trigger `newsletter_from_signup` on `auth.users` **after the email is confirmed**.
+Unsubscribe: `https://batdongsanusa.com/huy-dang-ky.html?token=<unsubscribe_token>` calls the SECURITY DEFINER RPC
+`public.newsletter_unsubscribe(uuid)`, which only flips that token's row and returns true/false. Nothing can list emails.
+No email is sent by the site. **Export** before each send:
+`python3 scripts/export_newsletter.py` → `/workspace/newsletter-exports/newsletter_YYYY-MM-DD.csv` (chmod 600, never commit)
+with `email, lang, source, subscribed_at, unsubscribe_url`. Import into the email tool, put each row's `unsubscribe_url` and
+a postal address in the footer. The home/footer box has no confirmation email: send a one-time "confirm you want this"
+email (double opt-in) before the first newsletter.
+Weekly issue: `python3 scripts/weekly_digest.py` → `/workspace/digests/YYYY-MM-DD.md` + `.html` (next 14 days, per-county
+counts, lowest bids, new this week, short sale highlights). It contains members-only details: keep it out of the repo.
+
+**Contact.** `lien-he.html` form → `public.contact_messages` (insert-only; honeypot field `website`). Read them in the Supabase
+dashboard (Table editor) or SQL: `select created_at, name, email, message from contact_messages where handled_at is null
+order by created_at desc;` then set `handled_at = now()`. `info@batdongsanusa.com` is shown as "forwarding being set up":
+the domain has no MX record yet.
+
+**SEO / sharing.** `robots.txt` (public pages allowed, members pages disallowed, sitemap line), `sitemap.xml` (public pages
+only, generated by `build_public_pages.py`, lastmod tracked in `scripts/sitemap_state.json`). Every page has og:* +
+`twitter:card=summary_large_image` with `images/og-image.png` (1200×630), `favicon.ico`, `images/apple-touch-icon.png`.
+The home page has Organization + WebSite JSON-LD (no listing data). Public pages have a share bar (Messenger, Zalo, copy
+link; shared links get `utm_source=<network>&utm_medium=share`). Social links in the footer: fill `SOCIAL_LINKS` at the top
+of `js/app.js` (empty = hidden), bump `?v=`.
+SQL for all of this: `supabase/2026-12-11_marketing.sql` (already applied).

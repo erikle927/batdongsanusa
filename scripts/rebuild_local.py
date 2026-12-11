@@ -27,6 +27,9 @@ subprocess.call([sys.executable, str(ROOT / "scripts" / "build_short_sales.py")]
 subprocess.call([sys.executable, str(ROOT / "scripts" / "build_tax_certificates.py")])
 # Buyer stats (ket-qua.html section + homepage teaser): statewide buyer_type counts -> data/buyer_stats.json; never fails the rebuild
 subprocess.call([sys.executable, str(ROOT / "scripts" / "build_buyer_stats.py")])
+# Public county pages (khu-vuc/*.html), sitemap.xml and the home page's public listing COUNT: county-level public
+# facts only (next sale date, platform, official links, counts) -- no listing rows. Commit + push the changed files.
+subprocess.call([sys.executable, str(ROOT / "scripts" / "build_public_pages.py")])
 # Members-only data: data/ is NOT published on GitHub Pages (it's in .gitignore). Upload changed files to the private
 # Supabase Storage bucket "site-data" (readable only by signed-in users). Key: ~/.secrets/supabase_service_role.
 # Pass --no-upload to build locally without touching the live data.
