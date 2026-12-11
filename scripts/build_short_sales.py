@@ -66,9 +66,24 @@ def clean_num(v):
     return int(f) if f.is_integer() else f
 
 
+# All 67 Florida counties: display names from scripts/fl_county_offices.json (any county a future batch adds works).
+def _fl_counties():
+    try:
+        rows = json.loads((Path(__file__).resolve().parent / "fl_county_offices.json").read_text(encoding="utf-8"))["counties"]
+        return {c["slug"]: c["county"] for c in rows}
+    except Exception:  # noqa: BLE001
+        return dict(COUNTIES)
+
+
+FL_COUNTIES = _fl_counties()
+
+
 def county_slug(v):
-    s = (clean_text(v) or "").lower()
-    s = re.sub(r"\bcounty\b", "", s).strip().replace(" ", "-")
+    s = (clean_text(v) or "").lower().replace("saint ", "st ")
+    s = re.sub(r"\bcounty\b", "", s)
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    if s == "dade":
+        s = "miami-dade"
     return s
 
 
@@ -93,7 +108,7 @@ def load_source():
         rows = doc.get("listings", []) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
         gen = doc.get("generated_at") if isinstance(doc, dict) else None
         return rows, gen, str(SRC_JSON)
-    csvs = sorted(p for p in SRC_DIR.glob("*/*.csv") if p.parent.name.lower() in COUNTIES)
+    csvs = sorted(p for p in SRC_DIR.glob("*/*.csv") if p.parent.name.lower() != "work")
     if csvs:
         rows = []
         for p in csvs:
@@ -143,7 +158,9 @@ def main():
                 item[k] = clean_text(r.get(k))
         slug = county_slug(r.get("county"))
         item["county_slug"] = slug or None
-        item["county"] = COUNTIES.get(slug) or clean_text(r.get("county"))
+        item["county"] = FL_COUNTIES.get(slug) or COUNTIES.get(slug) or clean_text(r.get("county"))
+        if slug and slug not in FL_COUNTIES:
+            issues["unknown_county"].append(f"{item['id']}: {r.get('county')}")
         item["listing_url"] = safe_listing_url(r.get("listing_url"))
         if not item["id"]:
             item["id"] = f"ss-{slug or 'x'}-{parcel_key(item['parcel_id']) or i}"
@@ -186,10 +203,15 @@ def main():
                 issues["duplicate_address"].append(f"{item['id']} = {seen_addr[ak]}")
             else:
                 seen_addr[ak] = item["id"]
+        for k in ("beds", "baths", "sqft", "lot_size", "year_built", "just_value"):
+            if item[k] is not None and item[k] <= 0:
+                item[k] = None
+                issues["zero_treated_as_missing"].append(f"{item['id']}: {k}")
         # public-record image jobs (fetched after the loop; lat/lon are used only to centre the county aerial)
         item["image"] = item["image_type"] = item["image_source"] = None
         jobs.append({"id": item["id"], "county_slug": item["county_slug"], "parcel_id": item["parcel_id"],
-                     "lat": clean_num(r.get("lat")), "lon": clean_num(r.get("lon"))})
+                     "lat": clean_num(r.get("lat")), "lon": clean_num(r.get("lon")),
+                     "address": item["address"], "city": item["city"], "zip": item["zip"]})
         # never carry photo_urls / photos / image_urls
         out.append(item)
     try:

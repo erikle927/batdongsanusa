@@ -14,11 +14,11 @@
   "type": "aerial"
  },
  "A4603773": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "sarasota",
-  "note": "no coordinates",
   "parcel_id": "0133051201",
-  "type": "none"
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
  },
  "A4647524": {
   "checked": "2026-12-09",
@@ -42,11 +42,11 @@
   "type": "building_photo"
  },
  "A4667372": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "manatee",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
  },
  "A4676132": {
   "checked": "2026-12-09",
@@ -231,11 +231,11 @@
   "type": "aerial"
  },
  "A4709622": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "manatee",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "Manatee County Aerials 2025",
+  "type": "aerial"
  },
  "A4709717": {
   "checked": "2026-12-09",
@@ -329,8 +329,9 @@
   "type": "aerial"
  },
  "G5104168": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
+  "geo_tried": true,
   "note": "no coordinates",
   "parcel_id": "62816388830060030",
   "type": "none"
@@ -364,11 +365,11 @@
   "type": "building_photo"
  },
  "O6399575": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
  },
  "O6402798": {
   "checked": "2026-12-09",
@@ -630,11 +631,11 @@
   "type": "building_photo"
  },
  "TB8450322": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
  },
  "TB8453172": {
   "checked": "2026-12-09",
@@ -672,11 +673,11 @@
   "type": "aerial"
  },
  "TB8456750": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
  },
  "TB8458788": {
   "checked": "2026-12-09",
@@ -952,8 +953,9 @@
   "type": "aerial"
  },
  "TB8500467": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
+  "geo_tried": true,
   "note": "no coordinates",
   "parcel_id": null,
   "type": "none"
@@ -966,11 +968,11 @@
   "type": "aerial"
  },
  "TB8500725": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
  },
  "TB8500822": {
   "checked": "2026-12-09",
@@ -1050,11 +1052,11 @@
   "type": "aerial"
  },
  "TB8514328": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
  },
  "TB8514366": {
   "checked": "2026-12-09",
@@ -1141,11 +1143,11 @@
   "type": "aerial"
  },
  "TB8521592": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
  },
  "TB8522321": {
   "checked": "2026-12-09",
@@ -1273,6 +1275,13 @@
   "source": "Pinellas County Aerials 2026",
   "type": "aerial"
  },
+ "TB8538801": {
+  "checked": "2026-12-10",
+  "county": "sarasota",
+  "parcel_id": "0972173218",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
  "TB8538943": {
   "checked": "2026-12-09",
   "county": "hillsborough",
@@ -1302,11 +1311,11 @@
   "type": "aerial"
  },
  "TB8539381": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
  },
  "TB8539396": {
   "checked": "2026-12-09",
@@ -1701,11 +1710,11 @@
   "type": "aerial"
  },
  "TB8559958": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "Pinellas County Aerials 2026",
+  "type": "aerial"
  },
  "TB8560456": {
   "checked": "2026-12-09",
@@ -1771,18 +1780,19 @@
   "type": "aerial"
  },
  "TB8564659": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
+  "geo_tried": true,
   "note": "no coordinates",
   "parcel_id": null,
   "type": "none"
  },
  "TB8565248": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "hillsborough",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "HCPA Aerials 2025",
+  "type": "aerial"
  },
  "TB8565407": {
   "checked": "2026-12-09",
@@ -1820,11 +1830,11 @@
   "type": "aerial"
  },
  "TB8570097": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "county": "pinellas",
-  "note": "no coordinates",
   "parcel_id": null,
-  "type": "none"
+  "source": "Esri World Imagery",
+  "type": "aerial"
  },
  "TB8571074": {
   "checked": "2026-12-09",

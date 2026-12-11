@@ -14,6 +14,13 @@ Per listing, in order of preference:
   3. Esri World Imagery only if the county service fails for that spot.
 Nothing is shown (the card keeps the neutral placeholder) when none of these work.
 
+Statewide (batch 1, 2026-12-10): counties other than the five cached Tampa Bay counties do NOT get a file in
+the repo. Their card shows the public Esri World Imagery aerial as a hotlinked https URL (same policy as the
+tax-deed listings outside the 5 cached counties), so future batches never add image files to git.
+Listings without lat/lon get coordinates from (a) the Florida DOR statewide cadastral parcel layer by parcel id
+(centroid) or (b) the US Census geocoder by street address; results are cached in
+scripts/short_sale_geo_cache.json (commit it), misses are retried after RETRY_NONE_DAYS.
+
 Incremental: images/short-sales/manifest.json remembers every id. Existing images are never fetched again;
 listings that had no image are retried after RETRY_NONE_DAYS. Requests are throttled and retried. Every
 function swallows errors, so a rebuild never fails because a county server is down.
@@ -52,6 +59,11 @@ AERIALS = {  # county_slug -> (url, kind, image_source label)
     "sarasota": ("https://ags3.scgov.net/agsimg/rest/services/Imagery2020s/SC2026WM/ImageServer/exportImage", "image", "Sarasota County Aerials 2026"),
     "manatee": ("https://www.mymanatee.org/gisimg/rest/services/2025/AERIAL_2025_RGB/ImageServer/exportImage", "image", "Manatee County Aerials 2025"),
 }
+CACHED_SLUGS = {"hillsborough", "pinellas", "pasco", "sarasota", "manatee"}
+GEO_CACHE = Path(__file__).resolve().parent / "short_sale_geo_cache.json"
+FDOR_PARCELS = "https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0/query"
+CENSUS = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
+ESRI_HOTLINK = ESRI_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export"
 ESRI = ("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export", "export", "Esri World Imagery")
 MANATEE_PARCELS = "https://gis.manateepao.gov/arcgis/rest/services/Website/WebLayers/MapServer/0/query"
 MANATEE_PHOTO = "https://www.manateepao.gov/photo.server/"
@@ -177,6 +189,82 @@ def pinellas_centroid(parcel_id):
         return None
 
 
+def _load_geo():
+    try:
+        return json.loads(GEO_CACHE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _centroid(geom):
+    try:
+        pts = [pt for ring in geom["rings"] for pt in ring]
+        xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+        return (min(ys) + max(ys)) / 2, (min(xs) + max(xs)) / 2
+    except Exception:
+        return None
+
+
+def fdor_centroid(parcel_id):
+    """Parcel centroid from the Florida DOR statewide cadastral layer (exact PARCEL_ID match, a few formats)."""
+    raw = str(parcel_id or "").strip()
+    if not raw:
+        return None
+    cands = [raw, re.sub(r"\s+", "", raw), re.sub(r"[^0-9A-Za-z]", "", raw)]
+    for c in dict.fromkeys(cands):
+        d = _json(FDOR_PARCELS, {"where": "PARCEL_ID='%s'" % c.replace("'", ""), "outFields": "PARCEL_ID", "returnGeometry": "true",
+                                 "outSR": 4326, "f": "json"})
+        feats = (d or {}).get("features") or []
+        if len(feats) == 1:
+            g = _centroid(feats[0].get("geometry") or {})
+            if g and 24 < g[0] < 31.5 and -88 < g[1] < -79.5:
+                return g, "FL DOR statewide parcels"
+    return None
+
+
+def census_geocode(address, city, zipc):
+    if not address:
+        return None
+    a = ", ".join(str(x) for x in (address, city, "FL " + str(zipc or "")) if x)
+    d = _json(CENSUS, {"address": a, "benchmark": "Public_AR_Current", "format": "json"})
+    try:
+        m = d["result"]["addressMatches"]
+        if m:
+            lat, lon = float(m[0]["coordinates"]["y"]), float(m[0]["coordinates"]["x"])
+            if 24 < lat < 31.5 and -88 < lon < -79.5:
+                return (lat, lon), "US Census geocoder"
+    except Exception:
+        pass
+    return None
+
+
+def locate(j, geo, today):
+    """lat/lon for a listing without coordinates (cached). Returns (lat, lon) or None."""
+    lid = j["id"]
+    ent = geo.get(lid)
+    if ent and ent.get("lat") is not None:
+        return ent["lat"], ent["lon"]
+    if ent and ent.get("lat") is None:
+        try:
+            if (today - dt.date.fromisoformat(ent.get("checked", "1970-01-01"))).days < RETRY_NONE_DAYS:
+                return None
+        except Exception:
+            pass
+    r = fdor_centroid(j.get("parcel_id")) or census_geocode(j.get("address"), j.get("city"), j.get("zip"))
+    if r:
+        (lat, lon), src = r
+        geo[lid] = {"lat": round(lat, 7), "lon": round(lon, 7), "source": src, "checked": today.isoformat()}
+        return lat, lon
+    geo[lid] = {"lat": None, "lon": None, "checked": today.isoformat()}
+    return None
+
+
+def esri_hotlink(lat, lon):
+    return ESRI_URL + "?" + urllib.parse.urlencode({
+        "bbox": _bbox(float(lat), float(lon)), "bboxSR": 4326, "imageSR": 3857, "size": "480,360",
+        "format": "jpg", "f": "image", "transparent": "false"})
+
+
 def _load_manifest():
     try:
         return json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -195,6 +283,7 @@ def run(jobs, log=print):
     try:
         IMG_DIR.mkdir(parents=True, exist_ok=True)
         man = _load_manifest()
+        geo = _load_geo()
         today = dt.date.today()
         t0 = time.time()
         stats = {"reused": 0, "building_photo": 0, "aerial": 0, "none": 0, "skipped_recent_none": 0, "deferred": 0}
@@ -209,6 +298,11 @@ def run(jobs, log=print):
                     result[lid] = (rel, ent["type"], ent["source"])
                     stats["reused"] += 1
                     continue
+                if ent and ent.get("type") == "none" and ent.get("note") == "no coordinates" and not ent.get("geo_tried"):
+                    ent = None  # retry once with the geocoding fallback (parcel centroid / Census address)
+                    geo_retry = True
+                else:
+                    geo_retry = False
                 if ent and ent.get("type") == "none":
                     try:
                         age = (today - dt.date.fromisoformat(ent.get("checked", "1970-01-01"))).days
@@ -224,11 +318,27 @@ def run(jobs, log=print):
                 slug = j.get("county_slug")
                 lat, lon = j.get("lat"), j.get("lon")
                 typ = src = None
+                if slug not in CACHED_SLUGS:
+                    # statewide: hotlinked Esri aerial, nothing stored in the repo
+                    if lat is None or lon is None:
+                        c = locate(j, geo, today)
+                        if c:
+                            lat, lon = c
+                    if lat is not None and lon is not None:
+                        result[lid] = (esri_hotlink(lat, lon), "aerial", "Esri World Imagery")
+                        stats["hotlinked"] = stats.get("hotlinked", 0) + 1
+                    else:
+                        stats["none"] += 1
+                    continue
                 if slug == "manatee" and j.get("parcel_id") and manatee_photo(j["parcel_id"], dest):
                     typ, src = "building_photo", "Manatee County Property Appraiser"
                 if not typ:
                     if (lat is None or lon is None) and slug == "pinellas" and j.get("parcel_id"):
                         c = pinellas_centroid(j["parcel_id"])
+                        if c:
+                            lat, lon = c
+                    if lat is None or lon is None:
+                        c = locate(j, geo, today)
                         if c:
                             lat, lon = c
                     if lat is not None and lon is not None:
@@ -247,13 +357,17 @@ def run(jobs, log=print):
                     stats["deferred"] += 1  # a county server was unreachable: do not record 'none', try again next run
                 else:
                     man[lid] = {"type": "none", "parcel_id": j.get("parcel_id"), "county": slug, "checked": today.isoformat(),
-                                "note": "no coordinates" if lat is None or lon is None else "no usable image"}
+                                "note": "no coordinates" if lat is None or lon is None else "no usable image", "geo_tried": True}
                     stats["none"] += 1
             except Exception as e:  # one bad listing never stops the rest
                 log(f"short sale images: {j.get('id')}: {e}")
         # drop manifest rows for ids that no longer exist? keep: images are small and ids rarely come back
         try:
             MANIFEST.write_text(json.dumps(man, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        except Exception:
+            pass
+        try:
+            GEO_CACHE.write_text(json.dumps(geo, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         except Exception:
             pass
         log("short sale images: " + ", ".join(f"{k} {v}" for k, v in stats.items()))

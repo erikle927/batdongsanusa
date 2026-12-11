@@ -1080,3 +1080,7 @@ html:not(.is-member) .member-only { display: none !important; }
 table.tc-table { min-width: 720px; }
 .tc-table-wrap { max-height: 70vh; }
 @media (max-width: 720px) { .tc-table-wrap { max-height: none; } }
+
+/* short sales: county value missing */
+.sold-equity.ss-equity-na { background: #f4f2ec; color: var(--muted); }
+.sold-equity.ss-equity-na .se-pct-num { font-size: 1rem; }

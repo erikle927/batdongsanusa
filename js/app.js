@@ -1216,9 +1216,17 @@
     { value: "pasco", label: "Pasco" }, { value: "manatee", label: "Manatee" }, { value: "sarasota", label: "Sarasota" },
   ];
   const ssNum = (v) => (v != null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+  // Positive number or null: 0 / blank / missing all count as "not available" (shown as n/a, never 0).
+  const ssPos = (v) => { const n = ssNum(v); return n != null && n > 0 ? n : null; };
+  const SS_NA = () => T("không có", "n/a");
   function ssUrl(u) { return typeof u === "string" && /^https:\/\//i.test(u.trim()) ? u.trim() : null; }
   function ssParcelImage(l) {
-    return typeof l.image === "string" && /^images\/(short-sales|parcels)\/[A-Za-z0-9._-]+\.jpg$/i.test(l.image) ? l.image : null;
+    if (typeof l.image !== "string") return null;
+    const u = l.image.trim();
+    if (/^images\/(short-sales|parcels)\/[A-Za-z0-9._-]+\.jpg$/i.test(u)) return u;
+    // statewide counties: public Esri aerial, hotlinked (never an MLS photo)
+    if (/^https:\/\/(server|services)\.arcgisonline\.com\//i.test(u)) return u;
+    return null;
   }
   // Credit line for a county public-record image (never an MLS listing photo).
   const SS_CREDITS = {
@@ -1236,8 +1244,8 @@
     return l.image_type === "building_photo" ? T("Ảnh: Sở Thẩm định Thuế quận", "Photo: County Property Appraiser") : T("Ảnh vệ tinh: GIS quận", "Aerial: County GIS");
   }
   function ssDiscount(l) {
-    const jv = ssNum(l.just_value), lp = ssNum(l.list_price);
-    if (jv != null && jv > 0 && lp != null && lp > 0) return { usd: jv - lp, pct: ((jv - lp) / jv) * 100, jv, lp };
+    const jv = ssPos(l.just_value), lp = ssPos(l.list_price);
+    if (jv != null && lp != null) return { usd: jv - lp, pct: ((jv - lp) / jv) * 100, jv, lp };
     return null;
   }
   function ssStatus(l) {
@@ -1273,14 +1281,23 @@
       : placeholderHTML(l, false);
     const price = ssNum(l.list_price);
     const facts = [];
-    if (ssNum(l.beds) != null) facts.push(`${ssNum(l.beds)} ${T("PN", "Beds")}`);
-    if (ssNum(l.baths) != null) facts.push(`${ssNum(l.baths)} ${T("WC", "Baths")}`);
-    if (ssNum(l.sqft) != null && ssNum(l.sqft) > 0) facts.push(`${ssNum(l.sqft).toLocaleString("en-US")} sqft`);
+    facts.push(ssPos(l.beds) != null ? `${ssPos(l.beds)} ${T("PN", "Beds")}` : `${T("PN", "Beds")} ${SS_NA()}`);
+    facts.push(ssPos(l.baths) != null ? `${ssPos(l.baths)} ${T("WC", "Baths")}` : `${T("WC", "Baths")} ${SS_NA()}`);
+    facts.push(ssPos(l.sqft) != null ? `${ssPos(l.sqft).toLocaleString("en-US")} sqft` : `sqft ${SS_NA()}`);
     const stats = [];
     if (ssNum(l.dom) != null) stats.push(`<span><strong>${ssNum(l.dom)}</strong> ${T("ngày trên thị trường", "days on market")}</span>`);
     if (ssNum(l.price_cuts) != null) stats.push(`<span><strong>${ssNum(l.price_cuts)}</strong> ${T("lần giảm giá", ssNum(l.price_cuts) === 1 ? "price cut" : "price cuts")}</span>`);
     const d = ssDiscount(l);
     let bar = "";
+    if (!d && ssPos(l.list_price) != null) {
+      // county just value missing: say so instead of hiding the comparison or showing $0
+      bar = `<div class="sold-equity ss-equity-na">
+        <span class="se-icon" aria-hidden="true">$</span>
+        <span class="se-text"><span class="se-label">${T("Giá niêm yết so với giá trị quận", "List price vs. county just value")}</span>
+        <span class="se-sub">${T("Giá trị thẩm định (just value) của quận: không có", "County just (market) value: n/a")}</span></span>
+        <span class="se-amt se-pct-big"><span class="se-pct-num">${SS_NA()}</span></span>
+      </div>`;
+    }
     if (d) {
       const pos = d.usd >= 0;
       const pct = `${Math.abs(d.pct).toFixed(1).replace(/\.0$/, "")}%`;
@@ -1298,7 +1315,7 @@
     return `<div class="sold-card ss-card">
       <${tag} class="sold-photo prop-photo"${ext} aria-label="${escapeHtml(ssTitle(l))}${url ? T(" (mở trang tin đăng ở tab mới)", " (opens the listing page in a new tab)") : ""}">
         ${photo}
-        <span class="sold-badge">${price != null ? T("Giá rao ", "List ") + fmtUSD0(price) : T("Giá rao: chưa có", "List price n/a")}</span>
+        <span class="sold-badge">${ssPos(price) != null ? T("Giá rao ", "List ") + fmtUSD0(price) : T("Giá rao: không có", "List price n/a")}</span>
         <span class="ss-labels"><span class="sold-date ss-label">${T("Bán ngắn (Short Sale)", "Short Sale")}</span>${ssStatus(l) !== "active" ? `<span class="ss-status ss-status-${ssStatus(l)}">${SS_STATUS_LABEL[ssStatus(l)]()}</span>` : ""}</span>
       </${tag}>
       <div class="sold-body ss-body">
@@ -1323,7 +1340,7 @@
     if (!all.length) {
       root.innerHTML = `<div class="empty ss-soon">
         <p class="ss-soon-title">${T("Đang cập nhật", "Coming soon")}</p>
-        <p>${T("Danh sách bán ngắn cho Pinellas, Hillsborough, Pasco, Manatee và Sarasota đang được chuẩn bị. Vui lòng quay lại sau.", "Short sale listings for Pinellas, Hillsborough, Pasco, Manatee and Sarasota are being prepared. Please check back soon.")}</p>
+        <p>${T("Danh sách bán ngắn tại Florida đang được chuẩn bị. Vui lòng quay lại sau.", "Florida short sale listings are being prepared. Please check back soon.")}</p>
         <p><a class="btn btn-outline" href="tai-san.html?status=upcoming">${T("Xem tài sản đấu giá đang mở", "Browse open auction properties")}</a></p>
       </div>`;
       return;
@@ -1347,10 +1364,16 @@
       <div id="ss-list"></div>
       <p class="muted ss-note">${T("Giá niêm yết so với giá trị quận không có nghĩa là một món hời được bảo đảm. Giá bán ngắn cần được ngân hàng (bên cho vay) chấp thuận. Tin đăng thay đổi nhanh; hãy kiểm tra trên trang tin đăng.", "List price vs. county just value is not a guaranteed deal. Short-sale prices need lender approval. Listings change fast; verify on the listing page.")}</p>`;
     const form = $("#ss-filters", root);
-    const present = new Set(all.map((l) => l.county_slug).filter(Boolean));
-    const opts = SS_COUNTIES.filter((c) => present.has(c.value));
-    for (const s of present) if (!SS_COUNTIES.some((c) => c.value === s)) opts.push({ value: s, label: s });
-    fillSelect(form.elements.county, opts, T("Tất cả khu vực", "All areas"));
+    // Fully data-driven: every county present in the data, A-Z, with counts.
+    const cc = {};
+    for (const l of all) {
+      if (!l.county_slug) continue;
+      const e = (cc[l.county_slug] ||= { value: l.county_slug, name: l.county || l.county_slug, n: 0 });
+      e.n += 1;
+    }
+    const opts = Object.values(cc).sort((a, b) => a.name.localeCompare(b.name))
+      .map((e) => ({ value: e.value, label: `${e.name} (${e.n.toLocaleString(LOCALE)})` }));
+    fillSelect(form.elements.county, opts, T(`Tất cả khu vực (${all.length.toLocaleString(LOCALE)})`, `All areas (${all.length.toLocaleString(LOCALE)})`));
     const params = new URLSearchParams(location.search);
     if (params.get("county") && form.elements.county) form.elements.county.value = params.get("county");
     const statusSel = form.elements.status;

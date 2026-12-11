@@ -128,7 +128,7 @@ After a push, the site is usually live within a minute or two at https://batdong
 ## Cache busting
 GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
 pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
-`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261210c`).
+`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261210d`).
 
 ## Members-only access (sign-up required)
 
@@ -271,3 +271,21 @@ HTTP/2 but returns the parcel page over HTTP/1.1.
   `https://gis.hcpafl.org/propertysearch/?usefullsite=true#/search/basic/folio=<folio>`). Tested on iPhone 13 (portrait and
   landscape), Pixel 7, iPad Mini and desktop Chrome. `MobileSearch/?pin=<PIN>` also opens the parcel on the mobile site, but
   shows the mobile layout on desktop too.
+
+### Short sales: statewide batches (batch 1 on 2026-12-10: 601 listings, 14 counties)
+
+- A new batch only needs `python3 scripts/rebuild_local.py` (then commit any new `images/short-sales/*.jpg`,
+  `manifest.json` and `scripts/short_sale_geo_cache.json`, and push). No code change is needed for new counties.
+- The county filter on `ban-ngan.html` is built from the data: every county present, A-Z, with counts. County names and
+  slugs for all 67 counties come from `scripts/fl_county_offices.json` ("St. Lucie" -> `st-lucie`, "Saint Johns" -> `st-johns`).
+- Missing, blank or zero values for just_value, beds, baths, sqft, lot size and year built are stored as null and shown as
+  "không có" / "n/a", never 0. A listing without a county just value shows "County just value: n/a" in the comparison bar
+  and sorts last under "Lowest vs. county value".
+- Photos: the 5 Tampa Bay counties (Pinellas, Hillsborough, Pasco, Sarasota, Manatee) keep cached public-record images in
+  `images/short-sales/`. Every other county shows a hotlinked public Esri World Imagery aerial (no repo files), the same
+  policy as tax-deed listings outside the cached counties.
+- Listings without lat/lon get coordinates from the Florida DOR statewide cadastral parcel layer (by parcel id) or the
+  US Census geocoder (by address), cached in `scripts/short_sale_geo_cache.json`. Listings that can't be located show the
+  placeholder.
+- Short-sale cards have no Property Appraiser button (they link to the listing page), so `appraiser_links.py` is not
+  involved.
