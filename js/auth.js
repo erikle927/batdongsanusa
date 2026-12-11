@@ -22,6 +22,10 @@
   // Redirects in auth emails go to the live site (or to this origin when testing on localhost).
   const ORIGIN = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : PROD_ORIGIN;
 
+  // Landing from the sign-up confirmation link? (read before supabase-js consumes and clears the #hash)
+  const CONFIRM_LANDING = /[?&]confirmed=1\b/.test(location.search) && /type=(signup|email|magiclink)/.test(location.hash || "");
+  const track = (ev, o) => { try { window.BDS_track && window.BDS_track(ev, o); } catch (_) {} };
+
   let sb = null;
   try {
     if (window.supabase && window.supabase.createClient) {
@@ -34,7 +38,7 @@
   window.BDS_SB = sb;
 
   // Pages anyone can open. Everything else needs a signed-in session (see the head gate script + app.js boot).
-  const PUBLIC_PAGES = { home: 1, login: 1, privacy: 1, disclaimer: 1 };
+  const PUBLIC_PAGES = { home: 1, login: 1, privacy: 1, disclaimer: 1, education: 1, about: 1, contact: 1, preview: 1, unsubscribe: 1, "public-county": 1, "public-counties": 1 };
   const isPublicPage = () => !!PUBLIC_PAGES[(document.body && document.body.dataset.page) || ""];
   function clearDataCache() {
     try { Object.keys(sessionStorage).forEach((k) => { if (k.indexOf("bds.data.") === 0) sessionStorage.removeItem(k); }); } catch (_) {}
@@ -218,6 +222,7 @@
       return;
     }
     toast(was ? T("Đã bỏ lưu", "Removed from saved") : T("Đã lưu ♥", "Saved ♥"));
+    if (!was) track("property_saved");
     if (document.body.dataset.page === "saved" && was) {
       const card = el && el.closest(".prop-card-wrap, .saved-missing");
       card && card.remove();
@@ -363,6 +368,7 @@
         ${field("au-pass", T("Mật khẩu (ít nhất 8 ký tự)", "Password (at least 8 characters)"), "password", 'autocomplete="new-password" minlength="8" required')}
         ${field("au-pass2", T("Nhập lại mật khẩu", "Confirm password"), "password", 'autocomplete="new-password" minlength="8" required')}
         <p class="full muted auth-fine auth-hint" id="au-pass-hint">${T("Mật khẩu cần ít nhất 8 ký tự.", "Password must be at least 8 characters.")}</p>
+        <div class="full"><label class="check-label"><input type="checkbox" id="au-news" name="au-news"> <span>${T("Gửi cho tôi bản tin email về các phiên đấu giá sắp tới (không bắt buộc, hủy bất cứ lúc nào).", "Email me the newsletter about upcoming auctions (optional, unsubscribe anytime).")}</span></label></div>
         ${captchaSlot("signup")}
         <div class="full"><button class="btn btn-gold auth-submit" type="submit">${T("Tạo tài khoản", "Create account")}</button></div>
         <p class="full muted auth-fine">${T("Chúng tôi sẽ gửi email xác nhận.", "We'll send a confirmation email.")}</p>
@@ -419,6 +425,10 @@
     const so = $(".acct-signout2", root); so && so.addEventListener("click", signOut);
     const form = $("#auth-form", root);
     form && form.addEventListener("submit", (e) => { e.preventDefault(); submitAuth(mode, form); });
+    if (form && mode === "signup") {
+      const started = () => track("signup_started", { once: true });
+      form.addEventListener("input", started, { once: true });
+    }
     renderCaptcha(mode);
   }
 
@@ -458,10 +468,17 @@
       if (mode === "signup") {
         const { data, error } = await withTimeout(sb.auth.signUp({
           email: email.trim(), password: pass,
-          options: Object.assign({ emailRedirectTo: ORIGIN + "/dang-nhap.html?confirmed=1" + (nextUrl() ? "&next=" + encodeURIComponent(nextUrl()) : "") }, captchaOpts(mode)),
+          options: Object.assign({
+            emailRedirectTo: ORIGIN + "/dang-nhap.html?confirmed=1" + (nextUrl() ? "&next=" + encodeURIComponent(nextUrl()) : ""),
+            // stored in the account's user_metadata: first-landing utm_* + referrer (none under Do Not Track), newsletter opt-in
+            data: Object.assign({}, (window.BDS_attribution && window.BDS_attribution()) || {}, {
+              newsletter_opt_in: !!(($("#au-news", form) || {}).checked),
+              signup_lang: EN ? "en" : "vi",
+            }),
+          }, captchaOpts(mode)),
         }));
         if (error) throw error;
-        if (data && data.session) { location.href = nextUrl() || "index.html"; return; }
+        if (data && data.session) { await track("signup_completed"); location.href = nextUrl() || "index.html"; return; }
         // Supabase hides "already registered" by returning a fake success with no identities and NO email: say so.
         if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
           showMsg("info", T("Nếu email này chưa đăng ký, hãy kiểm tra hộp thư để xác nhận. Nếu bạn đã có tài khoản, hãy đăng nhập hoặc đặt lại mật khẩu.", "If this email is new, check your inbox to confirm. If you already have an account, sign in or reset your password."));
@@ -469,6 +486,7 @@
           if (box) box.insertAdjacentHTML("beforeend", `<p class="auth-links"><a href="dang-nhap.html${nextUrl() ? "?next=" + encodeURIComponent(nextUrl()) : ""}">${T("Đăng nhập", "Sign in")}</a> · <a href="dang-nhap.html?mode=forgot">${T("Đặt lại mật khẩu", "Reset password")}</a></p>`);
           return;
         }
+        track("signup_completed", { anonymous: true });
         form.innerHTML = `<div class="full"><p class="auth-msg ok">${T("Gần xong! Chúng tôi đã gửi email xác nhận đến", "Almost done! We sent a confirmation email to")} <strong>${esc(email.trim())}</strong>. ${T("Mở thư và bấm liên kết để kích hoạt tài khoản (kiểm tra cả mục Spam). Nếu email này chưa đăng ký, hãy kiểm tra hộp thư để xác nhận. Nếu bạn đã có tài khoản, hãy đăng nhập hoặc đặt lại mật khẩu.", "Open it and click the link to activate your account (check Spam too). If this email is new, check your inbox to confirm. If you already have an account, sign in or reset your password.")}</p></div>`;
         try { form.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) {}
         return;
@@ -612,6 +630,8 @@
     try { session = (await sb.auth.getSession()).data.session; } catch (_) {}
     auth.user = session ? session.user : null;
     auth.ready = true;
+    // wait briefly so the event is sent before a possible redirect to ?next=
+    if (CONFIRM_LANDING && auth.user) { try { await Promise.race([window.BDS_track ? window.BDS_track("email_confirmed", { once: true }) : null, new Promise((r) => setTimeout(r, 1500))]); } catch (_) {} }
     applyAll();
     if (auth.user) loadSaved();
     if (document.body.dataset.page === "alerts") {

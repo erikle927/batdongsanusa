@@ -58,6 +58,13 @@
   const SITE_NAME = "Bất Động Sản USA";
   const SITE_HOST = "batdongsanusa.com";
   const SITE_ORIGIN = "https://batdongsanusa.com";
+  /* Footer social links: the footer shows only the ones with a URL; with all empty the slot stays hidden. */
+  const SOCIAL_LINKS = {
+    facebook: "",  // e.g. "https://www.facebook.com/<page>"
+    zalo: "",      // e.g. "https://zalo.me/<oa-id>"
+    youtube: "",   // e.g. "https://www.youtube.com/@<channel>"
+    tiktok: "",    // e.g. "https://www.tiktok.com/@<account>"
+  };
   // Featured areas (home page cards, footer). Every one of Florida's 67 counties has data/pages; see areaOptions().
   const LOCAL_AREAS = [
     { slug: "pinellas", label: "Pinellas" },
@@ -742,7 +749,9 @@
      We download it with the visitor's own session through the shared supabase-js client from auth.js (window.BDS_SB)
      and keep it in memory + sessionStorage for this tab. */
   const DATA_BUCKET = "site-data";
-  const PUBLIC_PAGES = { home: 1, login: 1, privacy: 1, disclaimer: 1 };
+  // Pages anyone can open. They never download members-only data (site-data bucket).
+  const PUBLIC_PAGES = { home: 1, login: 1, privacy: 1, disclaimer: 1, education: 1, about: 1, contact: 1, preview: 1, unsubscribe: 1, "public-county": 1, "public-counties": 1 };
+  const STATIC_PUBLIC = { login: 1, privacy: 1, disclaimer: 1, education: 1, about: 1, contact: 1, preview: 1, unsubscribe: 1, "public-county": 1, "public-counties": 1 };
   const _dataCache = {};
   const SS_PREFIX = "bds.data.v1:";
   let _sessionPromise = null;
@@ -879,6 +888,24 @@
       ${active === "listings" ? '<div class="coverage-bar"><div class="wrap" id="coverage-text"></div></div>' : ""}`;
   }
 
+  function newsletterFormHTML(source) {
+    const id = "nl-" + source;
+    return `<form class="nl-form" data-source="${source}" novalidate>
+        <label class="sr-only" for="${id}">Email</label>
+        <div class="nl-row"><input id="${id}" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="${T("email@cua-ban.com", "you@example.com")}">
+        <button class="btn btn-gold" type="submit">${T("Đăng ký", "Subscribe")}</button></div>
+        <p class="nl-msg" role="status" aria-live="polite"></p>
+        <p class="nl-fine">${T("Bằng việc đăng ký, bạn đồng ý với", "By subscribing you agree to the")} <a href="quyen-rieng-tu.html">${T("Chính sách quyền riêng tư", "Privacy Policy")}</a>.</p>
+      </form>`;
+  }
+  function socialHTML() {
+    const names = { facebook: "Facebook", zalo: "Zalo", youtube: "YouTube", tiktok: "TikTok" };
+    const links = Object.keys(SOCIAL_LINKS).filter((k) => /^https:\/\//.test(SOCIAL_LINKS[k] || ""));
+    if (!links.length) return `<div class="footer-social" hidden></div>`;
+    return `<div class="footer-social"><h3>${T("Theo dõi chúng tôi", "Follow us")}</h3><ul>${links.map((k) =>
+      `<li><a href="${escapeHtml(SOCIAL_LINKS[k])}" rel="noopener me" target="_blank">${names[k]}</a></li>`).join("")}</ul></div>`;
+  }
+
   function footerHTML() {
     return `
       <div class="wrap footer-grid">
@@ -896,7 +923,10 @@
             <li><a href="chung-chi-thue.html">${T("Chứng chỉ thuế (lien)", "Tax certificates (liens)")}</a></li>
             <li><a href="lich.html">${T("Lịch đấu giá", "Auction calendar")}</a></li>
             <li><a href="ket-qua.html">${T("Kết quả đấu giá", "Auction results")}</a></li>
-            <li><a href="giao-duc.html">${T("Hướng dẫn ngắn", "Quick guide")}</a></li>
+            <li><a href="giao-duc.html">${T("Hướng dẫn", "Guides")}</a></li>
+            <li><a href="xem-truoc.html">${T("Xem trước trang thành viên", "Member preview")}</a></li>
+            <li><a href="gioi-thieu.html">${T("Giới thiệu", "About")}</a></li>
+            <li><a href="lien-he.html">${T("Liên hệ", "Contact")}</a></li>
             <li><a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a></li>
             <li><a href="quyen-rieng-tu.html">${T("Chính sách quyền riêng tư", "Privacy Policy")}</a></li>
           </ul>
@@ -904,18 +934,21 @@
         <div>
           <h3>${T("Khu vực", "Areas")}</h3>
           <ul>
-            <li><a href="tai-san.html?county=pinellas">Pinellas</a></li>
-            <li><a href="tai-san.html?county=hillsborough">Hillsborough</a></li>
-            <li><a href="tai-san.html?county=pasco">Pasco</a></li>
-            <li><a href="ket-qua.html?county=sarasota">Sarasota</a></li>
-            <li><a href="tai-san.html?county=hernando">Spring Hill (Hernando)</a></li>
-            <li><a href="cac-quan.html"><strong>${T("Tất cả 67 quận →", "All 67 counties →")}</strong></a></li>
+            <li><a href="khu-vuc/pinellas.html">Pinellas</a></li>
+            <li><a href="khu-vuc/hillsborough.html">Hillsborough</a></li>
+            <li><a href="khu-vuc/pasco.html">Pasco</a></li>
+            <li><a href="khu-vuc/sarasota.html">Sarasota</a></li>
+            <li><a href="khu-vuc/hernando.html">Spring Hill (Hernando)</a></li>
+            <li><a href="khu-vuc/"><strong>${T("Tất cả 67 quận →", "All 67 counties →")}</strong></a></li>
           </ul>
         </div>
         <div>
-          <h3>${T("Nguồn", "Sources")}</h3>
+          <h3>${T("Bản tin email", "Email newsletter")}</h3>
+          <p class="nl-lede">${T("Nhận tin về các phiên đấu giá sắp tới. Chỉ cần email, hủy bất cứ lúc nào.", "Get news about upcoming auctions. Just your email; unsubscribe anytime.")}</p>
+          ${newsletterFormHTML("footer")}
+          ${socialHTML()}
+          <h3 class="footer-sources-h">${T("Nguồn", "Sources")}</h3>
           <ul>
-            <li>${T("Dữ liệu: Florida Tax Deeds Researcher", "Data: Florida Tax Deeds Researcher")}</li>
             <li>${T("Nền tảng đấu giá của từng quận", "Each county's auction platform")}</li>
             <li>${T("Văn phòng thẩm định tài sản (Property Appraiser)", "County Property Appraiser offices")}</li>
           </ul>
@@ -2237,23 +2270,36 @@
   function translateStatic() {
     const root = document.documentElement;
     try {
-      const D = window.VN_EN;
-      if (!EN || !D) return;
+      const D = window.VN_EN || {};
+      if (!EN) return;
+      // New pages carry their English inline: data-en (plain text), data-en-html (our own markup),
+      // data-en-placeholder / data-en-aria, and <meta name="bds:title-en"> / <meta name="bds:description-en">.
+      const tEn = $('meta[name="bds:title-en"]'), dEn = $('meta[name="bds:description-en"]');
+      if (tEn) {
+        document.title = tEn.content;
+        $$('meta[property="og:title"], meta[name="twitter:title"]').forEach((m) => m.setAttribute("content", tEn.content));
+      }
+      if (dEn) $$('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach((m) => m.setAttribute("content", dEn.content));
+      $$("[data-en]").forEach((el) => { el.textContent = el.getAttribute("data-en"); });
+      $$("[data-en-html]").forEach((el) => { el.innerHTML = el.getAttribute("data-en-html"); });
+      $$("[data-en-placeholder]").forEach((el) => el.setAttribute("placeholder", el.getAttribute("data-en-placeholder")));
+      $$("[data-en-aria]").forEach((el) => el.setAttribute("aria-label", el.getAttribute("data-en-aria")));
       const norm = (x) => String(x).replace(/\s+/g, " ").trim();
       const look = (el, key) => {
         const tagged = el && el.tagName ? D[el.tagName + "|" + key] : undefined;
         return tagged !== undefined ? tagged : D[key];
       };
       const trPart = (str) => str.split(" — ").map((p) => (p === SITE_NAME ? p : (D[norm(p)] || p))).join(" — ");
-      document.title = trPart(document.title);
+      if (!tEn) document.title = trPart(document.title);
       $$('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"], meta[property="og:title"], meta[name="twitter:title"]').forEach((m) => {
+        if ((tEn && /title/.test(m.getAttribute("name") || m.getAttribute("property"))) || (dEn && /description/.test(m.getAttribute("name") || m.getAttribute("property")))) return;
         m.setAttribute("content", trPart(m.getAttribute("content") || ""));
       });
       const loc = $('meta[property="og:locale"]');
       if (loc) loc.setAttribute("content", "en_US");
       const skip = /^(SCRIPT|STYLE|NOSCRIPT|CODE|TEXTAREA)$/;
       $$("body *").forEach((el) => {
-        if (skip.test(el.tagName) || !el.isConnected) return;
+        if (skip.test(el.tagName) || !el.isConnected || el.closest("[data-en], [data-en-html]")) return;
         for (const attr of ["placeholder", "aria-label", "title", "alt"]) {
           const v = el.getAttribute(attr);
           if (v && look(el, norm(v)) !== undefined) el.setAttribute(attr, look(el, norm(v)));
@@ -2292,7 +2338,7 @@
       if (page0 === "login") initLogin();
       return;
     }
-    if (page0 === "login" || page0 === "privacy" || page0 === "disclaimer") {
+    if (STATIC_PUBLIC[page0]) {
       if (page0 === "login") initLogin();
       return;
     }
