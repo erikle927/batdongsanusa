@@ -64,7 +64,7 @@ def main():
             print("updated", f.name)
     d = ROOT / "DEPLOY.md"
     t = d.read_text(encoding="utf-8")
-    t2 = re.sub(r"\(the current value is `[0-9a-z]+`\)", f"(the current value is `{v}`)", t)
+    t2 = re.sub(r"([Tt]he current value is `)[0-9a-z]+(`)", lambda m: m.group(1) + v + m.group(2), t)
     if t2 != t:
         d.write_text(t2, encoding="utf-8")
         print("updated DEPLOY.md")
