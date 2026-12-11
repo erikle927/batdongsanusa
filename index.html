@@ -14,22 +14,34 @@
   <meta property="og:url" content="https://batdongsanusa.com/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="vi_VN">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://batdongsanusa.com/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="Bất Động Sản USA — Đấu giá chứng thư thuế tại Florida, bằng tiếng Việt">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Bất Động Sản USA — Đấu giá chứng thư thuế tại Florida">
   <meta name="twitter:description" content="Danh sách đấu giá chứng thư thuế (tax deed) tại cả 67 quận của Florida, bằng tiếng Việt.">
+  <meta name="twitter:image" content="https://batdongsanusa.com/images/og-image.png">
+  <meta name="twitter:image:alt" content="Bất Động Sản USA — Đấu giá chứng thư thuế tại Florida, bằng tiếng Việt">
+  <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="images/favicon.svg">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261211b">
+  <link rel="stylesheet" href="css/styles.css?v=20261211c">
   <script>try{if(/[?&]lang=en/.test(location.search)||localStorage.getItem("vnTaxdeeds.lang")==="en")document.documentElement.className="lang-en-pending"}catch(e){}</script>
   <script>try{if(localStorage.getItem("sb-fqquopmqgwndnnfzhiwb-auth-token"))document.documentElement.classList.add("is-member")}catch(e){}</script>
-  <script src="js/i18n-en.js?v=20261211b" defer></script>
-  <script src="js/app.js?v=20261211b" defer></script>
+  <script src="js/i18n-en.js?v=20261211c" defer></script>
+  <script src="js/app.js?v=20261211c" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" defer></script>
-  <script src="js/auth.js?v=20261211b" defer></script>
-  <script src="js/buyer-stats.js?v=20261211b" defer></script>
+  <script src="js/auth.js?v=20261211c" defer></script>
+  <script src="js/analytics.js?v=20261211c" defer></script>
+  <script src="js/extras.js?v=20261211c" defer></script>
+  <script src="js/buyer-stats.js?v=20261211c" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://batdongsanusa.com/#organization", "name": "Bất Động Sản USA", "url": "https://batdongsanusa.com/", "logo": {"@type": "ImageObject", "url": "https://batdongsanusa.com/images/apple-touch-icon.png", "width": 180, "height": 180}, "image": "https://batdongsanusa.com/images/og-image.png", "email": "info@batdongsanusa.com", "description": "Thông tin đấu giá chứng thư thuế (tax deed), chứng chỉ thuế và nhà bán ngắn tại Florida, bằng tiếng Việt.", "areaServed": {"@type": "State", "name": "Florida"}}, {"@type": "WebSite", "@id": "https://batdongsanusa.com/#website", "name": "Bất Động Sản USA", "alternateName": "batdongsanusa.com", "url": "https://batdongsanusa.com/", "inLanguage": ["vi", "en"], "publisher": {"@id": "https://batdongsanusa.com/#organization"}}]}</script>
 </head>
 <body data-page="home">
   <header class="site-header"></header>
@@ -43,7 +55,9 @@
       <a class="btn btn-gold" href="dang-nhap.html?mode=signup">Đăng ký miễn phí</a>
       <a class="btn btn-outline btn-on-dark" href="dang-nhap.html">Đăng nhập</a>
     </p>
+    <p class="hero-count guest-only"><strong><span class="pub-count" data-en="1,872">1.872</span></strong> <span data-en="open properties across Florida's counties — sign up free to see them.">tài sản đang mở tại các quận Florida — đăng ký miễn phí để xem.</span></p>
     <p class="hero-note guest-only"><span aria-hidden="true">🔒</span> <span>Danh sách tài sản và dữ liệu chỉ dành cho thành viên đã đăng ký.</span></p>
+    <p class="hero-links guest-only"><a href="xem-truoc.html" data-en="See what members get →">Xem thành viên được gì →</a> · <a href="khu-vuc/" data-en="Next auction in each county">Phiên kế tiếp của từng quận</a> · <a href="giao-duc.html" data-en="Guides">Hướng dẫn</a></p>
   </div>
 </section>
 
@@ -90,6 +104,7 @@
         <a class="btn btn-outline" href="dang-nhap.html">Đăng nhập</a>
       </div>
     </div>
+    <div class="share-bar" data-share></div>
     <p class="muted landing-note">Thông tin chỉ để tham khảo, không phải tư vấn pháp lý hay tài chính. Xem <a href="disclaimer.html">Miễn trừ trách nhiệm</a> và <a href="quyen-rieng-tu.html">Chính sách quyền riêng tư</a>.</p>
   </div>
 </section>
@@ -141,6 +156,24 @@
 </section>
 
 </div>
+
+<section class="section nl-home-section">
+  <div class="wrap">
+    <div class="nl-home">
+      <div class="nl-home-text">
+        <h2 data-en="Free email newsletter">Bản tin email miễn phí</h2>
+        <p data-en="Upcoming auctions, new guides and site news. Just your email; no account needed. Unsubscribe anytime.">Các phiên đấu giá sắp tới, hướng dẫn mới và tin tức của trang. Chỉ cần email, không cần tài khoản. Hủy bất cứ lúc nào.</p>
+      </div>
+      <form class="nl-form" data-source="home" novalidate>
+        <label class="sr-only" for="nl-home">Email</label>
+        <div class="nl-row"><input id="nl-home" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="email@cua-ban.com" data-en-placeholder="you@example.com">
+        <button class="btn btn-gold" type="submit" data-en="Subscribe">Đăng ký</button></div>
+        <p class="nl-msg" role="status" aria-live="polite"></p>
+        <p class="nl-fine"><span data-en="By subscribing you agree to the">Bằng việc đăng ký, bạn đồng ý với</span> <a href="quyen-rieng-tu.html" data-en="Privacy Policy">Chính sách quyền riêng tư</a>.</p>
+      </form>
+    </div>
+  </div>
+</section>
 
   </main>
   <footer class="site-footer"></footer>

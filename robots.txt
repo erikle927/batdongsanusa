@@ -1,0 +1,19 @@
+# Bất Động Sản USA — https://batdongsanusa.com
+# Public pages are listed in the sitemap. Members-only pages need a sign-in and only redirect crawlers to it.
+User-agent: *
+Allow: /
+Disallow: /tai-san.html
+Disallow: /chi-tiet.html
+Disallow: /lich.html
+Disallow: /ket-qua.html
+Disallow: /da-ban.html
+Disallow: /ban-ngan.html
+Disallow: /chung-chi-thue.html
+Disallow: /cac-quan.html
+Disallow: /quan.html
+Disallow: /saved.html
+Disallow: /thong-bao.html
+Disallow: /huy-dang-ky.html
+Disallow: /data/
+
+Sitemap: https://batdongsanusa.com/sitemap.xml
