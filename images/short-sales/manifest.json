@@ -343,6 +343,13 @@
   "source": "HCPA Aerials 2025",
   "type": "aerial"
  },
+ "N6142922": {
+  "checked": "2026-12-10",
+  "county": "sarasota",
+  "parcel_id": "0485050029",
+  "source": "Sarasota County Aerials 2026",
+  "type": "aerial"
+ },
  "O6277159": {
   "checked": "2026-12-09",
   "county": "sarasota",

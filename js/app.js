@@ -1298,14 +1298,15 @@
         <span class="se-amt se-pct-big"><span class="se-pct-num">${SS_NA()}</span></span>
       </div>`;
     }
+    const paCheck = !!l.pa_check;
     if (d) {
       const pos = d.usd >= 0;
       const pct = `${Math.abs(d.pct).toFixed(1).replace(/\.0$/, "")}%`;
-      bar = `<${tag} class="sold-equity ${pos ? "pos" : "neg"}"${ext} tabindex="-1">
+      bar = `<${tag} class="sold-equity ${paCheck ? "ss-equity-check" : (pos ? "pos" : "neg")}"${ext} tabindex="-1">
         <span class="se-icon" aria-hidden="true">$</span>
         <span class="se-text"><span class="se-label">${T("Giá niêm yết so với giá trị quận", "List price vs. county just value")}</span>
         <span class="se-sub">${T("Giá trị thẩm định (just value) của quận ", "County just (market) value ")}${fmtUSD0(d.jv)}${T(" − giá rao ", " − list price ")}${fmtUSD0(d.lp)}</span></span>
-        <span class="se-amt se-pct-big"><span class="se-pct-num">${pct}</span><span class="se-pct-word">${pos ? T("thấp hơn giá trị quận", "below county value") : T("cao hơn giá trị quận", "above county value")}</span></span>
+        <span class="se-amt se-pct-big"><span class="se-pct-num">${pct}</span><span class="se-pct-word">${pos ? T("thấp hơn giá trị quận", "below county value") : T("cao hơn giá trị quận", "above county value")}</span>${paCheck ? `<span class="ss-check-tag" title="${T("Giá trị quận có thể thuộc thửa đất khác; cần kiểm tra với Sở thẩm định.", "The county value may belong to a different parcel; check with the Property Appraiser.")}">⚠ ${T("cần kiểm tra", "needs check")}</span>` : ""}</span>
       </${tag}>`;
     }
     const attrib = (l.listing_agent || l.brokerage)
@@ -1420,6 +1421,9 @@
           // lowest list price relative to county just value first (below value before above value);
           // listings without a county value go last
           const da = ssDiscount(a), db = ssDiscount(b);
+          // confident comparisons first (largest discount first); "Check PA match" listings after them; no county value last
+          const ga = da ? (a.pa_check ? 1 : 0) : 2, gb = db ? (b.pa_check ? 1 : 0) : 2;
+          if (ga !== gb) return ga - gb;
           const d = (db ? db.pct : -big) - (da ? da.pct : -big); if (d) return d;
         } else {
           // newest: fewer days on market first; if DOM unknown, later date_checked first
@@ -1432,13 +1436,15 @@
       const pages = Math.max(1, Math.ceil(list.length / SS_PAGE));
       if (page > pages) page = pages;
       const slice = list.slice((page - 1) * SS_PAGE, page * SS_PAGE);
-      const ds = list.map(ssDiscount).filter(Boolean);
-      const below = ds.filter((d) => d.usd > 0).length;
+      const pairs = list.map((l) => [l, ssDiscount(l)]).filter((x) => x[1]);
+      const ds = pairs.map((x) => x[1]);
+      const below = pairs.filter(([l, d]) => d.usd > 0 && !l.pa_check).length;
+      const unsure = pairs.filter(([l]) => l.pa_check).length;
       const cnt = (st) => list.filter((l) => ssStatus(l) === st).length;
       $("#ss-count").innerHTML = list.length
         ? `${escapeHtml(T(`${list.length} tin bán ngắn`, `${list.length} short sale ${list.length === 1 ? "listing" : "listings"}`))}` +
           `<span class="ss-count-sub">${escapeHtml(T(`Đang bán ${cnt("active")} · Đang chờ ${cnt("pending")} · Chưa xác minh ${cnt("unverified")}`, `Active ${cnt("active")} · Pending ${cnt("pending")} · Unverified ${cnt("unverified")}`))}</span>` +
-          `<span class="ss-count-sub">${escapeHtml(T(`${ds.length} có so sánh với giá trị quận · ${below} thấp hơn giá trị quận`, `${ds.length} compared with county value · ${below} below county value`))}</span>`
+          `<span class="ss-count-sub">${escapeHtml(T(`${ds.length} có so sánh với giá trị quận · ${below} thấp hơn giá trị quận`, `${ds.length} compared with county value · ${below} below county value`))}${unsure ? escapeHtml(T(` · ${unsure} cần kiểm tra (không tính vào số thấp hơn)`, ` · ${unsure} need${unsure === 1 ? "s" : ""} check (not counted as below)`)) : ""}</span>`
         : T("0 tin", "0 listings");
       const out = $("#ss-list");
       if (!list.length) { out.innerHTML = `<div class="empty">${T("Không có tin bán ngắn phù hợp bộ lọc.", "No short sale listings match these filters.")}</div>`; return; }

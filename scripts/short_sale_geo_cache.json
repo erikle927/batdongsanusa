@@ -11,6 +11,18 @@
   "lon": -81.9924247,
   "source": "US Census geocoder"
  },
+ "32507|7|BROADMOOR": {
+  "checked": "2026-12-10",
+  "lat": 30.3938485,
+  "lon": -87.2510397,
+  "source": "US Census geocoder"
+ },
+ "32535|2960|4 A": {
+  "checked": "2026-12-10",
+  "lat": 30.9681927,
+  "lon": -87.3506949,
+  "source": "US Census geocoder"
+ },
  "33990|1204 SE 15": {
   "checked": "2026-12-10",
   "lat": 26.6248228,
@@ -173,6 +185,12 @@
   "lon": -80.2285605,
   "source": "FL DOR statewide parcels"
  },
+ "A12079764": {
+  "checked": "2026-12-10",
+  "lat": 26.84665,
+  "lon": -80.060563,
+  "source": "US Census geocoder"
+ },
  "A12086253": {
   "checked": "2026-12-10",
   "lat": 26.4992137,
@@ -238,12 +256,6 @@
   "lon": -80.3955928,
   "source": "FL DOR statewide parcels"
  },
- "A12121793": {
-  "checked": "2026-12-10",
-  "lat": 26.2531478,
-  "lon": -80.2061713,
-  "source": "US Census geocoder"
- },
  "A12123110": {
   "checked": "2026-12-10",
   "lat": 26.1618366,
@@ -266,6 +278,12 @@
   "checked": "2026-12-10",
   "lat": 27.4155168,
   "lon": -82.6621567,
+  "source": "US Census geocoder"
+ },
+ "A4711069": {
+  "checked": "2026-12-10",
+  "lat": 26.9916276,
+  "lon": -82.0159271,
   "source": "US Census geocoder"
  },
  "B26000282": {
@@ -364,6 +382,12 @@
   "lon": -80.2369178,
   "source": "US Census geocoder"
  },
+ "B26095007": {
+  "checked": "2026-12-10",
+  "lat": 27.5356751,
+  "lon": -80.3894648,
+  "source": "US Census geocoder"
+ },
  "B26100039": {
   "checked": "2026-12-10",
   "lat": 26.0592719,
@@ -424,6 +448,12 @@
   "lon": -80.2234474,
   "source": "US Census geocoder"
  },
+ "FC321015": {
+  "checked": "2026-12-10",
+  "lat": 29.8121769,
+  "lon": -81.2976163,
+  "source": "US Census geocoder"
+ },
  "G5104168": {
   "checked": "2026-12-10",
   "lat": null,
@@ -445,6 +475,18 @@
   "checked": "2026-12-10",
   "lat": 27.7520896,
   "lon": -81.5233414,
+  "source": "US Census geocoder"
+ },
+ "O6289956": {
+  "checked": "2026-12-10",
+  "lat": 28.2767958,
+  "lon": -81.4692295,
+  "source": "US Census geocoder"
+ },
+ "O6337406": {
+  "checked": "2026-12-10",
+  "lat": 28.9165357,
+  "lon": -81.2395564,
   "source": "US Census geocoder"
  },
  "O6368187": {
@@ -470,6 +512,23 @@
   "lon": -81.7360274,
   "source": "US Census geocoder"
  },
+ "O6427881": {
+  "checked": "2026-12-10",
+  "lat": 28.9061548,
+  "lon": -81.2211104,
+  "source": "US Census geocoder"
+ },
+ "O6428439": {
+  "checked": "2026-12-10",
+  "lat": 28.168217,
+  "lon": -81.4636894,
+  "source": "US Census geocoder"
+ },
+ "O6435519": {
+  "checked": "2026-12-10",
+  "lat": null,
+  "lon": null
+ },
  "O6445624": {
   "checked": "2026-12-10",
   "lat": 28.5535269,
@@ -481,6 +540,12 @@
   "lat": 28.0603545,
   "lon": -81.5031341,
   "source": "FL DOR statewide parcels"
+ },
+ "OM717627": {
+  "checked": "2026-12-10",
+  "lat": 29.2157297,
+  "lon": -82.1048686,
+  "source": "US Census geocoder"
  },
  "R11163007": {
   "checked": "2026-12-10",
@@ -499,6 +564,18 @@
   "lat": 26.5268205,
   "lon": -80.1053276,
   "source": "FL DOR statewide parcels"
+ },
+ "S5150252": {
+  "checked": "2026-12-10",
+  "lat": 28.3600532,
+  "lon": -81.6662797,
+  "source": "US Census geocoder"
+ },
+ "S5159067": {
+  "checked": "2026-12-10",
+  "lat": 28.556535,
+  "lon": -81.820162,
+  "source": "US Census geocoder"
  },
  "TB8450322": {
   "checked": "2026-12-10",

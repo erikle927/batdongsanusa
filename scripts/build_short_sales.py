@@ -32,6 +32,7 @@ COUNTIES = {
     "pinellas": "Pinellas", "hillsborough": "Hillsborough", "pasco": "Pasco",
     "manatee": "Manatee", "sarasota": "Sarasota",
 }
+SRC_XLSX = SRC_DIR / "florida_short_sales_latest.xlsx"
 KEEP = ["id", "parcel_id", "address", "city", "zip", "county", "county_slug", "list_price", "beds", "baths",
         "sqft", "lot_size", "year_built", "dom", "price_cuts", "just_value", "est_discount_usd",
         "est_discount_pct", "hoa", "listing_agent", "brokerage", "listing_url", "source", "date_checked",
@@ -98,6 +99,40 @@ def parcel_key(pid):
     return re.sub(r"[^A-Za-z0-9]", "", str(pid or "")).upper()
 
 
+def load_notes():
+    """data_notes per listing id. Lisa's JSON (batch 2) does not carry data_notes, but the matching xlsx
+    (florida_short_sales_latest.xlsx, one sheet per county) and the per-county CSVs do. Returns (notes, source) or ({}, None).
+    Only used when every current listing id is covered, so stale files are never mixed in."""
+    notes = {}
+    try:
+        import openpyxl  # optional
+        if SRC_XLSX.is_file():
+            wb = openpyxl.load_workbook(SRC_XLSX, read_only=True)
+            for ws in wb.worksheets:
+                rows = ws.iter_rows(values_only=True)
+                hdr = next(rows, None)
+                if not hdr or "id" not in hdr or "data_notes" not in hdr:
+                    continue
+                ii, ni = list(hdr).index("id"), list(hdr).index("data_notes")
+                for r in rows:
+                    if r and ii < len(r) and r[ii] is not None:
+                        notes[str(r[ii]).strip()] = r[ni] if ni < len(r) else None
+            if notes:
+                return notes, str(SRC_XLSX)
+    except Exception as e:  # noqa: BLE001
+        print(f"short sales: could not read data_notes from {SRC_XLSX}: {e}")
+    notes = {}
+    for p in sorted(SRC_DIR.glob("*/*.csv")):
+        try:
+            with p.open(encoding="utf-8-sig", newline="") as fh:
+                for r in csv.DictReader(fh):
+                    if r.get("id") and "data_notes" in r:
+                        notes[str(r["id"]).strip()] = r.get("data_notes")
+        except Exception:  # noqa: BLE001
+            pass
+    return (notes, "per-county CSVs") if notes else ({}, None)
+
+
 def load_source():
     if SRC_JSON.is_file():
         try:
@@ -145,6 +180,13 @@ def main():
     seen_addr = {}
     out, seen = [], set()
     dropped_photos = 0
+    notes, notes_src = ({}, None)
+    if rows and not any(isinstance(r, dict) and r.get("data_notes") is not None for r in rows):
+        notes, notes_src = load_notes()
+        ids = {str(r.get("id")).strip() for r in rows if isinstance(r, dict) and r.get("id")}
+        if notes and not ids <= set(notes):
+            print(f"short sales: data_notes source {notes_src} misses {len(ids - set(notes))} ids; ignored")
+            notes, notes_src = {}, None
     for i, r in enumerate(rows or []):
         if not isinstance(r, dict):
             continue
@@ -207,6 +249,9 @@ def main():
             if item[k] is not None and item[k] <= 0:
                 item[k] = None
                 issues["zero_treated_as_missing"].append(f"{item['id']}: {k}")
+        # "Check PA match" in data_notes: the county value may belong to the wrong parcel -> discount is uncertain
+        dn = r.get("data_notes") if r.get("data_notes") is not None else notes.get(str(item["id"]).strip())
+        item["pa_check"] = bool(dn and "check pa match" in str(dn).lower())
         # public-record image jobs (fetched after the loop; lat/lon are used only to centre the county aerial)
         item["image"] = item["image_type"] = item["image_source"] = None
         jobs.append({"id": item["id"], "county_slug": item["county_slug"], "parcel_id": item["parcel_id"],
@@ -224,6 +269,10 @@ def main():
         g = got.get(x["id"])
         if g:
             x["image"], x["image_type"], x["image_source"] = g
+        if not x.get("pa_check"):
+            x.pop("pa_check", None)
+    n_check = sum(1 for x in out if x.get("pa_check"))
+    print(f"short sales: data_notes from {'JSON' if not notes_src else notes_src}; 'Check PA match' listings: {n_check}")
     doc = {
         "generated_at": generated_at,
         

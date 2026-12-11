@@ -361,7 +361,29 @@ def run(jobs, log=print):
                     stats["none"] += 1
             except Exception as e:  # one bad listing never stops the rest
                 log(f"short sale images: {j.get('id')}: {e}")
-        # drop manifest rows for ids that no longer exist? keep: images are small and ids rarely come back
+        # listings removed from the source (closed / off-market) leave no trace: drop their cached image,
+        # manifest row and geocode entry.
+        try:
+            live_ids = {str(j["id"]) for j in jobs}
+            removed = 0
+            if live_ids:
+                for lid in [k for k in man if str(k) not in live_ids]:
+                    f = IMG_DIR / f"{_safe_name(lid)}.jpg"
+                    if f.is_file():
+                        f.unlink()
+                    del man[lid]
+                    removed += 1
+                for f in IMG_DIR.glob("*.jpg"):
+                    if f.stem not in {_safe_name(i) for i in live_ids}:
+                        f.unlink()
+                        removed += 1
+                for lid in [k for k in geo if str(k) not in live_ids]:
+                    del geo[lid]
+                    removed += 1
+            if removed:
+                stats["removed_stale"] = removed
+        except Exception as e:  # noqa: BLE001
+            log(f"short sale images: cleanup skipped ({e})")
         try:
             MANIFEST.write_text(json.dumps(man, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         except Exception:

@@ -128,7 +128,7 @@ After a push, the site is usually live within a minute or two at https://batdong
 ## Cache busting
 GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
 pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
-`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261210d`).
+`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261210e`).
 
 ## Members-only access (sign-up required)
 
@@ -289,3 +289,9 @@ HTTP/2 but returns the parcel page over HTTP/1.1.
   placeholder.
 - Short-sale cards have no Property Appraiser button (they link to the listing page), so `appraiser_links.py` is not
   involved.
+- Batch 2 (2026-12-10): 1,006 listings, 26 counties. Listings removed from Lisa's file are dropped from `data/short_sales.json`,
+  and `short_sale_images.py` deletes their cached image, manifest row and geocode entry.
+- "Check PA match" in `data_notes`: the JSON does not carry `data_notes`, so the build reads it from
+  `/workspace/short-sales/florida_short_sales_latest.xlsx` (or the per-county CSVs) by listing id, only if that file covers
+  every current id. Those listings get `pa_check: true`, show an amber "cần kiểm tra / needs check" tag on the comparison bar,
+  are not counted as "below county value", and sort after the confident comparisons in "Lowest vs. county value".

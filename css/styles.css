@@ -1084,3 +1084,10 @@ table.tc-table { min-width: 720px; }
 /* short sales: county value missing */
 .sold-equity.ss-equity-na { background: #f4f2ec; color: var(--muted); }
 .sold-equity.ss-equity-na .se-pct-num { font-size: 1rem; }
+
+/* short sales: county value flagged "Check PA match" */
+.sold-equity.ss-equity-check { background: #fff6df; }
+.sold-equity.ss-equity-check .se-icon { background: #c58a00; }
+.sold-equity.ss-equity-check .se-label { color: #6b4b00; }
+.sold-equity.ss-equity-check .se-pct-num { color: #6b4b00; }
+.ss-check-tag { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 999px; background: #c58a00; color: #fff; font-size: .7rem; font-weight: 700; white-space: nowrap; }
