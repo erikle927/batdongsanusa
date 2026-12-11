@@ -1372,11 +1372,21 @@
       const e = (cc[l.county_slug] ||= { value: l.county_slug, name: l.county || l.county_slug, n: 0 });
       e.n += 1;
     }
+    // plus every other Florida county with 0, so choosing it shows "No short sales found right now"
+    for (const c of state.counties || []) {
+      if (c.slug && !cc[c.slug]) cc[c.slug] = { value: c.slug, name: countyDisplayName(c), n: 0 };
+    }
     const opts = Object.values(cc).sort((a, b) => a.name.localeCompare(b.name))
       .map((e) => ({ value: e.value, label: `${e.name} (${e.n.toLocaleString(LOCALE)})` }));
     fillSelect(form.elements.county, opts, T(`Tất cả khu vực (${all.length.toLocaleString(LOCALE)})`, `All areas (${all.length.toLocaleString(LOCALE)})`));
     const params = new URLSearchParams(location.search);
-    if (params.get("county") && form.elements.county) form.elements.county.value = params.get("county");
+    if (params.get("county") && form.elements.county) {
+      const want = params.get("county").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      if (![...form.elements.county.options].some((o) => o.value === want)) {
+        form.elements.county.add(new Option(`${params.get("county")} (0)`, want));
+      }
+      form.elements.county.value = want;
+    }
     const statusSel = form.elements.status;
     const fillStatus = () => {
       const c = form.elements.county.value;
@@ -1447,7 +1457,13 @@
           `<span class="ss-count-sub">${escapeHtml(T(`${ds.length} có so sánh với giá trị quận · ${below} thấp hơn giá trị quận`, `${ds.length} compared with county value · ${below} below county value`))}${unsure ? escapeHtml(T(` · ${unsure} cần kiểm tra (không tính vào số thấp hơn)`, ` · ${unsure} need${unsure === 1 ? "s" : ""} check (not counted as below)`)) : ""}</span>`
         : T("0 tin", "0 listings");
       const out = $("#ss-list");
-      if (!list.length) { out.innerHTML = `<div class="empty">${T("Không có tin bán ngắn phù hợp bộ lọc.", "No short sale listings match these filters.")}</div>`; return; }
+      if (!list.length) {
+        const countyEmpty = c && !all.some((l) => l.county_slug === c);
+        out.innerHTML = countyEmpty
+          ? `<div class="empty ss-none">${T("Hiện chưa có bán ngắn", "No short sales found right now")}${(() => { const o = [...form.elements.county.options].find((x) => x.value === c); return o ? ` — ${escapeHtml(o.textContent.replace(/ \(\d[\d.,]*\)$/, ""))}` : ""; })()}.</div>`
+          : `<div class="empty">${T("Không có tin bán ngắn phù hợp bộ lọc.", "No short sale listings match these filters.")}</div>`;
+        return;
+      }
       out.innerHTML = `<div class="sold-grid">${slice.map(ssCardHTML).join("")}</div>` + pagerHTML(page, pages, list.length);
       bindPager(out, (n) => { page = n; out.scrollIntoView({ block: "start" }); render(); });
     };
@@ -2037,7 +2053,20 @@
     }
   }
 
-  function initCountyPage() {
+  // County page: short sales in this county (link to ban-ngan filtered), or the "none right now" message.
+  async function countyShortSalesHTML(slug, name) {
+    let doc = null;
+    try { doc = await fetchJson("data/short_sales.json"); } catch (_) { doc = null; }
+    const rows = doc && Array.isArray(doc.listings) ? doc.listings.filter((l) => l.county_slug === slug) : null;
+    const head = `<div class="section" id="county-short-sales"><div class="section-head"><h2>${T("Bán ngắn (Short sales)", "Short sales")} — ${escapeHtml(name)}</h2></div>`;
+    if (!rows) return "";
+    if (!rows.length) return `${head}<div class="empty ss-none">${T("Hiện chưa có bán ngắn", "No short sales found right now")}.</div></div>`;
+    const n = (st) => rows.filter((l) => ssStatus(l) === st).length;
+    return `${head}<p>${escapeHtml(T(`${rows.length} tin bán ngắn · Đang bán ${n("active")} · Đang chờ ${n("pending")} · Chưa xác minh ${n("unverified")}`, `${rows.length} short sale ${rows.length === 1 ? "listing" : "listings"} · Active ${n("active")} · Pending ${n("pending")} · Unverified ${n("unverified")}`))}</p>
+      <p><a class="btn btn-outline" href="ban-ngan.html?county=${encodeURIComponent(slug)}">${T("Xem tin bán ngắn của quận này →", "See this county's short sales →")}</a></p></div>`;
+  }
+
+  async function initCountyPage() {
     const slug = param("slug") || param("county");
     const c = state.counties.find((x) => x.slug === slug || x.name.toLowerCase() === String(slug || "").toLowerCase());
     const root = $("#county-root");
@@ -2113,7 +2142,8 @@
       <div class="section">
         <div class="section-head"><h2>${calendarOnly ? T("Chi tiết tài sản", "Property details") : T("Phiên đang mở", "Open sales")}</h2></div>
         ${listingSection}
-      </div>`;
+      </div>
+      ${await countyShortSalesHTML(c.slug, areaLabel(c.slug || c.name))}`;
   }
 
   function initAlerts() {

@@ -128,7 +128,7 @@ After a push, the site is usually live within a minute or two at https://batdong
 ## Cache busting
 GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
 pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
-`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261210e`).
+`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261210f`).
 
 ## Members-only access (sign-up required)
 
@@ -295,3 +295,6 @@ HTTP/2 but returns the parcel page over HTTP/1.1.
   `/workspace/short-sales/florida_short_sales_latest.xlsx` (or the per-county CSVs) by listing id, only if that file covers
   every current id. Those listings get `pa_check: true`, show an amber "cần kiểm tra / needs check" tag on the comparison bar,
   are not counted as "below county value", and sort after the confident comparisons in "Lowest vs. county value".
+- Final batch (2026-12-10): 1,194 listings, 58 counties. The ban-ngan county filter lists all 67 counties (0 for the 9 with
+  none); choosing a county with no short sales shows "Hiện chưa có bán ngắn / No short sales found right now".
+  County pages (`quan.html`) have a short-sales section with the county's count and a link, or the same message.
