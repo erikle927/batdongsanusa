@@ -230,15 +230,15 @@
     const asOf = c.price_as_of ? fmtDate(c.price_as_of) : "";
     return `<article class="tc-cert">
       <header>
-        <div class="tc-cert-top"><span class="tc-county-tag">${esc(c.county)}</span><span class="tc-certno">${T("Chứng chỉ", "Cert")} ${c.cert_year} · #${c.cert_no}</span></div>
+        <div class="tc-cert-top"><span class="tc-county-tag">${esc(c.county)}</span><span class="tc-certno">${T("Chứng chỉ", "Cert")} ${esc(c.cert_year)} · #${esc(c.cert_no)}</span></div>
         <div class="tc-addr">${esc(addr)}</div>${useLine}
         <div class="tc-parcel">${T("Mã thửa / tài khoản", "Parcel / account")}: <strong>${esc(c.parcel_id)}</strong></div>
       </header>
       <dl class="tc-stats">
         <div><dt>${T("Face amount", "Face amount")}</dt><dd>${money(c.face_amount)}</dd></div>
         <div><dt>${T("Giá mua tại " + asOf, "Purchase price on " + asOf)}</dt><dd>${money(c.purchase_price)}</dd></div>
-        <div><dt>${T("Lãi suất", "Interest rate")}</dt><dd>${c.interest_rate}%/${T("năm", "yr")}</dd></div>
-        <div><dt>${T("Năm thuế", "Tax year")}</dt><dd>${c.tax_year}</dd></div>
+        <div><dt>${T("Lãi suất", "Interest rate")}</dt><dd>${esc(c.interest_rate)}%/${T("năm", "yr")}</dd></div>
+        <div><dt>${T("Năm thuế", "Tax year")}</dt><dd>${esc(c.tax_year)}</dd></div>
         <div><dt>${T("Giá trị thẩm định", "Assessed value")}</dt><dd>${money0(c.assessed_value)}</dd></div>
         <div><dt>${T("Lãi tích lũy / phí", "Accrued interest / fee")}</dt><dd>${money(c.accrued_interest)} / ${money(c.fee)}</dd></div>
       </dl>
@@ -275,8 +275,8 @@
     const head = `<section class="tc-sec" id="tc-list">
       <h2>${T("11. Chứng chỉ đang bán (do quận giữ)", "11. Certificates for sale (county-held)")}</h2>
       <p>${T(
-        `Danh sách thật, lấy từ nguồn công khai chính thức. Hiện có <strong>${all.length}</strong> chứng chỉ do quận giữ ở <strong>${withList.map((c) => c.name).join(", ") || "—"}</strong> (danh sách PDF của Tax Collector, ngày ${src.replace(/^[^:]*: /, "")}). Các quận còn lại chưa có danh sách công khai (xem bên dưới). Đợt bán chung năm 2027 chưa mở: danh sách quảng cáo thường chỉ đăng khoảng tháng 5.`,
-        `A real list from an official public source. There are currently <strong>${all.length}</strong> county-held certificates in <strong>${withList.map((c) => c.name).join(", ") || "—"}</strong> (the Tax Collector's PDF list, dated ${src.replace(/^[^:]*: /, "")}). The other counties have no public list (see below). The 2027 annual sale is not open yet: advertised lists usually appear around May.`)}</p>
+        `Danh sách thật, lấy từ nguồn công khai chính thức. Hiện có <strong>${all.length}</strong> chứng chỉ do quận giữ ở <strong>${esc(withList.map((c) => c.name).join(", ")) || "—"}</strong> (danh sách PDF của Tax Collector, ngày ${esc(src.replace(/^[^:]*: /, ""))}). Các quận còn lại chưa có danh sách công khai (xem bên dưới). Đợt bán chung năm 2027 chưa mở: danh sách quảng cáo thường chỉ đăng khoảng tháng 5.`,
+        `A real list from an official public source. There are currently <strong>${all.length}</strong> county-held certificates in <strong>${esc(withList.map((c) => c.name).join(", ")) || "—"}</strong> (the Tax Collector's PDF list, dated ${esc(src.replace(/^[^:]*: /, ""))}). The other counties have no public list (see below). The 2027 annual sale is not open yet: advertised lists usually appear around May.`)}</p>
       ${all.length ? (() => {
         const vac = all.filter((c) => /vacant/i.test(c.property_use || "")).length;
         const odd = all.filter((c) => /right-of-way|drain|river|lake|utility/i.test(c.property_use || "")).length;

@@ -128,7 +128,7 @@ After a push, the site is usually live within a minute or two at https://batdong
 ## Cache busting
 GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
 pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
-`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261211a`).
+`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261211b`).
 
 ## Members-only access (sign-up required)
 
@@ -298,3 +298,42 @@ HTTP/2 but returns the parcel page over HTTP/1.1.
 - Final batch (2026-12-10): 1,194 listings, 58 counties. The ban-ngan county filter lists all 67 counties (0 for the 9 with
   none); choosing a county with no short sales shows "Hiện chưa có bán ngắn / No short sales found right now".
   County pages (`quan.html`) have a short-sales section with the county's count and a link, or the same message.
+
+## Security hardening (2026-12-11)
+
+- **Escaping:** listing/certificate fields inserted into HTML go through `escapeHtml` (js/app.js) or `esc` (js/auth.js,
+  js/tax-certificates.js, js/buyer-stats.js). Status/auction-type badge fallbacks, coordinates, beds/baths, the status badge
+  class, and certificate number/year/rate are escaped too. The short-sale and sold card titles (`ssTitle`, `soldTitle`) are
+  escaped once, where they are inserted; don't escape them inside the helper as well or "&" shows as "&amp;".
+- **Content-Security-Policy:** every HTML page has a CSP `<meta>` tag plus
+  `<meta name="referrer" content="strict-origin-when-cross-origin">`, right after the viewport meta. It allows this site,
+  jsDelivr (supabase-js), Google Fonts, the Supabase project (https + wss) and Cloudflare Turnstile (script/frame/connect).
+  Images may come from any https host, data: or blob:. `script-src`/`style-src` keep `'unsafe-inline'` because the pages have
+  small inline head scripts (language + members-only redirect) and inline `style=""` attributes. If you add a new external
+  script, font, API or iframe, add its origin to the CSP on every page.
+- **Passwords:** minimum length is **8** on the server (Supabase auth `password_min_length = 8`) and in the browser
+  (`PASSWORD_MIN` in js/auth.js, sign-up and set-new-password forms, with a bilingual hint).
+- **Sign-up message:** signing up with an email that already has an account shows a neutral message that doesn't reveal
+  whether the account exists, with links to sign in and reset the password.
+
+## Cloudflare Turnstile (optional bot check, currently OFF)
+
+The sign-in, sign-up and forgot-password forms support Cloudflare Turnstile. It is **off**: `TURNSTILE_SITE_KEY = ""` near the
+top of `js/auth.js`. While it is empty nothing is rendered, no Turnstile script is loaded, and no `captchaToken` is sent.
+Supabase CAPTCHA protection is also off (`security_captcha_enabled = false`).
+
+To turn it on (do the steps in this order so visitors are never locked out):
+
+1. Cloudflare dashboard → Turnstile → Add widget. Hostnames: `batdongsanusa.com`, `www.batdongsanusa.com` (add
+   `localhost` only if you test locally). Widget mode: Managed. Copy the **site key** and the **secret key**.
+2. In `js/auth.js` set `TURNSTILE_SITE_KEY = "<site key>"` (public; never put the secret key in the repo).
+3. Bump `?v=` in all `*.html` and in this file, then commit and push. Wait for GitHub Pages to deploy and check that the
+   widget shows on `dang-nhap.html` (sign in, sign up, forgot password).
+4. Only then enable verification in Supabase: Authentication → Attack Protection → Enable CAPTCHA protection,
+   provider **Turnstile**, paste the **secret key**. (Management API equivalent: `security_captcha_enabled: true`,
+   `security_captcha_provider: "turnstile"`, `security_captcha_secret: "<secret>"`.) If Supabase is enabled before the site
+   sends tokens, every sign-in, sign-up and reset request fails with "captcha protection: request disallowed".
+5. Test sign-in, sign-up and forgot password on the live site.
+
+To turn it off again: disable CAPTCHA in Supabase first, then set `TURNSTILE_SITE_KEY = ""`, bump `?v=`, commit and push.
+The CSP already allows `https://challenges.cloudflare.com`.

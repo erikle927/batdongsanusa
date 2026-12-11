@@ -248,7 +248,7 @@
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
   }
-  function statusClass(s) { return "badge-" + (s || "unknown"); }
+  function statusClass(s) { return "badge-" + (String(s || "unknown").replace(/[^a-z0-9_-]/gi, "") || "unknown"); }
   function typeClass(t) { return t === "foreclosure" ? "badge-fc" : "badge-td"; }
   function displayAddress(l, opts) {
     opts = opts || {};
@@ -975,8 +975,8 @@
 
   function badgeRow(l) {
     return `<div class="prop-kicker">
-      <span class="badge ${typeClass(l.auction_type)}">${TYPE_LABEL[l.auction_type] || l.auction_type}</span>
-      <span class="badge ${statusClass(l.status)}">${STATUS_LABEL[l.status] || l.status}</span>
+      <span class="badge ${typeClass(l.auction_type)}">${escapeHtml(TYPE_LABEL[l.auction_type] || l.auction_type || "")}</span>
+      <span class="badge ${statusClass(l.status)}">${escapeHtml(STATUS_LABEL[l.status] || l.status || "")}</span>
     </div>`;
   }
 
@@ -1769,7 +1769,7 @@
             <td data-label="${H.date}">${fmtDateTime(l.sale_date, l.sale_time, l.time_is_assumed)}</td>
             <td class="nowrap" data-label="${H.bid}">${fmtMoney(l.opening_bid)}</td>
             <td class="nowrap" data-label="${H.assessed}">${fmtMoney(l.assessed_value)}</td>
-            <td data-label="${H.status}"><span class="badge ${statusClass(l.status)}">${STATUS_LABEL[l.status] || textOrDash(l.status)}</span>
+            <td data-label="${H.status}"><span class="badge ${statusClass(l.status)}">${escapeHtml(STATUS_LABEL[l.status] || textOrDash(l.status))}</span>
               ${l.status === "sold" && l.winning_bid != null ? "<div class='muted'>" + T("Bán: ", "Sold: ") + fmtMoney(l.winning_bid) + "</div>" : ""}</td>
           </tr>`).join("")}</tbody></table></div>`;
       } else {
@@ -1978,12 +1978,12 @@
             <tr><th>${T("Loại tài sản", "Property type")}</th><td>${escapeHtml(PROP_TYPE_LABEL[l.property_type] || textOrDash(l.property_type))}</td></tr>
             <tr><th>${T("Mục đích sử dụng (Land use)", "Land use")}</th><td>${escapeHtml(textOrDash(l.land_use))}${l.dor_code ? " · DOR " + escapeHtml(l.dor_code) : ""}</td></tr>
             <tr><th>${T("Diện tích (Acres)", "Acres")}</th><td>${l.acres != null ? escapeHtml(String(l.acres)) : "—"}</td></tr>
-            <tr><th>${T("Phòng ngủ / phòng tắm", "Beds / baths")}</th><td>${l.beds != null || l.baths != null ? `${l.beds ?? "—"} / ${l.baths ?? "—"}` : "—"}</td></tr>
+            <tr><th>${T("Phòng ngủ / phòng tắm", "Beds / baths")}</th><td>${l.beds != null || l.baths != null ? `${escapeHtml(l.beds ?? "—")} / ${escapeHtml(l.baths ?? "—")}` : "—"}</td></tr>
             <tr><th>${T("Diện tích sàn (Sq ft)", "Square feet")}</th><td>${l.sqft != null ? Number(l.sqft).toLocaleString("en-US") : "—"}</td></tr>
             <tr><th>${T("Miễn thuế nhà ở (Homestead)", "Homestead")}</th><td>${escapeHtml(textOrDash(l.homestead))}</td></tr>
             <tr><th>${T("Số hồ sơ (Case)", "Case number")}</th><td>${escapeHtml(textOrDash(l.case_no))}</td></tr>
             <tr><th>${T("Số chứng nhận thuế (Certificate)", "Tax certificate number")}</th><td>${escapeHtml(textOrDash(l.certificate_no))}</td></tr>
-            ${l.lat != null && l.lon != null ? `<tr><th>${T("Tọa độ", "Coordinates")}</th><td>${l.lat}, ${l.lon}</td></tr>` : ""}
+            ${l.lat != null && l.lon != null ? `<tr><th>${T("Tọa độ", "Coordinates")}</th><td>${escapeHtml(l.lat)}, ${escapeHtml(l.lon)}</td></tr>` : ""}
             ${l.buyer_type ? `<tr><th>${T("Người mua", "Buyer")}</th><td>${escapeHtml(l.buyer_type)}</td></tr>` : ""}
 
           </table>
@@ -1998,7 +1998,7 @@
             <tr><th>${T("Giá thẩm định (Assessed)", "Assessed value")}</th><td>${fmtMoney(l.assessed_value)}</td></tr>
             <tr><th>${T("Giá thị trường ước tính (Just value)", "Just (market) value")}</th><td>${fmtMoney(l.just_value)}</td></tr>
             <tr><th>${T("Ngày đấu giá", "Auction date")}</th><td>${fmtDateTime(l.sale_date, l.sale_time, l.time_is_assumed)}</td></tr>
-            <tr><th>${T("Trạng thái", "Status")}</th><td><span class="badge ${statusClass(l.status)}">${STATUS_LABEL[l.status] || l.status}</span></td></tr>
+            <tr><th>${T("Trạng thái", "Status")}</th><td><span class="badge ${statusClass(l.status)}">${escapeHtml(STATUS_LABEL[l.status] || l.status || "")}</span></td></tr>
             <tr><th>${T("Nền tảng", "Platform")}</th><td>${escapeHtml(l.auction_platform || "—")}</td></tr>
             <tr><th>${T("Kiểm tra lần cuối", "Last checked")}</th><td>${escapeHtml(fmtChecked(l.last_checked))}</td></tr>
           </table>

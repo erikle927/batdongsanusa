@@ -7,6 +7,12 @@
   const SUPABASE_KEY = "sb_publishable_7sOgVrGXMLEhXJ1W3HXw3Q_RZ9rHAut"; // public publishable key (safe to ship)
   const PROD_ORIGIN = "https://batdongsanusa.com";
 
+  /* Optional Cloudflare Turnstile bot check on the sign-in, sign-up and forgot-password forms.
+     Empty = OFF: no widget, no Turnstile script, behaviour unchanged. To turn it on, see DEPLOY.md
+     ("Cloudflare Turnstile"). Only the PUBLIC site key goes here; the secret key goes in Supabase. */
+  const TURNSTILE_SITE_KEY = "";
+  const PASSWORD_MIN = 8; // must match password_min_length in the Supabase auth config
+
   const EN = (document.documentElement.lang || "vi").toLowerCase().startsWith("en");
   const T = (vi, en) => (EN ? en : vi);
   const $ = (s, r) => (r || document).querySelector(s);
@@ -46,8 +52,8 @@
     const M = {
       invalid_credentials: T("Email hoặc mật khẩu không đúng.", "Email or password is incorrect."),
       email_not_confirmed: T("Email chưa được xác nhận. Hãy mở thư xác nhận chúng tôi đã gửi (kiểm tra cả mục Spam).", "Your email isn't confirmed yet. Open the confirmation email we sent (check Spam too)."),
-      user_already_exists: T("Email này đã có tài khoản. Hãy đăng nhập hoặc đặt lại mật khẩu.", "This email already has an account. Sign in or reset your password."),
-      email_exists: T("Email này đã có tài khoản. Hãy đăng nhập hoặc đặt lại mật khẩu.", "This email already has an account. Sign in or reset your password."),
+      user_already_exists: T("Nếu email này chưa đăng ký, hãy kiểm tra hộp thư để xác nhận. Nếu bạn đã có tài khoản, hãy đăng nhập hoặc đặt lại mật khẩu.", "If this email is new, check your inbox to confirm. If you already have an account, sign in or reset your password."),
+      email_exists: T("Nếu email này chưa đăng ký, hãy kiểm tra hộp thư để xác nhận. Nếu bạn đã có tài khoản, hãy đăng nhập hoặc đặt lại mật khẩu.", "If this email is new, check your inbox to confirm. If you already have an account, sign in or reset your password."),
       weak_password: T("Mật khẩu quá yếu. Dùng ít nhất 8 ký tự, có chữ và số.", "Password is too weak. Use at least 8 characters with letters and numbers."),
       same_password: T("Mật khẩu mới phải khác mật khẩu cũ.", "Your new password must be different from the old one."),
       over_email_send_rate_limit: T("Đã gửi quá nhiều email. Vui lòng đợi một lúc rồi thử lại.", "Too many emails were sent. Please wait a while and try again."),
@@ -267,9 +273,55 @@
     const first = $(".btn", m); first && first.focus();
   }
 
+  /* ---------- optional Turnstile ---------- */
+  const captcha = { widgetId: null, token: "", loading: null };
+  const captchaOn = (mode) => !!TURNSTILE_SITE_KEY && (mode === "signin" || mode === "signup" || mode === "forgot");
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (captcha.loading) return captcha.loading;
+    captcha.loading = new Promise((resolve, reject) => {
+      const sc = document.createElement("script");
+      sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      sc.async = true; sc.defer = true;
+      sc.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error("turnstile missing")));
+      sc.onerror = () => { captcha.loading = null; reject(new Error("turnstile load failed")); };
+      document.head.appendChild(sc);
+    });
+    return captcha.loading;
+  }
+  function renderCaptcha(mode) {
+    captcha.widgetId = null; captcha.token = "";
+    const box = $("#bds-turnstile");
+    if (!box || !captchaOn(mode)) return;
+    loadTurnstile().then((ts) => {
+      if (!document.body.contains(box)) return;
+      captcha.widgetId = ts.render(box, {
+        sitekey: TURNSTILE_SITE_KEY,
+        language: EN ? "en" : "vi",
+        callback: (t) => { captcha.token = t || ""; },
+        "expired-callback": () => { captcha.token = ""; },
+        "error-callback": () => { captcha.token = ""; },
+      });
+    }).catch(() => {
+      box.innerHTML = `<p class="auth-msg err">${T("Không tải được bước kiểm tra bảo mật. Vui lòng tải lại trang.", "The security check didn't load. Please reload the page.")}</p>`;
+    });
+  }
+  function resetCaptcha() {
+    captcha.token = "";
+    try { if (captcha.widgetId != null && window.turnstile) window.turnstile.reset(captcha.widgetId); } catch (_) {}
+  }
+  // Tokens are single-use: reset the widget after every attempt.
+  function captchaOpts(mode) {
+    return captchaOn(mode) && captcha.token ? { captchaToken: captcha.token } : {};
+  }
+
   /* ---------- sign in / sign up / forgot / reset page ---------- */
   function field(id, label, type, extra) {
     return `<div class="full"><label for="${id}">${label}</label><input id="${id}" name="${id}" type="${type}" ${extra || ""}></div>`;
+  }
+
+  function captchaSlot(mode) {
+    return captchaOn(mode) ? `<div class="full bds-turnstile" id="bds-turnstile"></div>` : "";
   }
 
   function renderAuthPage(mode) {
@@ -301,6 +353,7 @@
       body = `<form id="auth-form" class="form-grid" novalidate>
         ${field("au-email", "Email", "email", 'autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="' + T("ban@example.com", "you@example.com") + '"')}
         ${field("au-pass", T("Mật khẩu", "Password"), "password", 'autocomplete="current-password" required')}
+        ${captchaSlot("signin")}
         <div class="full"><button class="btn btn-gold auth-submit" type="submit">${T("Đăng nhập", "Sign in")}</button></div>
         <div class="full auth-links"><a href="dang-nhap.html?mode=forgot" data-mode="forgot">${T("Quên mật khẩu?", "Forgot password?")}</a></div>
       </form>`;
@@ -309,6 +362,8 @@
         ${field("au-email", "Email", "email", 'autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="' + T("ban@example.com", "you@example.com") + '"')}
         ${field("au-pass", T("Mật khẩu (ít nhất 8 ký tự)", "Password (at least 8 characters)"), "password", 'autocomplete="new-password" minlength="8" required')}
         ${field("au-pass2", T("Nhập lại mật khẩu", "Confirm password"), "password", 'autocomplete="new-password" minlength="8" required')}
+        <p class="full muted auth-fine auth-hint" id="au-pass-hint">${T("Mật khẩu cần ít nhất 8 ký tự.", "Password must be at least 8 characters.")}</p>
+        ${captchaSlot("signup")}
         <div class="full"><button class="btn btn-gold auth-submit" type="submit">${T("Tạo tài khoản", "Create account")}</button></div>
         <p class="full muted auth-fine">${T("Chúng tôi sẽ gửi email xác nhận.", "We'll send a confirmation email.")}</p>
         <p class="full muted auth-fine">${T("Khi đăng ký, bạn đồng ý với", "By signing up, you agree to the")} <a href="quyen-rieng-tu.html">${T("Chính sách quyền riêng tư", "Privacy Policy")}</a> ${T("và", "and the")} <a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a>.</p>
@@ -318,6 +373,7 @@
       <p class="muted">${T("Nhập email của bạn. Chúng tôi sẽ gửi liên kết để đặt mật khẩu mới.", "Enter your email and we'll send a link to set a new password.")}</p>
       <form id="auth-form" class="form-grid" novalidate>
         ${field("au-email", "Email", "email", 'autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="' + T("ban@example.com", "you@example.com") + '"')}
+        ${captchaSlot("forgot")}
         <div class="full"><button class="btn btn-gold auth-submit" type="submit">${T("Gửi liên kết đặt lại", "Send reset link")}</button></div>
         <div class="full auth-links"><a href="dang-nhap.html" data-mode="signin">← ${T("Quay lại đăng nhập", "Back to sign in")}</a></div>
       </form>`;
@@ -331,6 +387,7 @@
         <form id="auth-form" class="form-grid" novalidate>
           ${field("au-pass", T("Mật khẩu mới (ít nhất 8 ký tự)", "New password (at least 8 characters)"), "password", 'autocomplete="new-password" minlength="8" required')}
           ${field("au-pass2", T("Nhập lại mật khẩu mới", "Confirm new password"), "password", 'autocomplete="new-password" minlength="8" required')}
+        <p class="full muted auth-fine auth-hint" id="au-pass-hint">${T("Mật khẩu cần ít nhất 8 ký tự.", "Password must be at least 8 characters.")}</p>
           <div class="full"><button class="btn btn-gold auth-submit" type="submit">${T("Lưu mật khẩu mới", "Save new password")}</button></div>
         </form>`;
       }
@@ -362,6 +419,7 @@
     const so = $(".acct-signout2", root); so && so.addEventListener("click", signOut);
     const form = $("#auth-form", root);
     form && form.addEventListener("submit", (e) => { e.preventDefault(); submitAuth(mode, form); });
+    renderCaptcha(mode);
   }
 
   function showMsg(kind, text) {
@@ -382,16 +440,17 @@
     if (mode !== "reset" && !emailOk(email)) return showMsg("err", T("Vui lòng nhập email hợp lệ.", "Please enter a valid email."));
     if ((mode === "signin") && !pass) return showMsg("err", T("Vui lòng nhập mật khẩu.", "Please enter your password."));
     if ((mode === "signup" || mode === "reset")) {
-      if (!pass || pass.length < 8) return showMsg("err", T("Mật khẩu cần ít nhất 8 ký tự.", "Password must be at least 8 characters."));
+      if (!pass || pass.length < PASSWORD_MIN) return showMsg("err", T("Mật khẩu cần ít nhất 8 ký tự.", "Password must be at least 8 characters."));
       if (pass !== pass2) return showMsg("err", T("Hai mật khẩu không khớp.", "The two passwords don't match."));
     }
+    if (captchaOn(mode) && !captcha.token) return showMsg("err", T("Vui lòng hoàn tất bước kiểm tra bảo mật bên trên.", "Please complete the security check above."));
     btn && (btn.disabled = true);
     showMsg("info", T("Đang xử lý…", "Working…"));
     const btnLabel = btn && btn.textContent; if (btn) btn.textContent = T("Đang xử lý…", "Working…");
     const withTimeout = (pr) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 25000))]);
     try {
       if (mode === "signin") {
-        const { error } = await withTimeout(sb.auth.signInWithPassword({ email: email.trim(), password: pass }));
+        const { error } = await withTimeout(sb.auth.signInWithPassword({ email: email.trim(), password: pass, options: captchaOpts(mode) }));
         if (error) throw error;
         location.href = nextUrl() || "index.html";
         return;
@@ -399,23 +458,23 @@
       if (mode === "signup") {
         const { data, error } = await withTimeout(sb.auth.signUp({
           email: email.trim(), password: pass,
-          options: { emailRedirectTo: ORIGIN + "/dang-nhap.html?confirmed=1" + (nextUrl() ? "&next=" + encodeURIComponent(nextUrl()) : "") },
+          options: Object.assign({ emailRedirectTo: ORIGIN + "/dang-nhap.html?confirmed=1" + (nextUrl() ? "&next=" + encodeURIComponent(nextUrl()) : "") }, captchaOpts(mode)),
         }));
         if (error) throw error;
         if (data && data.session) { location.href = nextUrl() || "index.html"; return; }
         // Supabase hides "already registered" by returning a fake success with no identities and NO email: say so.
         if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-          showMsg("err", T("Email này đã có tài khoản (không có email mới được gửi). Hãy đăng nhập, hoặc bấm “Quên mật khẩu?” để đặt lại mật khẩu.", "This email already has an account, so no new email was sent. Please sign in, or use “Forgot password?” to reset it."));
+          showMsg("info", T("Nếu email này chưa đăng ký, hãy kiểm tra hộp thư để xác nhận. Nếu bạn đã có tài khoản, hãy đăng nhập hoặc đặt lại mật khẩu.", "If this email is new, check your inbox to confirm. If you already have an account, sign in or reset your password."));
           const box = $("#auth-msg");
-          if (box) box.insertAdjacentHTML("beforeend", `<p class="auth-links"><a href="dang-nhap.html${nextUrl() ? "?next=" + encodeURIComponent(nextUrl()) : ""}">${T("Đăng nhập", "Sign in")}</a> · <a href="dang-nhap.html?mode=forgot">${T("Quên mật khẩu?", "Forgot password?")}</a></p>`);
+          if (box) box.insertAdjacentHTML("beforeend", `<p class="auth-links"><a href="dang-nhap.html${nextUrl() ? "?next=" + encodeURIComponent(nextUrl()) : ""}">${T("Đăng nhập", "Sign in")}</a> · <a href="dang-nhap.html?mode=forgot">${T("Đặt lại mật khẩu", "Reset password")}</a></p>`);
           return;
         }
-        form.innerHTML = `<div class="full"><p class="auth-msg ok">${T("Gần xong! Chúng tôi đã gửi email xác nhận đến", "Almost done! We sent a confirmation email to")} <strong>${esc(email.trim())}</strong>. ${T("Mở thư và bấm liên kết để kích hoạt tài khoản (kiểm tra cả mục Spam). Nếu email này đã có tài khoản, hãy đăng nhập hoặc đặt lại mật khẩu.", "Open it and click the link to activate your account (check Spam too). If this email already has an account, sign in or reset your password instead.")}</p></div>`;
+        form.innerHTML = `<div class="full"><p class="auth-msg ok">${T("Gần xong! Chúng tôi đã gửi email xác nhận đến", "Almost done! We sent a confirmation email to")} <strong>${esc(email.trim())}</strong>. ${T("Mở thư và bấm liên kết để kích hoạt tài khoản (kiểm tra cả mục Spam). Nếu email này chưa đăng ký, hãy kiểm tra hộp thư để xác nhận. Nếu bạn đã có tài khoản, hãy đăng nhập hoặc đặt lại mật khẩu.", "Open it and click the link to activate your account (check Spam too). If this email is new, check your inbox to confirm. If you already have an account, sign in or reset your password.")}</p></div>`;
         try { form.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) {}
         return;
       }
       if (mode === "forgot") {
-        const { error } = await withTimeout(sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: ORIGIN + "/dang-nhap.html?mode=reset" }));
+        const { error } = await withTimeout(sb.auth.resetPasswordForEmail(email.trim(), Object.assign({ redirectTo: ORIGIN + "/dang-nhap.html?mode=reset" }, captchaOpts(mode))));
         if (error) throw error;
         const box = $("#auth-msg");
         showMsg("ok", T(`Yêu cầu đã được gửi cho ${email.trim()}. Nếu email này có tài khoản, liên kết đặt lại mật khẩu sẽ đến trong vài phút. Hãy kiểm tra cả mục Spam / Junk và thư mục Quarantine (Outlook/Microsoft 365).`, `Request sent for ${email.trim()}. If this email has an account, the reset link will arrive in a few minutes. Check Spam / Junk and the Quarantine folder (Outlook / Microsoft 365) too.`));
@@ -434,6 +493,7 @@
       try { console.error("[auth]", mode, err && (err.code || err.status), err && err.message); } catch (_) {}
       showMsg("err", friendlyError(err));
     } finally {
+      resetCaptcha();
       if (btn) { btn.disabled = false; if (btnLabel) btn.textContent = btnLabel; }
     }
   }
