@@ -58,13 +58,15 @@
       session_not_found: T("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "Your session expired. Please sign in again."),
       otp_expired: T("Liên kết đã hết hạn hoặc đã được dùng. Hãy yêu cầu liên kết mới.", "This link has expired or was already used. Request a new one."),
     };
-    M.unexpected_failure = M.email_send_failed = T("Chưa gửi được email xác nhận lúc này. Vui lòng thử lại sau vài phút.", "We couldn't send the confirmation email right now. Please try again in a few minutes.");
+    M.unexpected_failure = M.email_send_failed = T("Chưa gửi được email lúc này. Vui lòng thử lại sau vài phút.", "We couldn't send the email right now. Please try again in a few minutes.");
     if (M[code]) return M[code];
     if (/error sending|sending (confirmation|recovery)|unexpected_failure/.test(msg) || status === 500) return M.email_send_failed;
     if (/invalid login/.test(msg)) return M.invalid_credentials;
     if (/not confirmed/.test(msg)) return M.email_not_confirmed;
     if (/already registered|already exists/.test(msg)) return M.user_already_exists;
     if (/password should|weak/.test(msg)) return M.weak_password;
+    const wait = /after (\d+) seconds?/.exec(msg);
+    if (wait) return T(`Vui lòng đợi ${wait[1]} giây rồi yêu cầu lại (mỗi email chỉ gửi được một lần mỗi phút).`, `Please wait ${wait[1]} seconds before asking again (one email per minute per address).`);
     if (/rate limit/.test(msg) || status === 429) return M.over_request_rate_limit;
     if (/failed to fetch|network|load failed|timeout|timed out/.test(msg)) return T("Không kết nối được máy chủ. Kiểm tra mạng và thử lại.", "Couldn't reach the server. Check your connection and try again.");
     return T("Có lỗi xảy ra. Vui lòng thử lại.", "Something went wrong. Please try again.");
@@ -415,11 +417,12 @@
       if (mode === "forgot") {
         const { error } = await withTimeout(sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: ORIGIN + "/dang-nhap.html?mode=reset" }));
         if (error) throw error;
-        showMsg("ok", T("Nếu email này có tài khoản, bạn sẽ nhận được liên kết đặt lại mật khẩu trong vài phút.", "If this email has an account, you'll get a password reset link in a few minutes."));
-        form.reset();
+        const box = $("#auth-msg");
+        showMsg("ok", T(`Yêu cầu đã được gửi cho ${email.trim()}. Nếu email này có tài khoản, liên kết đặt lại mật khẩu sẽ đến trong vài phút. Hãy kiểm tra cả mục Spam / Junk và thư mục Quarantine (Outlook/Microsoft 365).`, `Request sent for ${email.trim()}. If this email has an account, the reset link will arrive in a few minutes. Check Spam / Junk and the Quarantine folder (Outlook / Microsoft 365) too.`));
+        if (box) box.insertAdjacentHTML("beforeend", `<p class="auth-msg info">${T("Không thấy email? Có thể địa chỉ này chưa có tài khoản trên trang (ví dụ bạn dùng email khác khi đăng ký). Khi đó sẽ không có email nào được gửi. Hãy thử email khác, hoặc", "No email? This address may not have an account on this site (for example, you signed up with a different email). In that case no email is sent. Try another address, or")} <a href="dang-nhap.html?mode=signup">${T("đăng ký tài khoản mới", "sign up for a new account")}</a>.</p>`);
       }
       if (mode === "reset") {
-        const { error } = await sb.auth.updateUser({ password: pass });
+        const { error } = await withTimeout(sb.auth.updateUser({ password: pass }));
         if (error) throw error;
         auth.recovery = false;
         history.replaceState(null, "", "dang-nhap.html");
