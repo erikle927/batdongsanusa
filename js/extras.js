@@ -27,12 +27,13 @@
       btn.disabled = true; say(msg, "info", T("Đang xử lý…", "Working…"));
       try {
         const src = ["home", "footer", "form"].includes(form.dataset.source) ? form.dataset.source : "form";
-        const { error } = await withTimeout(sb.from("newsletter_subscribers").insert({ email, source: src, lang: EN ? "en" : "vi" }));
-        if (error && error.code !== "23505") throw error;
+        // RPC: inserts the email, or does nothing if it's already on the list (no 409, nothing revealed).
+        const { error } = await withTimeout(sb.rpc("newsletter_subscribe", { p_email: email, p_source: src, p_lang: EN ? "en" : "vi" }));
+        if (error) throw error;
         // Same answer whether or not the email was already on the list (does not reveal who subscribed).
         say(msg, "ok", T("Cảm ơn bạn! Email này đã có trong danh sách nhận bản tin.", "Thank you! This email is on the newsletter list."));
         form.elements.email.value = "";
-        if (!error) track("newsletter_subscribed");
+        track("newsletter_subscribed"); // counts submissions (repeat emails included; the RPC doesn't say which)
       } catch (err) {
         say(msg, "err", T("Chưa đăng ký được. Vui lòng thử lại sau.", "Couldn't subscribe right now. Please try again later."));
       } finally { btn.disabled = false; }

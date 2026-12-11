@@ -137,7 +137,7 @@ After a push, the site is usually live within a minute or two at https://batdong
 GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
 pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
 `python3 scripts/normalize_heads.py --version <new> && python3 scripts/build_public_pages.py` (root pages + this file, then
-the generated `khu-vuc/` pages). The current value is `20261211c`.
+the generated `khu-vuc/` pages). The current value is `20261211d`.
 
 ## Members-only access (sign-up required)
 
@@ -367,8 +367,10 @@ Report: `python3 scripts/analytics_report.py` (7 and 30 days; `--json` for raw).
 sessionStorage `bds.attr.v1`; sign-up sends them in `options.data` (user_metadata) with `newsletter_opt_in` and `signup_lang`.
 
 **Newsletter.** Unchecked opt-in at sign-up + an email-only box on the home page and in the footer.
-Table `public.newsletter_subscribers` (unique lowercase email, random `unsubscribe_token`, `unsubscribed_at`). Browsers may
-only INSERT email/source/lang (source home/footer/form). A duplicate email returns a neutral "you're on the list" message.
+Table `public.newsletter_subscribers` (unique lowercase email, random `unsubscribe_token`, `unsubscribed_at`). The boxes call
+the SECURITY DEFINER RPC `public.newsletter_subscribe(email, source, lang)`, which validates the email and inserts it or does
+nothing if it is already listed (an unsubscribed email stays unsubscribed), so the answer is the same neutral "you're on the
+list" message either way. Browsers can't read the table (direct INSERT of email/source/lang is also allowed by RLS).
 The sign-up opt-in is added by the trigger `newsletter_from_signup` on `auth.users` **after the email is confirmed**.
 Unsubscribe: `https://batdongsanusa.com/huy-dang-ky.html?token=<unsubscribe_token>` calls the SECURITY DEFINER RPC
 `public.newsletter_unsubscribe(uuid)`, which only flips that token's row and returns true/false. Nothing can list emails.

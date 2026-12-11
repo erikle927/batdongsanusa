@@ -130,3 +130,22 @@ create or replace view public.analytics_daily with (security_invoker = true) as
          count(*) as events, count(distinct session_id) as sessions
     from public.analytics_events group by 1, 2;
 revoke all on public.analytics_daily from anon, authenticated;
+
+-- Subscribe without a 409 for emails already on the list (and without revealing whether they were).
+-- ON CONFLICT needs SELECT on the email column, which browsers must not have, so this runs as SECURITY DEFINER
+-- and only ever inserts one row with a whitelisted source/lang. An unsubscribed email stays unsubscribed.
+create or replace function public.newsletter_subscribe(p_email text, p_source text default 'form', p_lang text default 'vi')
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if p_source is null or p_source not in ('form', 'footer', 'home') then p_source := 'form'; end if;
+  if p_lang is null or p_lang not in ('vi', 'en') then p_lang := 'vi'; end if;
+  p_email := lower(btrim(coalesce(p_email, '')));
+  if length(p_email) not between 3 and 254 or p_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
+    raise exception 'invalid email' using errcode = '22023';
+  end if;
+  insert into public.newsletter_subscribers (email, source, lang)
+  values (lower(btrim(coalesce(p_email, ''))), p_source, p_lang)
+  on conflict (email) do nothing;
+end $$;
+revoke all on function public.newsletter_subscribe(text, text, text) from public;
+grant execute on function public.newsletter_subscribe(text, text, text) to anon, authenticated;
