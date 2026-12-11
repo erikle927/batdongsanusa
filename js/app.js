@@ -1455,7 +1455,7 @@
         ? `${escapeHtml(T(`${list.length} tin bán ngắn`, `${list.length} short sale ${list.length === 1 ? "listing" : "listings"}`))}` +
           `<span class="ss-count-sub">${escapeHtml(T(`Đang bán ${cnt("active")} · Đang chờ ${cnt("pending")} · Chưa xác minh ${cnt("unverified")}`, `Active ${cnt("active")} · Pending ${cnt("pending")} · Unverified ${cnt("unverified")}`))}</span>` +
           `<span class="ss-count-sub">${escapeHtml(T(`${ds.length} có so sánh với giá trị quận · ${below} thấp hơn giá trị quận`, `${ds.length} compared with county value · ${below} below county value`))}${unsure ? escapeHtml(T(` · ${unsure} cần kiểm tra (không tính vào số thấp hơn)`, ` · ${unsure} need${unsure === 1 ? "s" : ""} check (not counted as below)`)) : ""}</span>`
-        : T("0 tin", "0 listings");
+        : "";  // no results: the message below says so (hide the "0 tin" line)
       const out = $("#ss-list");
       if (!list.length) {
         const countyEmpty = c && !all.some((l) => l.county_slug === c);

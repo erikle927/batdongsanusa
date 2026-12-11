@@ -128,7 +128,7 @@ After a push, the site is usually live within a minute or two at https://batdong
 ## Cache busting
 GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
 pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
-`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261210f`).
+`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261210g`).
 
 ## Members-only access (sign-up required)
 

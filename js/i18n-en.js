@@ -225,7 +225,7 @@ window.VN_EN = {
   "Bán ngắn (short sale) là khi người bán nợ ngân hàng nhiều hơn giá bán nhà, và <strong>ngân hàng (bên cho vay) đồng ý nhận số tiền ít hơn số nợ còn lại</strong>. Vì cần ngân hàng duyệt, quá trình thường mất <strong>vài tuần đến vài tháng</strong>. Bạn nên <strong>mua qua một môi giới có giấy phép</strong>, và <strong>giá bán luôn phụ thuộc vào việc ngân hàng chấp thuận</strong>.": "A short sale is when the seller owes the bank more than the home's sale price, and <strong>the lender agrees to accept less than the loan balance</strong>. Because the lender must approve it, the process usually takes <strong>weeks to months</strong>. You should <strong>buy with a licensed real estate agent</strong>, and <strong>prices are always subject to lender approval</strong>.",
   "Tin đăng thay đổi nhanh. Hãy kiểm tra lại trên trang tin đăng trước khi quyết định. <a href=\"disclaimer.html\">Miễn trừ trách nhiệm</a>": "Listings change fast. Verify on the listing page before you decide. <a href=\"disclaimer.html\">Disclaimer</a>",
   /* ---- landing page (signed-out home) ---- */
-  "Thông tin đấu giá chứng thư thuế (tax deed) và chứng chỉ thuế tại cả 67 quận Florida, cùng nhà bán ngắn (short sale) vùng Tampa Bay — bằng tiếng Việt.": "Tax deed auctions and tax certificates across all 67 Florida counties, plus Tampa Bay–area short sales — in Vietnamese.",
+  "Thông tin đấu giá chứng thư thuế (tax deed), chứng chỉ thuế và nhà bán ngắn (short sale) trên toàn bang Florida — bằng tiếng Việt.": "Tax deed auctions, tax certificates and short sales across Florida — in Vietnamese.",
   "Đăng ký miễn phí": "Sign up free",
   "Đăng nhập": "Sign in",
   "Đăng ký": "Sign up",
@@ -237,7 +237,7 @@ window.VN_EN = {
   "Kết quả và nhà đã bán": "Results and recently sold",
   "Giá bán thực tế, ai thắng (người mua bên thứ ba hay chủ chứng chỉ) và quận nào có nhiều người mua bên thứ ba thắng nhất.": "Actual sale prices, who won (a third-party bidder or the certificate holder) and which counties see the most third-party wins.",
   "Nhà bán ngắn (short sale)": "Short sales",
-  "Nhà đang rao bán ngắn trong khu vực. Giá luôn phải được ngân hàng chấp thuận.": "Short-sale homes in our areas. Prices are always subject to lender approval.",
+  "Nhà đang rao bán ngắn trên toàn bang Florida. Giá luôn phải được ngân hàng chấp thuận.": "Short-sale homes across Florida. Prices are always subject to lender approval.",
   "Chứng chỉ thuế": "Tax certificates",
   "Ngày đấu giá chứng chỉ thuế năm 2027 và danh sách chứng chỉ do quận giữ.": "2027 tax certificate sale dates and county-held certificate lists.",
   "Lưu tài sản và nhận thông báo": "Saved listings and alerts",
