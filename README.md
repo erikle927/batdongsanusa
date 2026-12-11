@@ -31,6 +31,6 @@ Hoặc gọi trực tiếp bộ chuyển đổi:
 ```bash
 python3 scripts/convert_listings.py \
   --listings /workspace/tax-deed-data/master_listings.json \
-  --counties /workspace/tax-deed-data/counties.json \
-  --slugs pinellas,hillsborough,pasco,sarasota,hernando
+  --counties /workspace/tax-deed-data/counties.json
+# (toàn bang: cả 67 quận; thêm --slugs a,b,c chỉ khi muốn thử vài quận)
 ```

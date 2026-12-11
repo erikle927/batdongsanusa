@@ -42,6 +42,28 @@ Do not commit `screenshots/` or `.zip` files (they are gitignored). Keep `.nojek
 
 The local preview server (`python3 scripts/serve.py`, http://127.0.0.1:8766/) is only for checking the rebuild on the box. Do not point the live site at it.
 
+## Statewide coverage (all 67 Florida counties)
+
+`rebuild_local.py` converts every county in the Researcher data (no `--slugs`). Counties with listings get listings, calendar,
+results, sold and detail data; every one of the 67 counties gets a county page (`quan.html?slug=<slug>`) and a card on
+`cac-quan.html` (with a search box). The home page keeps the 5 featured cards plus an "All 67 counties" card.
+
+- County filters (`tai-san`, `ket-qua`, `da-ban`) list every county that has rows on that page, A-Z, with counts.
+  The short-sales filter is separate and unchanged.
+- `data/auctions.json` is a slimmed index (~4.5 MB raw, ~0.4 MB over the wire: Supabase Storage serves it brotli-compressed).
+  Detail-only fields live in `data/by_county/<slug>.json`, which `chi-tiet.html` loads on demand.
+- Property Appraiser / Tax Collector home pages for all 67 counties: `scripts/fl_county_offices.json` (from Florida DOR's
+  Local Officials directory, https://floridarevenue.com/property/pages/localofficials.aspx, each URL checked 2026-12-10).
+  It also holds `clerk_https`, the verified https form of the Researcher's `http://` Clerk links. Merged into `counties.json`
+  as `appraiser_site`, `tax_collector_site`.
+- Tax certificates: `build_tax_certificates.py` keeps the 5 hand-researched counties and generates the other 62 from
+  LienHub's county list + 2026 schedule (`scripts/lienhub_2026_schedule.json`, from https://lienhub.com/doc/certsales/schedule)
+  and the DOR Tax Collector links. Counties not on LienHub show "platform not verified". When LienHub publishes the 2027
+  schedule, update that JSON (and the 2027 text) by hand.
+- Photos: only the 5 featured counties are cached under `images/parcels/` (`CACHE_IMAGE_SLUGS` in `convert_listings.py`).
+  Other counties hotlink the public https Esri / county GIS aerial (`hotlink_image`), so the repo doesn't grow by ~450 MB.
+  MLS photos are never used.
+
 ## Property photos
 
 Every listing card, table row (desktop) and detail page shows a photo, or a clean placeholder ("Ảnh không có sẵn" / "No photo available") when none exists. A broken image URL falls back to the placeholder automatically. Cards and the detail photo show a small Street photo / Ảnh đường phố or Aerial / Ảnh vệ tinh badge, plus a short source credit (Esri, HCPA, Pinellas County). The detail page has a "View on map" / "Xem bản đồ" link when the Researcher provided a Google Maps pin.
@@ -106,7 +128,7 @@ After a push, the site is usually live within a minute or two at https://batdong
 ## Cache busting
 GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
 pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
-`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261210b`).
+`sed -i 's/?v=20261210b/?v=<new>/g' *.html` (the current value is `20261210c`).
 
 ## Members-only access (sign-up required)
 
@@ -223,7 +245,17 @@ pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under
 - `js/buyer-stats.js` renders the section on `ket-qua.html` (sortable by count or %, minimum-recorded-sales filter, our 5
   areas highlighted) and a top-5 teaser on the homepage (`#bs-home-section`).
 
-## Property Appraiser links (Hillsborough / Pasco / Sarasota)
+## Property Appraiser links (all counties)
+All per-listing appraiser links go through `scripts/appraiser_links.py` (statewide rules, checked 2026-12-10):
+http -> https for every host that serves the same parcel page over https (`UPGRADE_HOSTS`); whitespace trimmed (Martin);
+Nassau `maps.nassauflpa.com` -> `maps.ncpafl.com`; Lee `PropertyQuery.aspx?STRAP=` -> `DisplayParcel.aspx?FolioID=<id>`
+(folio read from LeePA's 302 redirect, cached in `scripts/lee_folio_cache.json`, commit it; no folio -> Lee property search);
+Osceola (`ira.property-appraiser.org` 404) and St. Lucie (`rerecordcard` needs the account number) -> their parcel search
+pages. Known caveats: qPublic (Schneider) may show a Cloudflare check to scripts (fine in a real browser); Highlands
+`hcpao.org` serves an incomplete certificate chain (some browsers warn); Escambia `escpa.org` failed in the box's Chrome over
+HTTP/2 but returns the parcel page over HTTP/1.1.
+
+### Hillsborough / Pasco / Sarasota details
 - Hillsborough: HCPA `#/parcel/basic/<id>` needs the PIN (strap), not the 10-digit folio. The source data uses the folio,
   which shows "Cannot read property". `scripts/appraiser_links.py` (called from `convert_listings.py` before output is written)
   maps folio -> PIN via `BasicSearch?folio=` (exact folio match only) and rewrites the link to

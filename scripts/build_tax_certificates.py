@@ -58,9 +58,9 @@ LIENHUB_SCHEDULE = "https://lienhub.com/doc/certsales/schedule"
 COUNTIES = [
     {
         "slug": "pinellas", "name": "Pinellas",
-        "platform": "LienHub",
-        "platform_vi": "LienHub (trang của Tax Collector còn ghi RealAuction; trang RealTaxLien của Pinellas đang báo offline)",
-        "platform_en": "LienHub (the Tax Collector's page still says RealAuction; Pinellas' RealTaxLien site shows \"offline\")",
+        "platform": "RealAuction",
+        "platform_vi": "RealTaxLien / RealAuction theo trang Tax Collector (Pinellas không có trong danh sách quận và lịch bán 2026 của LienHub)",
+        "platform_en": "RealTaxLien / RealAuction per the Tax Collector's page (Pinellas is not on LienHub's county list or 2026 sale schedule)",
         "sale_2027": {"date": "2027-05-28", "vi": "Thứ Sáu 28/05/2027 (ngày do Tax Collector công bố)", "en": "Friday, May 28, 2027 (date published by the Tax Collector)",
                       "source": "https://pinellastaxcollector.gov/property-tax/property-taxes-in-pinellas-county/"},
         "county_held_vi": "Chứng chỉ không bán được sẽ chuyển cho quận (struck to county) và chỉ mở bán từ ngày làm việc đầu tiên của tháng 9 hằng năm. Đăng ký trên nền tảng bán của quận.",
@@ -142,6 +142,96 @@ COUNTIES = [
         ],
     },
 ]
+FEATURED = {c["slug"] for c in COUNTIES}
+SCRIPTS_DIR = Path(__file__).resolve().parent
+LIENHUB_SLUG = {"indian-river": "indianriver", "miami-dade": "miamidade", "santa-rosa": "santarosa", "st-lucie": "stlucie"}
+STATUTE_432 = "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0197/Sections/0197.432.html"
+
+
+def _md(d):
+    """'5/27/26 8:30 AM' -> ('2026-05-27', '27/05/2026', 'May 27, 2026')."""
+    m = re.match(r"(\d+)/(\d+)/(\d+)", d or "")
+    if not m:
+        return None
+    mo, da, yy = int(m.group(1)), int(m.group(2)), 2000 + int(m.group(3))
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    return f"{yy:04d}-{mo:02d}-{da:02d}", f"{da:02d}/{mo:02d}/{yy}", f"{months[mo - 1]} {da}, {yy}"
+
+
+def statewide_counties():
+    """All 67 counties: the 5 hand-researched entries above plus a generated entry for every other county.
+
+    Sources: LienHub's county list (31 Florida counties) and 2026 Certificate Sale Schedule
+    (scripts/lienhub_2026_schedule.json, from https://lienhub.com/doc/certsales/schedule, read 2026-12-10), and the
+    Tax Collector home pages from Florida DOR's Local Officials directory (scripts/fl_county_offices.json).
+    Counties not on LienHub are marked "platform not verified" (we could not confirm RealTaxLien/other from here).
+    """
+    try:
+        offices = json.loads((SCRIPTS_DIR / "fl_county_offices.json").read_text(encoding="utf-8"))["counties"]
+    except Exception:  # noqa: BLE001
+        return [dict(c, featured=True) for c in COUNTIES]
+    try:
+        sched = json.loads((SCRIPTS_DIR / "lienhub_2026_schedule.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        sched = {}
+    by_slug = {c["slug"]: c for c in COUNTIES}
+    out = []
+    for o in offices:
+        slug, name = o["slug"], o["county"]
+        sc = sched.get(name)
+        s26 = None
+        if sc:
+            f = _md(sc.get("first"))
+            if f:
+                s26 = {"date": f[0], "format": sc.get("format"), "min_deposit": sc.get("min_deposit"), "batches": sc.get("batches"),
+                       "vi": f"{f[1]} (đợt đầu, {sc.get('format')}, đặt cọc tối thiểu {sc.get('min_deposit')})",
+                       "en": f"{f[2]} (first batch, {sc.get('format')} bidding, min deposit {sc.get('min_deposit')})",
+                       "source": LIENHUB_SCHEDULE}
+        if slug in by_slug:
+            row = json.loads(json.dumps(by_slug[slug]))
+            row["featured"] = True
+        elif sc:
+            hub = "https://lienhub.com/county/" + LIENHUB_SLUG.get(slug, slug)
+            row = {
+                "slug": slug, "name": name, "platform": "LienHub", "platform_vi": "LienHub", "platform_en": "LienHub",
+                "sale_2027": {"date": None,
+                              "vi": "Chưa công bố. Luật Florida: đợt bán bắt đầu trước hoặc vào ngày 1/6 (năm 2026 bắt đầu " + f[1] + ").",
+                              "en": "Not announced yet. Florida law: the sale starts on or before June 1 (in 2026 it began " + f[2] + ").",
+                              "source": LIENHUB_SCHEDULE},
+                "county_held_vi": "Chứng chỉ không bán được chuyển cho quận; hỏi Tax Collector hoặc xem trang LienHub của quận.",
+                "county_held_en": "Unsold certificates become county-held; ask the Tax Collector or see the county's LienHub page.",
+                "list_note_vi": "Danh sách nằm trong LienHub (cần đăng ký), nên chúng tôi không có danh sách công khai.",
+                "list_note_en": "The list sits inside LienHub (registration required), so there is no public list to show.",
+                "links": [
+                    {"vi": f"Tax Collector {name}", "en": f"{name} Tax Collector", "url": o["tax_collector_site"], "primary": True},
+                    {"vi": f"LienHub – {name}", "en": f"LienHub – {name}", "url": hub},
+                ],
+            }
+        else:
+            row = {
+                "slug": slug, "name": name, "platform": None,
+                "platform_vi": "Chưa xác minh (không có trong danh sách LienHub; hỏi Tax Collector, nhiều quận dùng RealTaxLien hoặc bán tại chỗ)",
+                "platform_en": "Not verified (not on LienHub's list; ask the Tax Collector, many counties use RealTaxLien or an in-person sale)",
+                "sale_2027": {"date": None,
+                              "vi": "Chưa rõ. Luật Florida: đợt bán bắt đầu trước hoặc vào ngày 1/6.",
+                              "en": "Unknown. Florida law: the sale starts on or before June 1.",
+                              "source": STATUTE_432},
+                "county_held_vi": "Hỏi văn phòng Tax Collector về chứng chỉ do quận giữ.",
+                "county_held_en": "Ask the Tax Collector's office about county-held certificates.",
+                "list_note_vi": "Chúng tôi không tìm thấy danh sách công khai cho quận này.",
+                "list_note_en": "We found no public list for this county.",
+                "links": [{"vi": f"Tax Collector {name}", "en": f"{name} Tax Collector", "url": o["tax_collector_site"], "primary": True}],
+            }
+        row.setdefault("featured", False)
+        row["sale_2026"] = s26
+        row["tax_collector_site"] = o["tax_collector_site"]
+        if row.get("name", "").startswith("Hernando"):
+            row["name"] = "Hernando"
+        out.append(row)
+    out.sort(key=lambda r: r["name"])
+    return out
+
+
 GENERAL_LINKS = [
     {"vi": "Lịch bán chứng chỉ của LienHub", "en": "LienHub certificate sale schedules", "url": LIENHUB_SCHEDULE},
     {"vi": "Florida Statutes chương 197", "en": "Florida Statutes chapter 197", "url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0197/0197.html"},
@@ -323,7 +413,7 @@ def build(fetch_parcels=True):
         meta["sarasota"] = {"as_of": old_meta.get("as_of"), "file_modified": old_meta.get("file_modified"), "fetched_ok": False}
 
     counties = []
-    for c in COUNTIES:
+    for c in statewide_counties():
         row = json.loads(json.dumps(c))  # deep copy
         mine = [x for x in certs if x["county_slug"] == c["slug"]]
         row["count"] = len(mine)
@@ -348,7 +438,7 @@ def build(fetch_parcels=True):
 def check_links():
     import urllib.error
     urls = []
-    for c in COUNTIES:
+    for c in statewide_counties():
         urls += [l["url"] for l in c["links"]] + [c["sale_2027"]["source"]]
     urls += [l["url"] for l in GENERAL_LINKS]
     for u in dict.fromkeys(urls):

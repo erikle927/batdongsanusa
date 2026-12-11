@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Rebuild this 5-area site from the latest Researcher files in /workspace/tax-deed-data/."""
+"""Rebuild the statewide site (all 67 Florida counties) from the latest Researcher files in /workspace/tax-deed-data/.
+
+Counties with listings get listing/calendar/results data; every county gets a county page (platform, Clerk,
+Property Appraiser and Tax Collector links). Pass --no-upload to build locally only.
+"""
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path("/workspace/tax-deed-data")
-SLUGS = "pinellas,hillsborough,pasco,sarasota,hernando"
 
 cmd = [
     sys.executable,
@@ -15,7 +18,6 @@ cmd = [
     "--counties", str(DATA / "counties.json"),
     "--outdir", str(ROOT / "data"),
     "--site-dir", str(ROOT),
-    "--slugs", SLUGS,
 ]
 rc = subprocess.call(cmd)
 # Short sales page (ban-ngan.html): reads /workspace/short-sales/ if present; never fails the rebuild

@@ -58,6 +58,7 @@
   const SITE_NAME = "Bất Động Sản USA";
   const SITE_HOST = "batdongsanusa.com";
   const SITE_ORIGIN = "https://batdongsanusa.com";
+  // Featured areas (home page cards, footer). Every one of Florida's 67 counties has data/pages; see areaOptions().
   const LOCAL_AREAS = [
     { slug: "pinellas", label: "Pinellas" },
     { slug: "hillsborough", label: "Hillsborough" },
@@ -884,7 +885,7 @@
         <div>
           <h3>${SITE_NAME}</h3>
           <p class="site-domain"><a href="${SITE_ORIGIN}">${SITE_HOST}</a></p>
-          <p>${T("Danh sách chứng thư thuế (tax deed) tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando), bằng tiếng Việt.", "Tax deed listings in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando), Florida.")}</p>
+          <p>${T("Danh sách chứng thư thuế (tax deed) tại cả 67 quận của Florida, bằng tiếng Việt.", "Tax deed listings across all 67 Florida counties.")}</p>
         </div>
         <div>
           <h3>${T("Khám phá", "Explore")}</h3>
@@ -908,6 +909,7 @@
             <li><a href="tai-san.html?county=pasco">Pasco</a></li>
             <li><a href="ket-qua.html?county=sarasota">Sarasota</a></li>
             <li><a href="tai-san.html?county=hernando">Spring Hill (Hernando)</a></li>
+            <li><a href="cac-quan.html"><strong>${T("Tất cả 67 quận →", "All 67 counties →")}</strong></a></li>
           </ul>
         </div>
         <div>
@@ -942,9 +944,10 @@
     }
     const n = (state.auctions && state.auctions.listing_count) || state.listings.length;
     const upcomingN = state.listings.filter((l) => isUpcoming(l) && l.sale_date && l.sale_date >= todayISO()).length;
+    const nCounties = new Set(state.listings.map((l) => l.county_slug)).size;
     el.innerHTML = EN
-      ? `<span>${n.toLocaleString(LOCALE)} properties in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando) · ${upcomingN.toLocaleString(LOCALE)} open.</span><span>Updated ${lastUpdatedLabel()}</span>`
-      : `<span>${n.toLocaleString(LOCALE)} tài sản tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando) · ${upcomingN.toLocaleString(LOCALE)} đang mở.</span><span>Cập nhật ${lastUpdatedLabel()}</span>`;
+      ? `<span>${n.toLocaleString(LOCALE)} properties in ${nCounties} Florida counties · ${upcomingN.toLocaleString(LOCALE)} open.</span><span>Updated ${lastUpdatedLabel()}</span>`
+      : `<span>${n.toLocaleString(LOCALE)} tài sản tại ${nCounties} quận Florida · ${upcomingN.toLocaleString(LOCALE)} đang mở.</span><span>Cập nhật ${lastUpdatedLabel()}</span>`;
   }
 
   function setLang(next) {
@@ -1137,7 +1140,7 @@
     const root = $("#sold-root");
     if (!root) return;
     const all = soldList();
-    const counties = areaOptions();
+    const counties = areaOptions(all);
     root.innerHTML = `
       <form id="sold-filters" class="filters filters-simple sold-filters">
         <div><label for="s-county">${T("Khu vực", "Area")}</label><select id="s-county" name="county"></select></div>
@@ -1508,8 +1511,17 @@
     const c = (state.counties || []).find((x) => x.slug === key || (x.name || "").toLowerCase() === key);
     return c ? (AREA_BY_SLUG[c.slug] ? AREA_BY_SLUG[c.slug].label : c.name) : (slugOrCounty || "");
   }
-  function areaOptions() {
-    return LOCAL_AREAS.map((a) => ({ value: a.slug, label: a.label }));
+  // County filter options: every county that has rows in `rows` (default: all listings), A–Z, with counts.
+  function areaOptions(rows) {
+    const counts = {};
+    for (const l of rows || state.listings) if (l.county_slug) counts[l.county_slug] = (counts[l.county_slug] || 0) + 1;
+    return Object.keys(counts)
+      .map((slug) => ({ value: slug, name: areaLabel(slug), n: counts[slug] }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((o) => ({ value: o.value, label: `${o.name} (${o.n.toLocaleString(LOCALE)})` }));
+  }
+  function countyDisplayName(c) {
+    return AREA_BY_SLUG[c.slug] ? AREA_BY_SLUG[c.slug].label : c.name;
   }
   function prettyCity(s) {
     if (isMissing(s)) return s;
@@ -1597,7 +1609,15 @@
           <p class="area-next">${escapeHtml(next)}</p>
           ${hint}
         </a>`;
-      }).join("");
+      }).join("") + (() => {
+        const withData = new Set(state.listings.map((l) => l.county_slug)).size;
+        const total = (state.counties || []).length || 67;
+        return `<a class="area-card area-card-all" href="cac-quan.html">
+          <h2>${T(`Tất cả ${total} quận Florida →`, `All ${total} Florida counties →`)}</h2>
+          <p class="area-count">${T(`${withData} quận có danh sách tài sản`, `${withData} counties with property listings`)}</p>
+          <p class="area-next">${T("Mỗi quận: nền tảng đấu giá, Clerk, Tax Collector, sở thẩm định", "Each county: auction platform, Clerk, Tax Collector, Property Appraiser")}</p>
+        </a>`;
+      })();
     }
 
     const upcoming = sortListings(
@@ -1647,8 +1667,16 @@
         form.elements.status.value = opts.forceStatus;
       }
     }
-    fillSelect(form && form.elements.county, areaOptions(), T("Tất cả khu vực", "All areas"));
-    if (form && params.get("county") && form.elements.county) form.elements.county.value = params.get("county");
+    fillSelect(form && form.elements.county, areaOptions(opts.onlyResults ? state.listings.filter((l) => !isUpcoming(l)) : null), T("Tất cả khu vực", "All areas"));
+    if (form && params.get("county") && form.elements.county) {
+      const want = params.get("county");
+      if (![...form.elements.county.options].some((o) => o.value === want) && state.counties.some((c) => c.slug === want)) {
+        // county with no rows on this page: keep it selectable so the filter shows "no results" instead of silently resetting
+        const c = state.counties.find((x) => x.slug === want);
+        form.elements.county.add(new Option(`${countyDisplayName(c)} (0)`, want));
+      }
+      form.elements.county.value = want;
+    }
     const refreshCities = () => {
       const slug = form && form.elements.county ? form.elements.county.value : "";
       fillSelect(form && form.elements.city, citiesFor(slug).map((c) => ({ value: c, label: prettyCity(c) })), T("Tất cả thành phố", "All cities"));
@@ -1951,17 +1979,33 @@
     const grid = $("#county-grid");
     if (!grid) return;
     const q = $("#county-search");
-    if (q) q.closest("p") && (q.closest("p").style.display = "none");
-    grid.innerHTML = LOCAL_AREAS.map((area) => {
-      const s = areaNextSale(area.slug);
+    const counties = (state.counties || []).slice().sort((a, b) => countyDisplayName(a).localeCompare(countyDisplayName(b)));
+    const total = state.listings.reduce((m, l) => { m[l.county_slug] = (m[l.county_slug] || 0) + 1; return m; }, {});
+    const withData = counties.filter((c) => total[c.slug]).length;
+    const summary = $("#county-summary");
+    if (summary) summary.textContent = T(`${counties.length} quận · ${withData} quận có danh sách tài sản · ${counties.length - withData} quận chỉ có thông tin và liên kết chính thức.`, `${counties.length} counties · ${withData} with property listings · ${counties.length - withData} with info and official links only.`);
+    const cards = counties.map((c) => {
+      const s = areaNextSale(c.slug);
+      const n = total[c.slug] || 0;
       const line = s.upcoming.length
-        ? (s.upcoming.length + T(" đang mở · Phiên tới: ", " open · Next sale: ") + fmtDate(s.date))
-        : T("Chưa có phiên sắp tới", "No upcoming sales");
-      return `<a class="area-card" href="${s.upcoming.length ? "tai-san.html?county="+encodeURIComponent(area.slug)+"&status=upcoming" : "ket-qua.html?county="+encodeURIComponent(area.slug)}">
-        <h2>${escapeHtml(area.label)}</h2>
+        ? (s.upcoming.length.toLocaleString(LOCALE) + T(" đang mở · Phiên tới: ", " open · Next sale: ") + fmtDate(s.date))
+        : (n ? T(`${n.toLocaleString(LOCALE)} tài sản (đã qua) · chưa có phiên sắp tới`, `${n.toLocaleString(LOCALE)} past properties · no upcoming sale`)
+          : (c.next_sale_date && c.next_sale_date >= todayISO() ? T("Phiên tới: ", "Next sale: ") + fmtDate(c.next_sale_date) + T(" · chưa có danh sách", " · no list yet") : T("Chưa có danh sách · xem liên kết chính thức", "No list yet · see official links")));
+      const name = countyDisplayName(c);
+      return `<a class="area-card${n ? "" : " area-card-info"}" href="quan.html?slug=${encodeURIComponent(c.slug)}" data-name="${escapeHtml((name + " " + c.slug).toLowerCase())}">
+        <h2>${escapeHtml(name)}</h2>
         <p class="area-count">${escapeHtml(line)}</p>
+        ${c.auction_platform ? `<p class="area-next">${escapeHtml(c.auction_platform)}</p>` : ""}
       </a>`;
-    }).join("");
+    });
+    grid.innerHTML = cards.join("");
+    if (q) {
+      const wrap = q.closest("p"); if (wrap) wrap.style.display = "";
+      q.addEventListener("input", () => {
+        const v = q.value.trim().toLowerCase();
+        $$(".area-card", grid).forEach((a) => { a.hidden = !!v && !a.dataset.name.includes(v); });
+      });
+    }
   }
 
   function initCountyPage() {
@@ -1999,7 +2043,7 @@
         : `<div class="empty">${T("Chưa có tài sản đang mở trong dữ liệu hiện tại.", "No open properties in the current data.")}</div>`);
     root.innerHTML = `
       <div class="page-head">
-        <p class="muted"><a href="index.html">${T("← Về trang chủ", "← Back to home")}</a></p>
+        <p class="muted"><a href="cac-quan.html">${T("← Tất cả quận", "← All counties")}</a></p>
         <h1>${escapeHtml(areaLabel(c.slug || c.name))}</h1>
         <p>${T(`${list.length} tài sản trong dữ liệu hiện tại`, `${list.length} ${list.length === 1 ? "property" : "properties"} in the current data`)}${c.slug === "hernando" ? T(" · gồm toàn bộ quận Hernando", " · includes all of Hernando County") : ""}</p>
       </div>
@@ -2012,6 +2056,8 @@
             <tr><th>${T("Hình thức", "Format")}</th><td>${escapeHtml(c.auction_method === "in_person" ? T("Trực tiếp (in person)", "In person") : (c.auction_method === "online" ? T("Trực tuyến (online)", "Online") : textOrDash(c.auction_method)))}</td></tr>
             <tr><th>${T("Trang đấu giá", "Auction page")}</th><td>${urlBlock}</td></tr>
             <tr><th>${T("Trang Clerk (chứng thư thuế)", "Clerk tax deed page")}</th><td>${maybeLink(c.clerk_tax_deed_page)}</td></tr>
+            <tr><th>${T("Sở thẩm định (Property Appraiser)", "Property Appraiser")}</th><td>${maybeLink(c.appraiser_site)}${list.length ? `<div class="muted">${T("Mỗi tài sản có nút mở thẳng hồ sơ thửa đất.", "Each property has a button that opens its parcel record.")}</div>` : ""}</td></tr>
+            <tr><th>${T("Tax Collector (thuế & chứng chỉ thuế)", "Tax Collector (taxes & tax certificates)")}</th><td>${maybeLink(c.tax_collector_site)}<div><a href="chung-chi-thue.html#tc-all">${T("Lịch bán chứng chỉ thuế theo quận →", "Tax certificate sales by county →")}</a></div></td></tr>
             <tr><th>${T("Phiên sắp tới", "Next sale")}</th><td>${nextSale}</td></tr>
             <tr><th>${T("Kiểm tra lần cuối", "Last checked")}</th><td>${escapeHtml(fmtChecked(c.last_checked))}</td></tr>
           </table>
@@ -2076,7 +2122,7 @@
         const rows2 = load(); rows2.splice(Number(b.dataset.i), 1); save(rows2); render();
       }));
     };
-    fillSelect(form && form.elements.county, areaOptions(), T("Tất cả khu vực", "All areas"));
+    fillSelect(form && form.elements.county, state.counties.map((c) => ({ value: c.slug, label: countyDisplayName(c) })).sort((a, b) => a.label.localeCompare(b.label)), T("Tất cả khu vực", "All areas"));
     const preset = param("county");
     if (preset && form && form.elements.county) form.elements.county.value = preset;
     form && form.addEventListener("submit", (e) => {

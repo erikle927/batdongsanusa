@@ -656,6 +656,26 @@ def parse_sold_fallback(notes: str):
     return amount, sold_to
 
 
+# Counties whose aerials are cached as repo JPEGs (images/parcels/). Statewide (67 counties, ~4,400 Esri aerials) caching
+# would add ~450 MB to the GitHub Pages repo, so other counties hotlink the public https aerial instead (Esri World Imagery
+# export at a smaller size for cards). Never Google/Street View/MLS URLs.
+CACHE_IMAGE_SLUGS = {"pinellas", "hillsborough", "pasco", "sarasota", "hernando"}
+HOTLINK_IMAGE_HOSTS = ("server.arcgisonline.com", "services.arcgisonline.com", "egis.pinellas.gov", "gis.hcpafl.org")
+
+
+def hotlink_image(row: dict):
+    url = None if _is_no_image(row.get("image_url")) else str(row.get("image_url") or "").strip()
+    if not url or not _is_safe_https_image_url(url):
+        return None, None
+    from urllib.parse import urlparse
+    host = (urlparse(url).hostname or "").lower()
+    if host not in HOTLINK_IMAGE_HOSTS:
+        return None, None
+    wide = url
+    card = re.sub(r"([?&]size=)\d+,\d+", r"\g<1>480,360", url) if "arcgisonline.com" in host else url
+    return card, wide
+
+
 def normalize_listing(row: dict, enrich: dict, site_dir: Path) -> dict:
     county = None if is_missing(row.get("county")) else str(row.get("county")).strip()
     county_slug = None if is_missing(row.get("county_slug")) else str(row.get("county_slug")).strip()
@@ -695,9 +715,13 @@ def normalize_listing(row: dict, enrich: dict, site_dir: Path) -> dict:
 
     status = site_status_of(row)
     image, image_wide = find_image(row.get("parcel_id"), site_dir)
-    cached = cache_listing_image(row, site_dir)
-    if cached:
-        image = image_wide = cached
+    _slug_for_img = (str(row.get("county_slug") or "").strip().lower() or slugify_county(str(row.get("county") or "")))
+    if _slug_for_img in CACHE_IMAGE_SLUGS:
+        cached = cache_listing_image(row, site_dir)
+        if cached:
+            image = image_wide = cached
+    elif not image:
+        image, image_wide = hotlink_image(row)
     # Never copy Researcher image_url into the site JSON: some entries are
     # referrer-locked Google Street View URLs that contain an API key, and
     # the rest are cached locally so the live site stays self-contained.
@@ -799,7 +823,23 @@ def normalize_listing(row: dict, enrich: dict, site_dir: Path) -> dict:
 
 
 def slim_listing(row: dict) -> dict:
-    return {k: row.get(k) for k in SLIM_KEYS}
+    """Index row for data/auctions.json (all counties). Null/empty fields are dropped and the large aerial
+    (image_wide) is left to the per-county file, so the statewide index stays small enough for phones."""
+    out = {}
+    for k in SLIM_KEYS:
+        v = row.get(k)
+        if v is None or v == "" or v == []:
+            continue
+        out[k] = v
+    # detail-only fields: chi-tiet.html loads the full row from data/by_county/<slug>.json
+    for k in ("appraiser_url", "google_maps_url", "auction_link", "last_checked", "last_updated", "coverage_codes",
+              "land_use", "auction_platform"):
+        out.pop(k, None)
+    if out.get("sale_date"):
+        out.pop("auction_date", None)
+    if out.get("image_wide") and (out["image_wide"] == out.get("image") or str(out["image_wide"]).startswith("http")):
+        out.pop("image_wide", None)
+    return out
 
 
 def index_teammate_counties(raw) -> dict:
@@ -1002,14 +1042,25 @@ def build_counties(teammate: dict, listings: list, slugs=None) -> list:
         if lst.get("last_updated"):
             last_u[slug] = max(last_u.get(slug) or "", lst["last_updated"])
 
+    # Property Appraiser / Tax Collector home pages for all 67 counties (Florida DOR Local Officials,
+    # URLs checked 2026-12-10): scripts/fl_county_offices.json.
+    try:
+        _off = json.loads((Path(__file__).resolve().parent / "fl_county_offices.json").read_text(encoding="utf-8"))
+        offices = {c["slug"]: c for c in _off.get("counties", [])}
+    except Exception:  # noqa: BLE001
+        offices = {}
     counties = []
     for name, slug, fips in FL_COUNTIES:
         if slugs and slug not in slugs:
             continue
+        office = offices.get(slug) or {}
         src = teammate.get(slug) or teammate.get(name.lower()) or {}
         # Researcher counties.json is the URL source of truth. Do not invent or probe-fill.
         auction_url = None if is_missing(src.get("auction_url")) else str(src.get("auction_url")).strip()
         clerk = None if is_missing(src.get("clerk_tax_deed_page")) else str(src.get("clerk_tax_deed_page")).strip()
+        if clerk and clerk.lower().startswith("http://") and office.get("clerk_https"):
+            # http Clerk home page from the RealAuction site -> verified https URL (keeps any trailing note)
+            clerk = re.sub(r"^http://\S+", office["clerk_https"], clerk, count=1)
         platform = None if is_missing(src.get("auction_platform")) else str(src.get("auction_platform")).strip()
         coverage = None if is_missing(src.get("coverage_tier")) else str(src.get("coverage_tier")).strip()
         if not coverage:
@@ -1046,6 +1097,8 @@ def build_counties(teammate: dict, listings: list, slugs=None) -> list:
             "auction_url": auction_url,
             "clerk_tax_deed_page": clerk,
             "appraiser_url": None if is_missing(src.get("appraiser") or src.get("appraiser_url")) else str(src.get("appraiser") or src.get("appraiser_url")).strip(),
+            "appraiser_site": office.get("appraiser_site"),
+            "tax_collector_site": office.get("tax_collector_site"),
             "next_sale_date": to_iso_date(src.get("next_sale_date")),
             "next_sale_time": None if is_missing(src.get("next_sale_time")) else str(src.get("next_sale_time")).strip(),
             "upcoming_sale_dates": date_str,
@@ -1152,15 +1205,18 @@ def main():
             raise SystemExit(f"No listings matched --slugs {','.join(slugs)}")
 
     # Property Appraiser link fixes before any output is built: Hillsborough HCPA folio -> PIN (cached in
-    # scripts/hcpa_folio_pin_cache.json), Pasco/Sarasota http -> https. Never fails the build.
+    # scripts/hcpa_folio_pin_cache.json), Lee STRAP -> FolioID (scripts/lee_folio_cache.json),
+    # http -> https and other per-county fixes (see appraiser_links.py). Never fails the build.
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import appraiser_links
         _hcpa_cache = appraiser_links._load_cache()
         _st = {"hillsborough_seen": 0, "lookups": 0, "hillsborough_pin": 0,
                "hillsborough_search_fallback": 0, "hillsborough_already_pin": 0}
-        appraiser_links.fix_listings(listings, _hcpa_cache, _st)
+        _lee_cache = appraiser_links._load_cache(appraiser_links.LEE_CACHE)
+        appraiser_links.fix_listings(listings, _hcpa_cache, _st, _lee_cache)
         appraiser_links._save_cache(_hcpa_cache)
+        appraiser_links._save_cache(_lee_cache, appraiser_links.LEE_CACHE)
         print("appraiser links: " + ", ".join(f"{k} {v}" for k, v in _st.items() if v))
     except Exception as exc:  # noqa: BLE001
         print(f"warning: appraiser link fix skipped: {exc}", file=sys.stderr)

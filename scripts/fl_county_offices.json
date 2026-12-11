@@ -1,0 +1,434 @@
+{
+ "source": "Florida Department of Revenue, Local Officials directory (https://floridarevenue.com/property/pages/localofficials.aspx), URLs checked 2026-12-10",
+ "counties": [
+  {
+   "county": "Alachua",
+   "slug": "alachua",
+   "appraiser_site": "https://www.acpafl.org/",
+   "tax_collector_site": "https://www.alachuacollector.com/",
+   "clerk_https": "https://www.alachuacounty.us/Depts/Clerk/Pages/Clerk.aspx"
+  },
+  {
+   "county": "Baker",
+   "slug": "baker",
+   "appraiser_site": "https://www.bakerpa.com/",
+   "tax_collector_site": "https://www.bakertaxcollector.com/",
+   "clerk_https": "https://www.bakerclerk.com/"
+  },
+  {
+   "county": "Bay",
+   "slug": "bay",
+   "appraiser_site": "https://baypa.net/",
+   "tax_collector_site": "https://baycountyfltax.gov/",
+   "clerk_https": "https://www.baycoclerk.com/"
+  },
+  {
+   "county": "Bradford",
+   "slug": "bradford",
+   "appraiser_site": "https://www.bradfordappraiser.com/",
+   "tax_collector_site": "https://www.bradfordtaxcollector.com/"
+  },
+  {
+   "county": "Brevard",
+   "slug": "brevard",
+   "appraiser_site": "https://www.bcpao.us/",
+   "tax_collector_site": "https://www.brevardtaxcollector.com/",
+   "clerk_https": "https://www.brevardclerk.us/"
+  },
+  {
+   "county": "Broward",
+   "slug": "broward",
+   "appraiser_site": "https://bcpa.net/",
+   "tax_collector_site": "https://browardtax.org/"
+  },
+  {
+   "county": "Calhoun",
+   "slug": "calhoun",
+   "appraiser_site": "https://calhounpa.net/",
+   "tax_collector_site": "https://www.calhouncountytaxcollector.com/"
+  },
+  {
+   "county": "Charlotte",
+   "slug": "charlotte",
+   "appraiser_site": "https://www.ccappraiser.com/",
+   "tax_collector_site": "https://taxcollector.charlottecountyfl.gov/",
+   "clerk_https": "https://charlotteclerk.com/"
+  },
+  {
+   "county": "Citrus",
+   "slug": "citrus",
+   "appraiser_site": "https://www.citruspa.org/_dnn/",
+   "tax_collector_site": "https://www.citrustc.us/"
+  },
+  {
+   "county": "Clay",
+   "slug": "clay",
+   "appraiser_site": "https://www.ccpao.com/",
+   "tax_collector_site": "https://www.claycountytax.com/",
+   "clerk_https": "https://clayclerk.com/"
+  },
+  {
+   "county": "Collier",
+   "slug": "collier",
+   "appraiser_site": "https://www.collierappraiser.com/",
+   "tax_collector_site": "https://colliertaxcollector.com/"
+  },
+  {
+   "county": "Columbia",
+   "slug": "columbia",
+   "appraiser_site": "https://columbia.floridapa.com/",
+   "tax_collector_site": "https://www.columbiataxcollector.com/"
+  },
+  {
+   "county": "Miami-Dade",
+   "slug": "miami-dade",
+   "appraiser_site": "https://www.miamidadepa.gov/pa/home.page",
+   "tax_collector_site": "https://www.mdctaxcollector.gov/",
+   "clerk_https": "https://www.miamidadeclerk.gov/clerk/home.page"
+  },
+  {
+   "county": "DeSoto",
+   "slug": "desoto",
+   "appraiser_site": "https://www.desotopa.com/",
+   "tax_collector_site": "https://www.desotocountytaxcollector.com/"
+  },
+  {
+   "county": "Dixie",
+   "slug": "dixie",
+   "appraiser_site": "https://www.qpublic.net/fl/dixie/",
+   "tax_collector_site": "https://dixietax.com/"
+  },
+  {
+   "county": "Duval",
+   "slug": "duval",
+   "appraiser_site": "https://www.jacksonville.gov/Departments/Property-Appraiser",
+   "tax_collector_site": "https://taxcollector.jacksonville.gov/",
+   "clerk_https": "https://www.duvalclerk.com/"
+  },
+  {
+   "county": "Escambia",
+   "slug": "escambia",
+   "appraiser_site": "https://www.escpa.org/",
+   "tax_collector_site": "https://escambiataxcollector.com/",
+   "clerk_https": "https://escambiaclerk.com/"
+  },
+  {
+   "county": "Flagler",
+   "slug": "flagler",
+   "appraiser_site": "https://flaglerpa.com/",
+   "tax_collector_site": "https://www.flaglertax.gov/"
+  },
+  {
+   "county": "Franklin",
+   "slug": "franklin",
+   "appraiser_site": "https://franklincountypa.net/",
+   "tax_collector_site": "https://www.franklincountytaxcollector.com/"
+  },
+  {
+   "county": "Gadsden",
+   "slug": "gadsden",
+   "appraiser_site": "https://gadsdenpa.com/",
+   "tax_collector_site": "https://www.gadsdentaxcollector.com/"
+  },
+  {
+   "county": "Gilchrist",
+   "slug": "gilchrist",
+   "appraiser_site": "https://www.qpublic.net/fl/gilchrist/",
+   "tax_collector_site": "https://gilchrist.floridatax.us/",
+   "clerk_https": "https://gilchristclerk.com/"
+  },
+  {
+   "county": "Glades",
+   "slug": "glades",
+   "appraiser_site": "https://www.qpublic.net/fl/glades/",
+   "tax_collector_site": "https://www.mygladescountytaxcollector.com/"
+  },
+  {
+   "county": "Gulf",
+   "slug": "gulf",
+   "appraiser_site": "https://gulfpa.com/",
+   "tax_collector_site": "https://www.gulfcountytaxcollector.com/"
+  },
+  {
+   "county": "Hamilton",
+   "slug": "hamilton",
+   "appraiser_site": "https://hamiltonpa.com/",
+   "tax_collector_site": "https://www.hamiltoncountytaxcollector.com/"
+  },
+  {
+   "county": "Hardee",
+   "slug": "hardee",
+   "appraiser_site": "https://hardeepa.com/",
+   "tax_collector_site": "https://www.hardeecountytaxcollector.com/"
+  },
+  {
+   "county": "Hendry",
+   "slug": "hendry",
+   "appraiser_site": "https://hendryprop.com/",
+   "tax_collector_site": "https://www.hendrycountytc.com/"
+  },
+  {
+   "county": "Hernando",
+   "slug": "hernando",
+   "appraiser_site": "https://hernandocountypa-florida.us/",
+   "tax_collector_site": "https://www.hernandotax.us/",
+   "clerk_https": "https://hernandoclerk.com/"
+  },
+  {
+   "county": "Highlands",
+   "slug": "highlands",
+   "appraiser_site": "https://www.hcpao.org/",
+   "tax_collector_site": "https://www.hctaxcollector.com/"
+  },
+  {
+   "county": "Hillsborough",
+   "slug": "hillsborough",
+   "appraiser_site": "https://www.hcpafl.org/",
+   "tax_collector_site": "https://www.hillstaxfl.gov/"
+  },
+  {
+   "county": "Holmes",
+   "slug": "holmes",
+   "appraiser_site": "https://www.qpublic.net/fl/holmes/",
+   "tax_collector_site": "https://www.holmescountytaxcollector.com/"
+  },
+  {
+   "county": "Indian River",
+   "slug": "indian-river",
+   "appraiser_site": "https://www.ircpa.org/",
+   "tax_collector_site": "https://www.irctax.com/"
+  },
+  {
+   "county": "Jackson",
+   "slug": "jackson",
+   "appraiser_site": "https://jacksonpa.com/",
+   "tax_collector_site": "https://www.jacksoncountytaxcollector.com/"
+  },
+  {
+   "county": "Jefferson",
+   "slug": "jefferson",
+   "appraiser_site": "https://jeffersonpa.net/",
+   "tax_collector_site": "https://www.jeffersoncountytaxcollector.com/"
+  },
+  {
+   "county": "Lafayette",
+   "slug": "lafayette",
+   "appraiser_site": "https://www.lafayettepa.com/",
+   "tax_collector_site": "https://www.lafayettetc.com/"
+  },
+  {
+   "county": "Lake",
+   "slug": "lake",
+   "appraiser_site": "https://www.lakecopropappr.com/",
+   "tax_collector_site": "https://laketax.com/",
+   "clerk_https": "https://www.lakecountyclerkfl.gov/"
+  },
+  {
+   "county": "Lee",
+   "slug": "lee",
+   "appraiser_site": "https://www.leepa.org/",
+   "tax_collector_site": "https://leetc.com/",
+   "clerk_https": "https://www.leeclerk.org/"
+  },
+  {
+   "county": "Leon",
+   "slug": "leon",
+   "appraiser_site": "https://www.leonpa.gov/",
+   "tax_collector_site": "https://www.leontaxcollector.net/",
+   "clerk_https": "https://leonclerk.com/"
+  },
+  {
+   "county": "Levy",
+   "slug": "levy",
+   "appraiser_site": "https://www.qpublic.net/fl/levy/",
+   "tax_collector_site": "https://levytax.org/"
+  },
+  {
+   "county": "Liberty",
+   "slug": "liberty",
+   "appraiser_site": "https://libertypa.org/",
+   "tax_collector_site": "https://www.libertycountytaxcollector.com/"
+  },
+  {
+   "county": "Madison",
+   "slug": "madison",
+   "appraiser_site": "https://madisonpa.com/",
+   "tax_collector_site": "https://www.madisoncountytaxcollector.com/"
+  },
+  {
+   "county": "Manatee",
+   "slug": "manatee",
+   "appraiser_site": "https://www.manateepao.gov/",
+   "tax_collector_site": "https://www.taxcollector.com/",
+   "clerk_https": "https://www.manateeclerk.com/"
+  },
+  {
+   "county": "Marion",
+   "slug": "marion",
+   "appraiser_site": "https://www.pa.marion.fl.us/",
+   "tax_collector_site": "https://www.mariontax.com/",
+   "clerk_https": "https://www.marioncountyclerk.org/"
+  },
+  {
+   "county": "Martin",
+   "slug": "martin",
+   "appraiser_site": "https://www.pamartinfl.gov/",
+   "tax_collector_site": "https://martintaxcollector.com/",
+   "clerk_https": "https://www.martinclerk.com/"
+  },
+  {
+   "county": "Monroe",
+   "slug": "monroe",
+   "appraiser_site": "https://www.mcpafl.org/",
+   "tax_collector_site": "https://monroetaxcollector.com/"
+  },
+  {
+   "county": "Nassau",
+   "slug": "nassau",
+   "appraiser_site": "https://ncpafl.com/",
+   "tax_collector_site": "https://www.nassautaxes.com/"
+  },
+  {
+   "county": "Okaloosa",
+   "slug": "okaloosa",
+   "appraiser_site": "https://www.okaloosapa.com/",
+   "tax_collector_site": "https://okaloosatax.com/"
+  },
+  {
+   "county": "Okeechobee",
+   "slug": "okeechobee",
+   "appraiser_site": "https://www.okeechobeepa.com/",
+   "tax_collector_site": "https://www.okeechobeecountytaxcollector.com/"
+  },
+  {
+   "county": "Orange",
+   "slug": "orange",
+   "appraiser_site": "https://ocpaweb.ocpafl.org/",
+   "tax_collector_site": "https://www.octaxcol.com/",
+   "clerk_https": "https://www.myorangeclerk.com/"
+  },
+  {
+   "county": "Osceola",
+   "slug": "osceola",
+   "appraiser_site": "https://www.property-appraiser.org/",
+   "tax_collector_site": "https://osceolataxcollector.org/",
+   "clerk_https": "https://osceolaclerk.com/"
+  },
+  {
+   "county": "Palm Beach",
+   "slug": "palm-beach",
+   "appraiser_site": "https://pbcpao.gov/",
+   "tax_collector_site": "https://www.pbctax.gov/"
+  },
+  {
+   "county": "Pasco",
+   "slug": "pasco",
+   "appraiser_site": "https://pascopa.com/",
+   "tax_collector_site": "https://www.pascotaxes.com/",
+   "clerk_https": "https://www.pascoclerk.com/"
+  },
+  {
+   "county": "Pinellas",
+   "slug": "pinellas",
+   "appraiser_site": "https://www.pcpao.gov/",
+   "tax_collector_site": "https://pinellastaxcollector.gov/"
+  },
+  {
+   "county": "Polk",
+   "slug": "polk",
+   "appraiser_site": "https://www.polkflpa.gov/",
+   "tax_collector_site": "https://www.polktaxes.com/",
+   "clerk_https": "https://www.polkclerkfl.gov/"
+  },
+  {
+   "county": "Putnam",
+   "slug": "putnam",
+   "appraiser_site": "https://pa.putnam-fl.com/",
+   "tax_collector_site": "https://putnamtax.com/"
+  },
+  {
+   "county": "St. Johns",
+   "slug": "st-johns",
+   "appraiser_site": "https://www.sjcpa.gov/",
+   "tax_collector_site": "https://sjctax.us/"
+  },
+  {
+   "county": "St. Lucie",
+   "slug": "st-lucie",
+   "appraiser_site": "https://www.paslc.gov/",
+   "tax_collector_site": "https://www.tcslc.com/",
+   "clerk_https": "https://stlucieclerk.gov/"
+  },
+  {
+   "county": "Santa Rosa",
+   "slug": "santa-rosa",
+   "appraiser_site": "https://srcpa.gov/",
+   "tax_collector_site": "https://srctc.com/",
+   "clerk_https": "https://santarosaclerk.com/"
+  },
+  {
+   "county": "Sarasota",
+   "slug": "sarasota",
+   "appraiser_site": "https://www.sarasotapropertyappraiser.gov/",
+   "tax_collector_site": "https://www.sarasotataxcollector.gov/",
+   "clerk_https": "https://www.sarasotaclerk.com/"
+  },
+  {
+   "county": "Seminole",
+   "slug": "seminole",
+   "appraiser_site": "https://www.scpafl.org/",
+   "tax_collector_site": "https://seminolecounty.tax/"
+  },
+  {
+   "county": "Sumter",
+   "slug": "sumter",
+   "appraiser_site": "https://www.sumterpa.com/",
+   "tax_collector_site": "https://www.sumtertaxcollector.com/"
+  },
+  {
+   "county": "Suwannee",
+   "slug": "suwannee",
+   "appraiser_site": "https://www.suwanneepa.com/",
+   "tax_collector_site": "https://suwtax.com/"
+  },
+  {
+   "county": "Taylor",
+   "slug": "taylor",
+   "appraiser_site": "https://qpublic.net/fl/taylor/",
+   "tax_collector_site": "https://www.taylorcountytaxcollector.com/"
+  },
+  {
+   "county": "Union",
+   "slug": "union",
+   "appraiser_site": "https://union.floridapa.com/",
+   "tax_collector_site": "https://unioncountytc.com/"
+  },
+  {
+   "county": "Volusia",
+   "slug": "volusia",
+   "appraiser_site": "https://vcpa.vcgov.org/",
+   "tax_collector_site": "https://volusiatax.gov/",
+   "clerk_https": "https://www.clerk.org/"
+  },
+  {
+   "county": "Wakulla",
+   "slug": "wakulla",
+   "appraiser_site": "https://mywakullapa.com/",
+   "tax_collector_site": "https://www.wakullacountytaxcollector.com/"
+  },
+  {
+   "county": "Walton",
+   "slug": "walton",
+   "appraiser_site": "https://waltonpa.com/",
+   "tax_collector_site": "https://www.waltontaxcollector.com/",
+   "clerk_https": "https://waltonclerkfl.gov/"
+  },
+  {
+   "county": "Washington",
+   "slug": "washington",
+   "appraiser_site": "https://www.qpublic.net/fl/washington/",
+   "tax_collector_site": "https://www.washingtoncountytaxcollector.com/"
+  }
+ ],
+ "note": "clerk_https: https replacement for the Researcher's http:// Clerk home page link (checked 2026-12-10; used only when the source link is http://)."
+}

@@ -152,8 +152,10 @@
 
   /* ------------------------------------------------------------ counties */
   function countyCards(doc) {
-    const items = doc.counties.map((c) => {
+    const featured = doc.counties.filter((c) => c.featured !== false);
+    const items = featured.map((c) => {
       const sale = c.sale_2027 || {};
+      const s26 = c.sale_2026;
       const links = (c.links || []).map((l) => `<li>${ext(l.url, esc(L(l)))}${l.primary ? ` <span class="tc-pill">${T("chính thức", "official")}</span>` : ""}</li>`).join("");
       const hasList = c.list_status === "list";
       return `<article class="tc-county" id="tc-c-${esc(c.slug)}">
@@ -161,6 +163,7 @@
         <dl>
           <dt>${T("Bán chứng chỉ 2027", "2027 certificate sale")}</dt>
           <dd><strong>${esc(sale[B.EN ? "en" : "vi"] || "")}</strong> ${sale.source ? `<a class="tc-src" href="${esc(sale.source)}" target="_blank" rel="noopener noreferrer">${T("nguồn", "source")}</a>` : ""}</dd>
+          ${s26 ? `<dt>${T("Đợt bán 2026", "2026 sale")}</dt><dd>${esc(B.EN ? s26.en : s26.vi)}</dd>` : ""}
           <dt>${T("Nền tảng", "Platform")}</dt>
           <dd>${esc(B.EN ? c.platform_en : c.platform_vi)}</dd>
           <dt>${T("Chứng chỉ do quận giữ", "County-held certificates")}</dt>
@@ -170,11 +173,45 @@
         ${hasList ? `<p><a class="btn btn-outline btn-sm" href="?county=${esc(c.slug)}#tc-list">${T("Xem danh sách chứng chỉ", "See the certificate list")}</a></p>` : ""}
       </article>`;
     });
+    const nHub = doc.counties.filter((c) => c.platform === "LienHub").length;
+    const nUnk = doc.counties.filter((c) => !c.platform).length;
+    const rows = doc.counties.map((c) => {
+      const sale = c.sale_2027 || {};
+      const s26 = c.sale_2026;
+      const links = (c.links || []).map((l) => ext(l.url, esc(l.primary ? T("Tax Collector", "Tax Collector") : (/lienhub\.com/.test(l.url) ? "LienHub" : L(l))))).join(" · ");
+      const plat = c.platform ? esc(c.platform === "LienHub" ? "LienHub" : (B.EN ? c.platform_en : c.platform_vi)) : `<span class="muted">${T("Chưa xác minh", "Not verified")}</span>`;
+      return `<tr data-name="${esc(c.name.toLowerCase())}">
+        <td data-label="${T("Quận", "County")}"><strong>${c.featured ? `<a href="#tc-c-${esc(c.slug)}">${esc(c.name)}</a>` : esc(c.name)}</strong>${c.count ? ` <span class="tc-pill">${T(c.count + " chứng chỉ", c.count + " certs")}</span>` : ""}</td>
+        <td data-label="${T("Nền tảng", "Platform")}">${plat}</td>
+        <td data-label="${T("Đợt đầu 2026", "2026 first batch")}">${s26 ? `${esc(fmtDate(s26.date))}${s26.format ? ` <span class="muted">(${esc(s26.format)})</span>` : ""}` : `<span class="muted">${T("không rõ", "unknown")}</span>`}</td>
+        <td data-label="${T("Ngày 2027", "2027 date")}">${sale.date ? `<strong>${esc(fmtDate(sale.date))}</strong>` : `<span class="muted">${T("chưa công bố", "not announced")}</span>`}</td>
+        <td class="tc-tlinks" data-label="${T("Liên kết", "Links")}">${links}</td>
+      </tr>`;
+    }).join("");
     return `<section class="tc-sec" id="tc-counties">
       <h2>${T("10. Lịch bán 2027, nền tảng và liên kết theo quận", "10. 2027 sale dates, platforms and links by county")}</h2>
       <p class="muted">${T("Thông tin lấy từ trang chính thức của từng Tax Collector và các trang LienHub của quận (kiểm tra 10/12/2026). Ngày cụ thể thường chỉ được công bố gần ngày bán; hãy theo dõi", "Taken from each Tax Collector's official pages and the counties' LienHub pages (checked Dec 10, 2026). Exact days are usually published close to the sale; watch the")} ${ext(((doc.general_links || [])[0] || {}).url || "https://lienhub.com/doc/certsales/schedule", T("lịch bán của LienHub", "LienHub sale schedule"))}.</p>
+      <h3>${T("5 quận được nghiên cứu chi tiết", "5 counties researched in detail")}</h3>
       <div class="tc-county-grid">${items.join("")}</div>
+      <h3 id="tc-all">${T(`Tất cả ${doc.counties.length} quận Florida`, `All ${doc.counties.length} Florida counties`)}</h3>
+      <p class="muted">${T(
+        `${nHub} quận bán trên LienHub (theo danh sách quận và lịch bán 2026 của LienHub). Pinellas dùng RealTaxLien/RealAuction theo Tax Collector. ${nUnk} quận còn lại: chúng tôi chưa xác minh được nền tảng, hãy hỏi Tax Collector của quận. Ngày 2027 chỉ ghi khi quận đã công bố; theo luật Florida (197.432) đợt bán bắt đầu trước hoặc vào ngày 1/6.`,
+        `${nHub} counties sell on LienHub (per LienHub's county list and 2026 sale schedule). Pinellas uses RealTaxLien/RealAuction per its Tax Collector. For the other ${nUnk} counties we could not verify the platform: ask the county's Tax Collector. A 2027 date is shown only where the county has published it; under Florida law (197.432) the sale starts on or before June 1.`)}</p>
+      <div class="filters filters-simple"><div><label for="tc-csearch">${T("Tìm quận", "Find a county")}</label><input type="search" id="tc-csearch" placeholder="${T("vd. Lee, Polk…", "e.g. Lee, Polk…")}" autocomplete="off"></div></div>
+      <div class="table-wrap tc-table-wrap"><table class="data stack tc-table">
+        <thead><tr><th>${T("Quận", "County")}</th><th>${T("Nền tảng", "Platform")}</th><th>${T("Đợt đầu 2026", "2026 first batch")}</th><th>${T("Ngày 2027", "2027 date")}</th><th>${T("Liên kết", "Links")}</th></tr></thead>
+        <tbody id="tc-ctable">${rows}</tbody>
+      </table></div>
     </section>`;
+  }
+
+  function wireCountySearch() {
+    const inp = $("#tc-csearch");
+    if (!inp) return;
+    inp.addEventListener("input", () => {
+      const q = inp.value.trim().toLowerCase();
+      document.querySelectorAll("#tc-ctable tr").forEach((tr) => { tr.hidden = q && !tr.dataset.name.includes(q); });
+    });
   }
 
   /* ---------------------------------------------------------- listings */
@@ -215,7 +252,7 @@
   }
 
   function noListCards(doc, slug) {
-    const rows = doc.counties.filter((c) => c.list_status !== "list" && (!slug || c.slug === slug));
+    const rows = doc.counties.filter((c) => c.list_status !== "list" && (slug ? c.slug === slug : c.featured !== false));
     if (!rows.length) return "";
     return `<div class="tc-nolist">
       <h3>${T("Quận chưa có danh sách công khai", "Counties with no public list")}</h3>
@@ -339,7 +376,8 @@
       <h2>${T("Nguồn", "Sources")}</h2>
       <ul class="tc-list">
         <li>${T("Florida Statutes chương 197 (bản 2026):", "Florida Statutes chapter 197 (2026):")} ${st.map(([s, l]) => `<a href="${LEG(s)}" target="_blank" rel="noopener">${l}</a>`).join(" · ")}</li>
-        <li>${T("Trang chính thức: ", "Official pages: ")}${doc.counties.map((c) => { const p = (c.links || []).find((l) => l.primary); return p ? ext(p.url, esc(c.name + " Tax Collector")) : ""; }).filter(Boolean).join(" · ")}</li>
+        <li>${T("Trang chính thức: ", "Official pages: ")}${doc.counties.filter((c) => c.featured !== false).map((c) => { const p = (c.links || []).find((l) => l.primary); return p ? ext(p.url, esc(c.name + " Tax Collector")) : ""; }).filter(Boolean).join(" · ")}</li>
+        <li>${T("Trang Tax Collector của cả 67 quận: danh bạ Local Officials của Florida DOR", "Tax Collector sites for all 67 counties: Florida DOR Local Officials directory")} (${ext("https://floridarevenue.com/property/pages/localofficials.aspx", "floridarevenue.com")})</li>
         <li>${ext("https://lienhub.com/doc/certsales/schedule", T("Lịch bán chứng chỉ của LienHub", "LienHub certificate sale schedules"))}</li>
         <li>${T("Dữ liệu danh sách cập nhật:", "List data updated:")} ${doc.generated_at ? esc(fmtDate(doc.generated_at.slice(0, 10))) : "—"}</li>
       </ul>
@@ -358,6 +396,7 @@
     }
     root.innerHTML = guide + countyCards(doc) + listSection(doc) + sourcesHTML(doc);
     initList(doc);
+    wireCountySearch();
     if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
   }
   document.addEventListener("DOMContentLoaded", init);

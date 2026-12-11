@@ -4,13 +4,13 @@
 window.VN_EN = {
   /* ---- shared: titles & descriptions ---- */
   "Đấu giá chứng thư thuế tại Florida": "Tax deed auctions in Florida",
-  "Danh sách đấu giá chứng thư thuế (tax deed) tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando), bằng tiếng Việt.": "Tax deed auction listings in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando), Florida.",
+  "Danh sách đấu giá chứng thư thuế (tax deed) tại cả 67 quận của Florida, bằng tiếng Việt.": "Tax deed auction listings across all 67 Florida counties, in Vietnamese.",
   "Danh sách tài sản": "Property listings",
-  "Tìm tài sản đấu giá chứng thư thuế tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando).": "Find tax deed auction properties in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando).",
+  "Tìm tài sản đấu giá chứng thư thuế tại các quận của Florida.": "Find tax deed auction properties across Florida's counties.",
   "Kết quả đấu giá": "Auction results",
   "Kết quả các phiên chứng thư thuế đã diễn ra: đã bán, đã chuộc, đã hủy, đất còn lại.": "Results of past tax deed sales: sold, redeemed, cancelled and lands available.",
   "Lịch đấu giá": "Auction calendar",
-  "Lịch theo tháng các phiên đấu giá chứng thư thuế tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando).": "Monthly calendar of tax deed auctions in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando).",
+  "Lịch theo tháng các phiên đấu giá chứng thư thuế tại các quận của Florida.": "Monthly calendar of tax deed auctions across Florida's counties.",
   "Hướng dẫn ngắn": "Quick guide",
   "Hướng dẫn ngắn về đấu giá chứng thư thuế Florida, bằng tiếng Việt.": "A short guide to Florida tax deed auctions.",
   "Thông báo": "Alerts",
@@ -23,19 +23,19 @@ window.VN_EN = {
   "Thông tin chi tiết một tài sản đấu giá: giá mở, giá thẩm định, ngày bán, liên kết quận và quy định đặt cọc.": "Details for one auction property: opening bid, assessed value, sale date, county links and deposit rules.",
   "Khu vực": "Areas",
   "LABEL|Khu vực": "Area",
-  "Năm khu vực: Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando).": "Five areas: Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando).",
+  "Cả 67 quận của Florida: nền tảng đấu giá, Clerk, Tax Collector và sở thẩm định của từng quận.": "All 67 Florida counties: each county's auction platform, Clerk, Tax Collector and Property Appraiser.",
   "Miễn trừ trách nhiệm": "Disclaimer",
   "Miễn trừ trách nhiệm của Bất Động Sản USA: thông tin chỉ để tham khảo, không phải lời khuyên pháp lý, thuế hay đầu tư.": "Disclaimer for Bất Động Sản USA: information is for reference only and is not legal, tax or investment advice.",
 
   /* ---- home ---- */
-  "Danh sách chứng thư thuế (tax deed) tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (thuộc quận Hernando). Chọn một khu vực để xem tài sản đang mở.": "Tax deed listings in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (in Hernando County). Pick an area to see open properties.",
+  "Danh sách chứng thư thuế (tax deed) tại cả 67 quận của Florida. Chọn một khu vực để xem tài sản đang mở.": "Tax deed listings across all 67 Florida counties. Pick an area to see open properties.",
   "Chọn khu vực": "Choose an area",
   "Phiên đấu giá sắp tới": "Upcoming auctions",
   "Xem lịch →": "See calendar →",
   "Tất cả tài sản đang mở": "All open properties",
 
   /* ---- listings / results ---- */
-  "Lọc theo khu vực, thành phố, giá mở và trạng thái. Với Spring Hill, danh sách mặc định gồm toàn bộ quận Hernando — chọn thành phố Spring Hill nếu chỉ muốn xem khu đó.": "Filter by area, city, opening bid and status. For Spring Hill the list includes all of Hernando County by default — choose the city of Spring Hill to see only that area.",
+  "Lọc theo quận, thành phố, giá mở và trạng thái. Danh sách gồm mọi quận Florida có dữ liệu tài sản. Với Spring Hill, chọn quận Hernando rồi chọn thành phố Spring Hill.": "Filter by county, city, opening bid and status. The list covers every Florida county with property data. For Spring Hill, pick Hernando County, then the city of Spring Hill.",
   "Từ khóa": "Keyword",
   "Địa chỉ, mã thửa, số hồ sơ…": "Address, parcel ID, case number…",
   "Địa chỉ, parcel…": "Address, parcel…",
@@ -59,14 +59,14 @@ window.VN_EN = {
   "Kiểu xem": "View",
   "Thẻ": "Cards",
   "Bảng": "Table",
-  "Các phiên đã qua tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando): đã bán, đã chuộc, đã hủy, hoặc đất còn lại.": "Past sales in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando): sold, redeemed, cancelled, or lands available.",
+  "Các phiên đã qua tại các quận Florida: đã bán, đã chuộc, đã hủy, hoặc đất còn lại.": "Past sales across Florida's counties: sold, redeemed, cancelled, or lands available.",
   "Tất cả kết quả": "All results",
   "Ngày mới nhất": "Newest date",
   "Ngày cũ nhất": "Oldest date",
   "Giá mở cao nhất": "Highest opening bid",
 
   /* ---- calendar ---- */
-  "Lịch các phiên tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando). Chọn một ngày để xem tài sản.": "Auction schedule for Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando). Pick a day to see its properties.",
+  "Lịch các phiên tại các quận Florida. Chọn một ngày để xem tài sản.": "Auction schedule across Florida's counties. Pick a day to see its properties.",
   "Tháng trước": "Previous month",
   "Tháng sau": "Next month",
   "Tháng": "Month",
@@ -84,7 +84,7 @@ window.VN_EN = {
   "Rủi ro thường gặp": "Common risks",
   "Mua được chứng thư không luôn có nghĩa là nhận nhà trống, quyền sở hữu sạch, hoặc có thể bán ngay. Có thể phải làm thủ tục kiện tụng (quiet title), chưa chắc được vay ngân hàng, và có thể mất đặt cọc nếu không thanh toán đúng hạn. Nếu chủ cũ chuộc lại (redeemed) trước phiên, tài sản sẽ không được bán.": "Winning a tax deed does not always mean getting an empty house, clean title, or the ability to resell right away. You may need a lawsuit (quiet title), bank financing is not guaranteed, and you can lose your deposit if you do not pay on time. If the previous owner redeems before the sale, the property will not be sold.",
   "Các khu vực trên trang này": "Areas covered on this site",
-  "Trang chỉ theo dõi năm khu vực: Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (thuộc quận Hernando). Với Spring Hill, danh sách mặc định gồm toàn bộ quận Hernando; bạn có thể lọc theo thành phố Spring Hill.": "This site tracks only five areas: Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (in Hernando County). For Spring Hill, the list includes all of Hernando County by default; you can filter by the city of Spring Hill.",
+  "Trang theo dõi cả 67 quận của Florida. Quận nào có dữ liệu tài sản sẽ có danh sách, lịch và kết quả; các quận còn lại có trang thông tin với liên kết chính thức (nền tảng đấu giá, Clerk, Tax Collector, sở thẩm định). Với Spring Hill, chọn quận Hernando rồi lọc theo thành phố Spring Hill.": "This site covers all 67 Florida counties. Counties with property data get listings, a calendar and results; the others get an info page with official links (auction platform, Clerk, Tax Collector, Property Appraiser). For Spring Hill, pick Hernando County and filter by the city of Spring Hill.",
   "Thuật ngữ ngắn": "Short glossary",
   "Giá mở (opening bid)": "Opening bid",
   "Mức giá khởi điểm do quận công bố, thường gồm thuế nợ, lãi và chi phí.": "The starting price published by the county, usually made up of back taxes, interest and costs.",
@@ -161,7 +161,7 @@ window.VN_EN = {
   "Đăng ký đã lưu trên trình duyệt này": "Sign-ups saved in this browser",
 
   /* ---- areas / loading ---- */
-  "Năm khu vực được theo dõi trên trang này.": "The five areas tracked on this site.",
+  "Cả 67 quận của Florida. Chọn một quận để xem tài sản, lịch và liên kết chính thức.": "All 67 Florida counties. Pick a county to see its properties, schedule and official links.",
   "Đang tải…": "Loading…",
 
   /* ---- privacy policy ---- */
@@ -199,9 +199,9 @@ window.VN_EN = {
 
   /* ---- recently sold ---- */
   "Đã bán gần đây — Bất Động Sản USA": "Recently Sold — Bất Động Sản USA",
-  "Tài sản chứng thư thuế đã bán gần đây tại Pinellas, Hillsborough, Pasco, Sarasota và Hernando: giá bán, ngày đấu giá và chênh lệch so với giá trị thẩm định của quận.": "Tax deed properties recently sold in Pinellas, Hillsborough, Pasco, Sarasota and Hernando: sold price, auction date, and the difference from the county's value estimate.",
+  "Tài sản chứng thư thuế đã bán gần đây tại các quận Florida: giá bán, ngày đấu giá và chênh lệch so với giá trị thẩm định của quận.": "Tax deed properties recently sold across Florida's counties: sold price, auction date and the gap to the county's assessed value.",
   "Đã bán gần đây": "Recently Sold",
-  "Các tài sản chứng thư thuế đã bán tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando), mới nhất trước. Xem giá bán và chênh lệch so với giá trị thẩm định của quận.": "Tax deed properties sold in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando), newest first. See the sold price and how it compares with the county's value estimate.",
+  "Các tài sản chứng thư thuế đã bán tại các quận Florida, mới nhất trước. Xem giá bán và chênh lệch so với giá trị thẩm định của quận.": "Tax deed properties sold across Florida's counties, newest first. See the sold price and the gap to the county's assessed value.",
   "Mới bán gần đây": "Recently sold",
   "Xem tất cả →": "See all →",
 
@@ -213,9 +213,9 @@ window.VN_EN = {
 
   /* ---- tax certificates (chung-chi-thue.html) ---- */
   "Chứng chỉ thuế (Tax Certificate) — Bất Động Sản USA": "Tax Certificates — Bất Động Sản USA",
-  "Hướng dẫn chứng chỉ thuế bất động sản Florida (tax certificate, lien): đấu giá hạ lãi suất từ 18%, lãi tối thiểu 5%, chờ 2 năm, hết hạn 7 năm; lịch bán 2027 và chứng chỉ do quận giữ tại Pinellas, Hillsborough, Pasco, Sarasota và Hernando.": "Guide to Florida property tax certificates (liens): bid-down auctions from 18%, 5% minimum return, 2-year wait, 7-year expiry; 2027 sale schedules and county-held certificates in Pinellas, Hillsborough, Pasco, Sarasota and Hernando.",
+  "Hướng dẫn chứng chỉ thuế bất động sản Florida (tax certificate, lien): đấu giá hạ lãi suất từ 18%, lãi tối thiểu 5%, chờ 2 năm, hết hạn 7 năm; nền tảng và lịch bán của cả 67 quận, chứng chỉ do quận giữ.": "Guide to Florida property tax certificates (liens): bid-down auctions from 18%, 5% minimum return, 2-year wait, 7-year expiry; platforms and sale dates for all 67 counties, and county-held certificates.",
   "Chứng chỉ thuế (Tax Certificate)": "Tax Certificates",
-  "Chứng chỉ thuế bất động sản là một quyền thế chấp (lien) trên tài sản chưa đóng thuế, không phải quyền sở hữu. Hướng dẫn bằng tiếng Việt, lịch bán 2027 và chứng chỉ đang bán tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando).": "A property tax certificate is a lien on a property with unpaid taxes, not ownership. A plain-language guide, 2027 sale schedules and certificates for sale in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando).",
+  "Chứng chỉ thuế bất động sản là một quyền thế chấp (lien) trên tài sản chưa đóng thuế, không phải quyền sở hữu. Hướng dẫn bằng tiếng Việt, nền tảng và lịch bán của cả 67 quận Florida, và chứng chỉ đang bán.": "A property tax certificate is a lien on a property with unpaid taxes, not ownership. A plain-language guide, platforms and sale dates for all 67 Florida counties, and certificates for sale.",
 
   "Bán ngắn — Bất Động Sản USA": "Short Sales — Bất Động Sản USA",
   "Danh sách nhà bán ngắn (short sale) tại Pinellas, Hillsborough, Pasco, Manatee và Sarasota.": "Short sale home listings in Pinellas, Hillsborough, Pasco, Manatee and Sarasota.",
@@ -225,7 +225,7 @@ window.VN_EN = {
   "Bán ngắn (short sale) là khi người bán nợ ngân hàng nhiều hơn giá bán nhà, và <strong>ngân hàng (bên cho vay) đồng ý nhận số tiền ít hơn số nợ còn lại</strong>. Vì cần ngân hàng duyệt, quá trình thường mất <strong>vài tuần đến vài tháng</strong>. Bạn nên <strong>mua qua một môi giới có giấy phép</strong>, và <strong>giá bán luôn phụ thuộc vào việc ngân hàng chấp thuận</strong>.": "A short sale is when the seller owes the bank more than the home's sale price, and <strong>the lender agrees to accept less than the loan balance</strong>. Because the lender must approve it, the process usually takes <strong>weeks to months</strong>. You should <strong>buy with a licensed real estate agent</strong>, and <strong>prices are always subject to lender approval</strong>.",
   "Tin đăng thay đổi nhanh. Hãy kiểm tra lại trên trang tin đăng trước khi quyết định. <a href=\"disclaimer.html\">Miễn trừ trách nhiệm</a>": "Listings change fast. Verify on the listing page before you decide. <a href=\"disclaimer.html\">Disclaimer</a>",
   /* ---- landing page (signed-out home) ---- */
-  "Thông tin đấu giá chứng thư thuế (tax deed), nhà bán ngắn (short sale) và chứng chỉ thuế tại Pinellas, Hillsborough, Pasco, Sarasota và Spring Hill (Hernando) — bằng tiếng Việt.": "Tax deed auctions, short sales and tax certificates in Pinellas, Hillsborough, Pasco, Sarasota and Spring Hill (Hernando) — in Vietnamese and English.",
+  "Thông tin đấu giá chứng thư thuế (tax deed) và chứng chỉ thuế tại cả 67 quận Florida, cùng nhà bán ngắn (short sale) vùng Tampa Bay — bằng tiếng Việt.": "Tax deed auctions and tax certificates across all 67 Florida counties, plus Tampa Bay–area short sales — in Vietnamese.",
   "Đăng ký miễn phí": "Sign up free",
   "Đăng nhập": "Sign in",
   "Đăng ký": "Sign up",
@@ -233,7 +233,7 @@ window.VN_EN = {
   "Thành viên được xem gì?": "What members get",
   "Tài sản đấu giá chứng thư thuế": "Tax deed properties",
   "Danh sách tài sản sắp đấu giá theo quận, giá mở, ngày bán và liên kết đến trang chính thức của quận.": "Upcoming auction properties by county, with the opening bid, sale date and a link to the county's official page.",
-  "Xem các phiên đấu giá sắp tới của 5 khu vực trên một lịch.": "See upcoming auction days for our 5 areas on one calendar.",
+  "Xem các phiên đấu giá sắp tới của mọi quận Florida trên một lịch.": "See upcoming auction days for every Florida county on one calendar.",
   "Kết quả và nhà đã bán": "Results and recently sold",
   "Giá bán thực tế, ai thắng (người mua bên thứ ba hay chủ chứng chỉ) và quận nào có nhiều người mua bên thứ ba thắng nhất.": "Actual sale prices, who won (a third-party bidder or the certificate holder) and which counties see the most third-party wins.",
   "Nhà bán ngắn (short sale)": "Short sales",
@@ -252,4 +252,7 @@ window.VN_EN = {
   "Tạo tài khoản miễn phí": "Create a free account",
   "Đã có tài khoản? Đăng nhập để tiếp tục.": "Already have an account? Sign in to continue.",
   "Thông tin chỉ để tham khảo, không phải tư vấn pháp lý hay tài chính. Xem <a href=\"disclaimer.html\">Miễn trừ trách nhiệm</a> và <a href=\"quyen-rieng-tu.html\">Chính sách quyền riêng tư</a>.": "For information only, not legal or financial advice. See the <a href=\"disclaimer.html\">Disclaimer</a> and <a href=\"quyen-rieng-tu.html\">Privacy Policy</a>.",
+  "Tìm quận": "Find a county",
+  "vd. Lee, Polk, Miami-Dade…": "e.g. Lee, Polk, Miami-Dade…",
+  "Tất cả quận": "All counties",
 };
