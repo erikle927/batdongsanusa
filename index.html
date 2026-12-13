@@ -32,6 +32,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=20261213b">
+  <style>
+    /* Brand banner (preview): full image, never cropped; height capped on wide screens. */
+    .brand-banner { background: #3b3f6b url("images/banner/banner-bg.webp") center / cover no-repeat; text-align: center; line-height: 0; height: 420px; }
+    .brand-banner picture { display: block; }
+    .brand-banner img { display: block; width: auto; height: auto; max-width: 100%; max-height: 420px; margin: 0 auto; aspect-ratio: 1754 / 897; }
+    @media (max-width: 821px) { .brand-banner { height: auto; aspect-ratio: 1754 / 897; } .brand-banner img { width: 100%; max-height: none; } }
+  </style>
   <script>try{if(/[?&]lang=en/.test(location.search)||localStorage.getItem("vnTaxdeeds.lang")==="en")document.documentElement.className="lang-en-pending"}catch(e){}</script>
   <script>try{if(localStorage.getItem("sb-fqquopmqgwndnnfzhiwb-auth-token"))document.documentElement.classList.add("is-member")}catch(e){}</script>
   <script src="js/i18n-en.js?v=20261213b" defer></script>
@@ -46,6 +53,14 @@
 <body data-page="home">
   <header class="site-header"></header>
   <main id="main">
+
+<div class="brand-banner">
+  <picture>
+    <source type="image/avif" srcset="images/banner/banner-480.avif 480w, images/banner/banner-768.avif 768w, images/banner/banner-1024.avif 1024w, images/banner/banner-1440.avif 1440w, images/banner/banner-1754.avif 1754w" sizes="(min-width: 822px) 822px, 100vw">
+    <source type="image/webp" srcset="images/banner/banner-480.webp 480w, images/banner/banner-768.webp 768w, images/banner/banner-1024.webp 1024w, images/banner/banner-1440.webp 1440w, images/banner/banner-1754.webp 1754w" sizes="(min-width: 822px) 822px, 100vw">
+    <img src="images/banner/banner-1024.jpg" srcset="images/banner/banner-480.jpg 480w, images/banner/banner-768.jpg 768w, images/banner/banner-1024.jpg 1024w, images/banner/banner-1440.jpg 1440w, images/banner/banner-1754.jpg 1754w" sizes="(min-width: 822px) 822px, 100vw" width="1754" height="897" alt="Bất Động Sản USA – nhà ở Florida, cờ Mỹ và tượng Nữ thần Tự do" fetchpriority="high" loading="eager" decoding="async">
+  </picture>
+</div>
 
 <section class="hero hero-local">
   <div class="wrap">

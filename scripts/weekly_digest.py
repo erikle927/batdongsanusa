@@ -23,6 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path("/workspace/tax-deed-data")
 SITE = "https://batdongsanusa.com"
+# Header image for the HTML digest (absolute URL on the live site; ~680px display width, 1200px file for retina screens).
+BANNER_HEADER_SRC = SITE + "/images/banner/email-banner-1200.jpg"
 UTM = "utm_source=newsletter&utm_medium=email&utm_campaign=digest-{d}"
 WD_VI = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"]
 TYPE_VI = {"residential": "Nhà ở", "vacant_land": "Đất trống", "commercial": "Thương mại", "agricultural": "Nông nghiệp",
@@ -75,7 +77,12 @@ def main():
     ap.add_argument("--date", default=dt.date.today().isoformat())
     ap.add_argument("--days", type=int, default=14)
     ap.add_argument("--out", default="/workspace/digests")
+    ap.add_argument("--banner-src", default=None,
+                    help="override the header image URL (e.g. a local path for a preview before the image is live)")
     a = ap.parse_args()
+    global BANNER_HEADER_SRC
+    if a.banner_src:
+        BANNER_HEADER_SRC = a.banner_src
     today = dt.date.fromisoformat(a.date)
     end = today + dt.timedelta(days=a.days)
     rows = json.load(open(DATA / "master_listings.json"))
@@ -178,6 +185,9 @@ def main():
          f'<title>{e(title_vi)}</title></head>',
          f'<body style="margin:0;background:#f7f4ee;font-family:\'Be Vietnam Pro\',Arial,sans-serif;color:#1d2433">',
          f'<div style="max-width:680px;margin:0 auto;background:#fff">',
+         f'<a href="{SITE}/?{UTM.format(d=d)}" style="display:block;line-height:0">'
+         f'<img src="{e(BANNER_HEADER_SRC)}" width="680" alt="Bất Động Sản USA – nhà ở Florida, cờ Mỹ và tượng Nữ thần Tự do" '
+         f'style="display:block;width:100%;max-width:680px;height:auto;border:0;outline:none;text-decoration:none"></a>',
          f'<div style="background:{navy};color:#fff;padding:24px;border-left:8px solid {gold}">'
          f'<div style="font-size:22px;font-weight:800">{e(title_vi)}</div>'
          f'<div style="font-size:14px;opacity:.85;margin-top:4px">{e(title_en)}</div></div>',
