@@ -55,3 +55,6 @@ begin
 end $$;
 revoke all on function public.record_disclaimer_agreement(text, timestamptz) from public;
 grant execute on function public.record_disclaimer_agreement(text, timestamptz) to authenticated;
+
+-- Only signed-in users may call the RPC (Supabase grants execute to anon by default on new functions).
+revoke execute on function public.record_disclaimer_agreement(text, timestamptz) from anon;
