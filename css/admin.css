@@ -34,3 +34,4 @@ body[data-page="admin"] { background: var(--sand, #f7f4ee); min-height: 100vh; }
 .adm-msg { text-align: center; padding: 40px 16px; color: var(--muted, #5b6475); }
 .adm-foot { font-size: .8rem; color: var(--muted, #5b6475); text-align: center; margin: 8px 0 0; }
 @media (max-width: 800px) { .adm-grid { grid-template-columns: 1fr; } }
+.adm-login { font-weight: 700; }

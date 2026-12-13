@@ -83,7 +83,8 @@
   }
 
   function nextUrl() {
-    const n = new URLSearchParams(location.search).get("next") || "";
+    let n = new URLSearchParams(location.search).get("next") || "";
+    if (n.startsWith("/") && !n.startsWith("//")) n = n.slice(1); // accept "/quan-tri.html" as well as "quan-tri.html"
     // only same-site relative paths
     return /^[a-z0-9\-]+\.html(\?[^#]*)?$/i.test(n) ? n : "";
   }
@@ -462,7 +463,12 @@
       if (mode === "signin") {
         const { error } = await withTimeout(sb.auth.signInWithPassword({ email: email.trim(), password: pass, options: captchaOpts(mode) }));
         if (error) throw error;
-        location.href = nextUrl() || "index.html";
+        let dest = nextUrl();
+        if (!dest) {
+          // PREVIEW branch only: admins go straight to the private dashboard. The server decides (is_admin checks admin_users).
+          try { const r = await sb.rpc("is_admin"); if (r && r.data === true) dest = "quan-tri.html"; } catch (_) {}
+        }
+        location.href = dest || "index.html";
         return;
       }
       if (mode === "signup") {

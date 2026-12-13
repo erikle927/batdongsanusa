@@ -18,6 +18,15 @@
   let range = 30, data = null, sb = null, busy = false;
 
   const away = () => { try { location.replace("index.html"); } catch (_) { location.href = "index.html"; } };
+  const LOGIN = "dang-nhap.html?next=quan-tri.html";
+  // Signed out: no silent bounce. Offer a sign-in link (the page itself holds no data).
+  function needSignIn() {
+    root.hidden = true; msg.hidden = false; msg.textContent = "";
+    const p = document.createElement("span");
+    p.textContent = T("Vui lòng đăng nhập bằng tài khoản quản trị để xem trang này.", "Please sign in with the admin account to view this page.") + " ";
+    const a = document.createElement("a"); a.href = LOGIN; a.className = "adm-login"; a.textContent = T("Đăng nhập", "Sign in");
+    msg.append(p, a);
+  }
   function say(text) { msg.textContent = text; msg.hidden = !text; }
 
   // ---------- tiny SVG charts ----------
@@ -126,7 +135,9 @@
       const { data: d, error } = await sb.rpc("admin_dashboard", { p_days: r });
       if (error) {
         const code = String(error.code || ""), st = Number(error.status || 0);
-        if (code === "42501" || code === "PGRST301" || code === "PGRST202" || st === 401 || st === 403 || st === 404) return away();
+        if (code === "PGRST301" || st === 401) return needSignIn();
+        // Signed in but not an admin (server said "not found"): send to the home page, as before.
+        if (code === "42501" || code === "PGRST202" || st === 403 || st === 404) return away();
         root.hidden = true; return say(T("Không tải được dữ liệu. Vui lòng thử lại.", "Couldn't load the data. Please try again."));
       }
       range = r; data = d; render();
@@ -135,12 +146,13 @@
   }
 
   async function start() {
-    if (!window.supabase || !window.supabase.createClient) return away();
+    if (!window.supabase || !window.supabase.createClient) { say(T("Không tải được trang. Vui lòng tải lại.", "The page didn't load. Please reload.")); return; }
     // Same storage key as the main site client, so Erik's normal sign-in on this site is picked up.
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
     let session = null;
     try { session = (await sb.auth.getSession()).data.session; } catch (_) {}
-    if (!session) return away();
+    if (!session) return needSignIn();
+    say(T("Đang tải…", "Loading…"));
     load(30);
   }
   if (document.readyState === "complete") start(); else window.addEventListener("load", start);
