@@ -20,6 +20,10 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from disclaimer_text import reminder_html, reminder_md  # one-line Disclaimer & Terms reminder (placeholder wording)
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path("/workspace/tax-deed-data")
 SITE = "https://batdongsanusa.com"
@@ -167,6 +171,7 @@ def main():
     md += ["", "---",
            "Thông tin chỉ để tham khảo, không phải lời khuyên pháp lý hay đầu tư. Ngày giờ có thể thay đổi; luôn kiểm tra trang chính thức của quận.  ",
            "*For information only; not legal or investment advice. Dates can change; always check the county's official site.*", "",
+           reminder_md(), "",
            f"Hủy đăng ký / Unsubscribe: {SITE}/huy-dang-ky.html?token={{{{unsubscribe_token}}}}", ""]
 
     # ---------- HTML (inline styles, email-friendly) ----------
@@ -220,8 +225,9 @@ def main():
              f'font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none">Xem lịch đấu giá đầy đủ / Full auction calendar →</a></p>')
     h.append('</div><div style="padding:16px 24px;background:#f7f4ee;font-size:12px;color:#5b6475">'
              'Thông tin chỉ để tham khảo, không phải lời khuyên pháp lý hay đầu tư. Ngày giờ có thể thay đổi; luôn kiểm tra trang chính thức của quận.<br>'
-             '<em>For information only; not legal or investment advice. Dates can change; always check the county\'s official site.</em><br><br>'
-             f'<a style="color:#5b6475" href="{SITE}/huy-dang-ky.html?token={{{{unsubscribe_token}}}}">Hủy đăng ký / Unsubscribe</a></div></div></body></html>')
+             '<em>For information only; not legal or investment advice. Dates can change; always check the county\'s official site.</em>'
+             + reminder_html() + '<p style="margin:10px 0 0">' +
+             f'<a style="color:#5b6475" href="{SITE}/huy-dang-ky.html?token={{{{unsubscribe_token}}}}">Hủy đăng ký / Unsubscribe</a></p></div></div></body></html>')
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

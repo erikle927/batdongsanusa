@@ -137,7 +137,7 @@ After a push, the site is usually live within a minute or two at https://batdong
 GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
 pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
 `python3 scripts/normalize_heads.py --version <new> && python3 scripts/build_public_pages.py` (root pages + this file, then
-the generated `khu-vuc/` pages). The current value is `20261211d`.
+the generated `khu-vuc/` pages). The current value is `20261213a`.
 
 ## Members-only access (sign-up required)
 
@@ -394,3 +394,13 @@ The home page has Organization + WebSite JSON-LD (no listing data). Public pages
 link; shared links get `utm_source=<network>&utm_medium=share`). Social links in the footer: fill `SOCIAL_LINKS` at the top
 of `js/app.js` (empty = hidden), bump `?v=`.
 SQL for all of this: `supabase/2026-12-11_marketing.sql` (already applied).
+
+## Disclaimer & Terms of Use agreement (PREVIEW branch `disclaimer-preview`, NOT live)
+
+Not merged into `main`. Do not merge until Erik approves the final wording and go-live.
+- Version constant: `DISCLAIMER_VERSION` in `js/app.js` (exposed as `window.BDS_DISCLAIMER_VERSION`). Bump it when the wording changes; every member then sees the blocking re-agree modal.
+- Page: `dieu-khoan.html` (public, `noindex`, not in the sitemap while it is a draft). It carries a "DRAFT / PLACEHOLDER" banner and `[PLACEHOLDER]` text in both languages. The existing `disclaimer.html` stays as the current disclaimer. At go-live: replace the placeholder text, remove the banner, remove `noindex`, add the page to `build_public_pages.py`'s sitemap list.
+- Sign-up form (`js/auth.js`): unchecked `#au-terms` checkbox; the Create account button stays disabled until it is ticked; `disclaimer_version` + `disclaimer_agreed_at` go into the sign-up `user_metadata`.
+- Members: `ensureDisclaimerAgreement()` runs after sign-in / page load. If their latest row in `disclaimer_agreements` is not the current version, a blocking modal offers "I agree" (RPC `record_disclaimer_agreement`) or "Log out". Accounts less than 30 days old whose sign-up metadata already carries the current version are recorded silently on first visit. It fails open on network/database errors.
+- SQL: `supabase/2026-12-13_disclaimer.sql` (table `disclaimer_agreements`, RLS own-rows select/insert, RPC; additive, applied) and `supabase/2026-12-13_disclaimer_enforce.sql` (BEFORE INSERT trigger on `auth.users` that rejects sign-ups without the agreement; **HELD, apply only after the new form is live**, see the order in that file).
+- Footer reminder: property pages (`PROPERTY_PAGES` in `js/app.js`) and emails (`scripts/disclaimer_text.py`, used by `scripts/weekly_digest.py`; use it in any future alert/newsletter template).

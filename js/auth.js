@@ -24,6 +24,8 @@
 
   // Landing from the sign-up confirmation link? (read before supabase-js consumes and clears the #hash)
   const CONFIRM_LANDING = /[?&]confirmed=1\b/.test(location.search) && /type=(signup|email|magiclink)/.test(location.hash || "");
+  // Disclaimer & Terms of Use version: defined once in js/app.js (DISCLAIMER_VERSION), read here at use time.
+  const discVersion = () => String(window.BDS_DISCLAIMER_VERSION || "");
   const track = (ev, o) => { try { window.BDS_track && window.BDS_track(ev, o); } catch (_) {} };
 
   let sb = null;
@@ -38,7 +40,7 @@
   window.BDS_SB = sb;
 
   // Pages anyone can open. Everything else needs a signed-in session (see the head gate script + app.js boot).
-  const PUBLIC_PAGES = { home: 1, login: 1, privacy: 1, disclaimer: 1, education: 1, about: 1, contact: 1, preview: 1, unsubscribe: 1, "public-county": 1, "public-counties": 1 };
+  const PUBLIC_PAGES = { home: 1, login: 1, privacy: 1, disclaimer: 1, education: 1, about: 1, contact: 1, preview: 1, unsubscribe: 1, terms: 1, "public-county": 1, "public-counties": 1 };
   const isPublicPage = () => !!PUBLIC_PAGES[(document.body && document.body.dataset.page) || ""];
   function clearDataCache() {
     try { Object.keys(sessionStorage).forEach((k) => { if (k.indexOf("bds.data.") === 0) sessionStorage.removeItem(k); }); } catch (_) {}
@@ -369,8 +371,9 @@
         ${field("au-pass2", T("Nhập lại mật khẩu", "Confirm password"), "password", 'autocomplete="new-password" minlength="8" required')}
         <p class="full muted auth-fine auth-hint" id="au-pass-hint">${T("Mật khẩu cần ít nhất 8 ký tự.", "Password must be at least 8 characters.")}</p>
         <div class="full"><label class="check-label"><input type="checkbox" id="au-news" name="au-news"> <span>${T("Gửi cho tôi bản tin email về các phiên đấu giá sắp tới (không bắt buộc, hủy bất cứ lúc nào).", "Email me the newsletter about upcoming auctions (optional, unsubscribe anytime).")}</span></label></div>
+        <div class="full"><label class="check-label"><input type="checkbox" id="au-terms" name="au-terms" required> <span>${T("Tôi đồng ý với", "I agree to the")} <a href="dieu-khoan.html" target="_blank" rel="noopener">${T("Miễn trừ trách nhiệm và Điều khoản sử dụng", "Disclaimer and Terms of Use")}</a></span></label></div>
         ${captchaSlot("signup")}
-        <div class="full"><button class="btn btn-gold auth-submit" type="submit">${T("Tạo tài khoản", "Create account")}</button></div>
+        <div class="full"><button class="btn btn-gold auth-submit" type="submit" disabled aria-disabled="true">${T("Tạo tài khoản", "Create account")}</button></div>
         <p class="full muted auth-fine">${T("Chúng tôi sẽ gửi email xác nhận.", "We'll send a confirmation email.")}</p>
         <p class="full muted auth-fine">${T("Khi đăng ký, bạn đồng ý với", "By signing up, you agree to the")} <a href="quyen-rieng-tu.html">${T("Chính sách quyền riêng tư", "Privacy Policy")}</a> ${T("và", "and the")} <a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a>.</p>
       </form>`;
@@ -428,6 +431,11 @@
     if (form && mode === "signup") {
       const started = () => track("signup_started", { once: true });
       form.addEventListener("input", started, { once: true });
+      // The sign-up button stays disabled until the Disclaimer & Terms box is ticked.
+      const terms = $("#au-terms", form), go = $(".auth-submit", form);
+      const sync = () => { const ok = !!(terms && terms.checked); if (go) { go.disabled = !ok; go.setAttribute("aria-disabled", ok ? "false" : "true"); } };
+      terms && terms.addEventListener("change", sync);
+      sync();
     }
     renderCaptcha(mode);
   }
@@ -453,6 +461,7 @@
       if (!pass || pass.length < PASSWORD_MIN) return showMsg("err", T("Mật khẩu cần ít nhất 8 ký tự.", "Password must be at least 8 characters."));
       if (pass !== pass2) return showMsg("err", T("Hai mật khẩu không khớp.", "The two passwords don't match."));
     }
+    if (mode === "signup" && !(($("#au-terms", form) || {}).checked)) return showMsg("err", T("Vui lòng đánh dấu ô đồng ý với Miễn trừ trách nhiệm và Điều khoản sử dụng.", "Please tick the box to agree to the Disclaimer and Terms of Use."));
     if (captchaOn(mode) && !captcha.token) return showMsg("err", T("Vui lòng hoàn tất bước kiểm tra bảo mật bên trên.", "Please complete the security check above."));
     btn && (btn.disabled = true);
     showMsg("info", T("Đang xử lý…", "Working…"));
@@ -474,6 +483,8 @@
             data: Object.assign({}, (window.BDS_attribution && window.BDS_attribution()) || {}, {
               newsletter_opt_in: !!(($("#au-news", form) || {}).checked),
               signup_lang: EN ? "en" : "vi",
+              disclaimer_version: discVersion(),
+              disclaimer_agreed_at: new Date().toISOString(),
             }),
           }, captchaOpts(mode)),
         }));
@@ -512,8 +523,83 @@
       showMsg("err", friendlyError(err));
     } finally {
       resetCaptcha();
-      if (btn) { btn.disabled = false; if (btnLabel) btn.textContent = btnLabel; }
+      if (btn) {
+        btn.disabled = mode === "signup" && !(($("#au-terms", form) || {}).checked);
+        if (btnLabel) btn.textContent = btnLabel;
+      }
     }
+  }
+
+  /* ---------- Disclaimer & Terms of Use: (re-)agreement ---------- */
+  // Members whose latest agreed version is not the current one get a blocking modal: agree (records a row through the
+  // record_disclaimer_agreement RPC) or log out. Accounts created with the agreement in their sign-up metadata are
+  // recorded automatically on their first visit after confirming the email. Fails OPEN on network/database errors so a
+  // hiccup never locks members out.
+  let discChecking = false;
+  async function ensureDisclaimerAgreement() {
+    const ver = discVersion();
+    if (!sb || !auth.user || !ver || discChecking || document.body.dataset.page === "terms") return;
+    discChecking = true;
+    try {
+      const { data, error } = await sb.from("disclaimer_agreements").select("version").order("agreed_at", { ascending: false }).limit(1);
+      if (error) return;
+      if (data && data[0] && data[0].version === ver) return;
+      const md = (auth.user && auth.user.user_metadata) || {};
+      const fresh = auth.user.created_at && Date.now() - new Date(auth.user.created_at).getTime() < 30 * 864e5;
+      if (fresh && md.disclaimer_version === ver) {
+        const r = await sb.rpc("record_disclaimer_agreement", { p_version: ver, p_agreed_at: md.disclaimer_agreed_at || null });
+        if (!r.error) return;
+      }
+      showDisclaimerModal(ver);
+    } catch (_) { /* fail open */ } finally { discChecking = false; }
+  }
+  function showDisclaimerModal(ver) {
+    if ($("#terms-modal")) return;
+    const prevFocus = document.activeElement;
+    const wrap = document.createElement("div");
+    wrap.id = "terms-modal";
+    wrap.className = "terms-modal";
+    wrap.innerHTML = `<div class="terms-dialog" role="dialog" aria-modal="true" aria-labelledby="terms-title" aria-describedby="terms-desc" tabindex="-1">
+      <h2 id="terms-title">${T("Vui lòng đồng ý với Điều khoản sử dụng", "Please agree to the Terms of Use")}</h2>
+      <p class="terms-draft"><strong>${T("[Bản nháp]", "[Draft]")}</strong> ${T("Nội dung cuối cùng đang chờ phê duyệt.", "The final wording is pending approval.")}</p>
+      <p id="terms-desc">${T("Chúng tôi đã cập nhật Miễn trừ trách nhiệm và Điều khoản sử dụng. Để tiếp tục dùng trang, hãy đọc và đồng ý.", "We've updated our Disclaimer and Terms of Use. To keep using the site, please read and agree.")}</p>
+      <p><a href="dieu-khoan.html" target="_blank" rel="noopener">${T("Đọc Miễn trừ trách nhiệm và Điều khoản sử dụng", "Read the Disclaimer and Terms of Use")} ↗</a></p>
+      <div id="terms-msg" role="alert"></div>
+      <div class="terms-actions">
+        <button type="button" class="btn btn-gold" id="terms-agree">${T("Tôi đồng ý", "I agree")}</button>
+        <button type="button" class="btn btn-outline" id="terms-logout">${T("Đăng xuất", "Log out")}</button>
+      </div>
+    </div>`;
+    document.body.appendChild(wrap);
+    // block the page behind the dialog
+    const behind = Array.from(document.body.children).filter((el) => el !== wrap && el.tagName !== "SCRIPT");
+    behind.forEach((el) => { try { el.inert = true; } catch (_) {} el.setAttribute("aria-hidden", "true"); });
+    document.documentElement.classList.add("terms-open");
+    const dlg = $(".terms-dialog", wrap), agree = $("#terms-agree", wrap), out = $("#terms-logout", wrap);
+    dlg.focus();
+    wrap.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return; // trap focus in the dialog; Escape does NOT close it
+      const f = Array.from(dlg.querySelectorAll("a[href], button:not([disabled])"));
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
+    });
+    out.addEventListener("click", () => { signOut(); });
+    agree.addEventListener("click", async () => {
+      const msg = $("#terms-msg", wrap);
+      agree.disabled = true; msg.textContent = "";
+      try {
+        const { error } = await sb.rpc("record_disclaimer_agreement", { p_version: ver });
+        if (error) throw error;
+        behind.forEach((el) => { try { el.inert = false; } catch (_) {} el.removeAttribute("aria-hidden"); });
+        document.documentElement.classList.remove("terms-open");
+        wrap.remove();
+        try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (_) {}
+      } catch (err) {
+        agree.disabled = false;
+        msg.textContent = T("Chưa ghi nhận được lúc này. Vui lòng thử lại.", "Couldn't record your agreement right now. Please try again.");
+      }
+    });
   }
 
   /* ---------- saved page ---------- */
@@ -633,7 +719,7 @@
     // wait briefly so the event is sent before a possible redirect to ?next=
     if (CONFIRM_LANDING && auth.user) { try { await Promise.race([window.BDS_track ? window.BDS_track("email_confirmed", { once: true }) : null, new Promise((r) => setTimeout(r, 1500))]); } catch (_) {} }
     applyAll();
-    if (auth.user) loadSaved();
+    if (auth.user) { loadSaved(); ensureDisclaimerAgreement(); }
     if (document.body.dataset.page === "alerts") {
       // app.js fills the alert form after its data loads; wait for it, then layer account prefs on top
       try { await (window.BDS && window.BDS.loadData()); } catch (_) {}
@@ -653,7 +739,7 @@
         return;
       }
       if ((auth.user && auth.user.id) !== prev) {
-        setTimeout(() => { applyAll(); loadSaved(); }, 0);
+        setTimeout(() => { applyAll(); loadSaved(); ensureDisclaimerAgreement(); }, 0);
       }
     });
   }
