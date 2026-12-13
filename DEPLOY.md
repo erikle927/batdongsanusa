@@ -394,3 +394,12 @@ The home page has Organization + WebSite JSON-LD (no listing data). Public pages
 link; shared links get `utm_source=<network>&utm_medium=share`). Social links in the footer: fill `SOCIAL_LINKS` at the top
 of `js/app.js` (empty = hidden), bump `?v=`.
 SQL for all of this: `supabase/2026-12-11_marketing.sql` (already applied).
+
+## Private admin dashboard (PREVIEW branch `admin-dashboard-preview`, NOT live)
+
+Not merged into `main`; needs Erik's go-live yes.
+- Page `quan-tri.html` + `js/admin.js` + `css/admin.css`. Own minimal head: `noindex`, no analytics script, no site navigation; it is **not** in `sitemap.xml`, `robots.txt` or any menu (keep it that way: `scripts/normalize_heads.py` skips it; `build_public_pages.py` builds the sitemap from an explicit list). Signed-out visitors and signed-in non-admins are sent to `index.html`.
+- Access is enforced in the database (`supabase/2026-12-13_admin_dashboard.sql`, applied): table `admin_users` (RLS on, no policies, no grants), `is_admin()` and `admin_dashboard(p_days)` are SECURITY DEFINER, check `auth.uid()` against `admin_users`, raise `42501` otherwise; EXECUTE revoked from `public`/`anon`. The RLS on `analytics_events`, `newsletter_subscribers` and `contact_messages` is unchanged. Seeded with erik.le927@gmail.com.
+- To add or remove an admin: `insert into public.admin_users(user_id) values ('<auth user id>')` / `delete from public.admin_users where user_id = '<id>'` (Supabase SQL editor or Management API).
+- Erik signs in with his normal account on `dang-nhap.html`, then opens `/quan-tri.html` (no link to it anywhere).
+- Ranges: 7 / 30 / 90 days or all time (America/New_York days). Counts only: no emails or message text are returned.

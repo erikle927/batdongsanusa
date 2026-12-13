@@ -33,11 +33,17 @@ JSONLD = {
 }
 
 
+# Private pages with their own minimal head (no analytics, no og/canonical): never touch them.
+SKIP_PAGES = {"quan-tri.html"}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", required=True)
     v = ap.parse_args().version
     for f in sorted(ROOT.glob("*.html")):
+        if f.name in SKIP_PAGES:
+            continue
         s = f.read_text(encoding="utf-8")
         o = s
         title = html.unescape(re.search(r"<title>([^<]*)</title>", s).group(1))
