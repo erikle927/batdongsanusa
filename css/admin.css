@@ -66,3 +66,10 @@ body[data-page="admin"] { background: var(--sand, #f7f4ee); min-height: 100vh; }
   .adm-mem td.em { display: block; font-weight: 700; text-align: left; overflow-wrap: anywhere; white-space: normal; padding-bottom: 5px; border-bottom: 1px solid var(--line, #e5e1d8); margin-bottom: 3px; }
   .adm-mem td.em::before { content: none; }
 }
+@media (min-width: 701px) {
+  .adm-mem { min-width: 0; font-size: .84rem; }
+  .adm-mem th { white-space: normal; vertical-align: bottom; }
+  .adm-mem th, .adm-mem td { padding: 7px 6px; }
+  .adm-mem td.src { min-width: 120px; }
+  .adm-mem td:nth-child(6) { white-space: normal; }
+}
