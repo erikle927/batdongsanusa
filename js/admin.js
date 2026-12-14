@@ -16,6 +16,7 @@
   const root = $("#adm-root"), msg = $("#adm-msg");
   const NEWSRC = { home: T("Trang chủ", "Home page"), footer: T("Chân trang", "Footer"), form: T("Biểu mẫu", "Form"), signup: T("Khi đăng ký", "At sign-up") };
   let range = 30, data = null, sb = null, busy = false;
+  let tab = "overview", mem = null, memBusy = false, memErr = false, sub = "members", q = "", sortDir = "desc";
 
   const away = () => { try { location.replace("index.html"); } catch (_) { location.href = "index.html"; } };
   const LOGIN = "dang-nhap.html?next=quan-tri.html";
@@ -79,9 +80,11 @@
     document.title = T("Quản trị", "Admin") + " — Bất Động Sản USA";
     const seg = [7, 30, 90, 0].map((n) => `<button type="button" data-r="${n}" aria-pressed="${range === n}">${n ? n + T(" ngày", " days") : T("Tất cả", "All time")}</button>`).join("");
     let h = `<div class="adm-bar"><div class="wrap"><h1>${T("Quản trị", "Admin")} · Bất Động Sản USA</h1>
-      <div class="adm-tools"><div class="adm-seg" role="group" aria-label="${T("Khoảng thời gian", "Date range")}">${seg}</div>
+      <div class="adm-tools">${tab === "overview" ? `<div class="adm-seg" role="group" aria-label="${T("Khoảng thời gian", "Date range")}">${seg}</div>` : ""}
       <div class="adm-seg" role="group" aria-label="Language"><button type="button" data-l="vi" aria-pressed="${!EN}">VI</button><button type="button" data-l="en" aria-pressed="${EN}">EN</button></div>
       <a href="index.html">${T("Trang chủ", "Home")}</a></div></div></div><main class="adm-main"><div class="wrap">`;
+    h += tabsHtml();
+    if (tab === "members") { root.innerHTML = h + membersHtml() + `</div></main>`; root.hidden = false; say(""); wireChrome(); wireMembers(); return; }
     h += `<p class="adm-sub">${esc(rangeLabel(d))} · ${T("múi giờ miền Đông (America/New_York)", "Eastern Time (America/New_York)")}</p>`;
 
     h += `<div class="adm-kpis">${kpi(m.total, "Tổng thành viên", "Total members")}${kpi(m.new_in_range, "Đăng ký mới (trong khoảng)", "New sign-ups (range)")}${kpi(nl.active, "Người nhận bản tin", "Newsletter subscribers")}${kpi(tr.views, "Lượt xem trang", "Page views")}${kpi(tr.visitors, "Khách truy cập", "Visitors")}${kpi(dc.agreements_in_range, "Đồng ý điều khoản", "Disclaimer agreements")}</div>`;
@@ -124,8 +127,104 @@
     h += `</div><p class="adm-foot">${T("Cập nhật", "Updated")}: ${esc(new Date(d.range.generated_at).toLocaleString(EN ? "en-US" : "vi-VN", { timeZone: "America/New_York" }))} ET</p></main>`;
     root.innerHTML = h;
     root.hidden = false; say("");
-    root.querySelectorAll("[data-r]").forEach((b) => b.addEventListener("click", () => load(Number(b.dataset.r))));
+    wireChrome();
+  }
+  function wireChrome() {
+    root.querySelectorAll("[data-r]").forEach((b) => b.addEventListener("click", () => { if (tab !== "overview") { tab = "overview"; } load(Number(b.dataset.r)); }));
     root.querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => { EN = b.dataset.l === "en"; try { localStorage.setItem(LANG_KEY, EN ? "en" : "vi"); } catch (_) {} render(); }));
+    root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+  }
+
+  // ---------- Members tab (RPC admin_members; admin-only on the server) ----------
+  const tabsHtml = () => `<div class="adm-tabs" role="tablist">` +
+    [["overview", T("Tổng quan", "Overview")], ["members", T("Thành viên", "Members")]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join("") + `</div>`;
+  function setTab(t) {
+    tab = t; try { history.replaceState(null, "", t === "members" ? "#members" : location.pathname + location.search); } catch (_) {}
+    if (t === "members" && !mem) return loadMembers();
+    render();
+  }
+  async function loadMembers() {
+    if (memBusy) return;
+    memBusy = true; memErr = false;
+    try {
+      const { data: d, error } = await sb.rpc("admin_members");
+      if (error) {
+        const code = String(error.code || ""), st = Number(error.status || 0);
+        if (code === "PGRST301" || st === 401) return needSignIn();
+        if (code === "42501" || code === "PGRST202" || st === 403 || st === 404) return away();
+        memErr = true;
+      } else { mem = d; }
+    } catch (_) { memErr = true; }
+    finally { memBusy = false; }
+    render();
+  }
+  const ET = "America/New_York";
+  const fmtDT = (v) => (v ? new Date(v).toLocaleString(EN ? "en-US" : "vi-VN", { timeZone: ET, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }) : "");
+  const fmtDay = (v) => (v ? new Date(v).toLocaleDateString(EN ? "en-US" : "vi-VN", { timeZone: ET, year: "numeric", month: "2-digit", day: "2-digit" }) : "");
+  function srcText(r) {
+    const s = r.source;
+    if (!s) return T("Không rõ", "Unknown");
+    if (s.utm_source) return [s.utm_source, s.utm_medium, s.utm_campaign].filter(Boolean).join(" / ");
+    if (s.referrer) { const h = String(s.referrer).replace(/^[a-z]+:\/\//i, "").split(/[/?#]/)[0]; return T("Giới thiệu: ", "Referral: ") + h; }
+    return T("Trực tiếp (không có UTM/giới thiệu)", "Direct (no UTM/referrer)");
+  }
+  const NEWS_L = () => ({ subscribed: T("Đang nhận", "Subscribed"), unsubscribed: T("Đã hủy", "Unsubscribed"), none: T("Không", "No") });
+  function memRows() {
+    const needle = q.trim().toLowerCase(), dir = sortDir === "asc" ? 1 : -1;
+    const list = sub === "members" ? mem.members : mem.newsletter_only;
+    return list.filter((r) => !needle || String(r.email).toLowerCase().includes(needle))
+      .sort((a, b) => dir * (new Date(a.created_at) - new Date(b.created_at)));
+  }
+  function memTable(rows) {
+    if (!rows.length) return `<p class="adm-empty">${q.trim() ? T("Không có kết quả phù hợp", "No matches") : T("Chưa có dữ liệu", "No data yet")}</p>`;
+    const nl = NEWS_L();
+    if (sub === "members") {
+      return `<div class="adm-scroll"><table class="adm-table adm-mem"><thead><tr><th>Email</th><th>${T("Ngày đăng ký", "Signed up")}</th><th>${T("Xác nhận email", "Email confirmed")}</th><th>${T("Đăng nhập gần nhất", "Last sign-in")}</th><th>${T("Nguồn", "Source")}</th><th>${T("Đồng ý điều khoản", "Disclaimer")}</th><th>${T("Bản tin", "Newsletter")}</th></tr></thead><tbody>` +
+        rows.map((r) => `<tr><td class="em">${esc(r.email)}</td><td data-l="${T("Ngày đăng ký", "Signed up")}">${esc(fmtDay(r.created_at))}</td><td data-l="${T("Xác nhận email", "Email confirmed")}">${r.email_confirmed_at ? T("Có", "Yes") : T("Chưa", "No")}</td><td data-l="${T("Đăng nhập gần nhất", "Last sign-in")}">${r.last_sign_in_at ? esc(fmtDay(r.last_sign_in_at)) : "—"}</td><td class="src" data-l="${T("Nguồn", "Source")}">${esc(srcText(r))}</td><td data-l="${T("Đồng ý điều khoản", "Disclaimer")}">${r.disclaimer ? esc("v" + r.disclaimer.version + " · " + fmtDay(r.disclaimer.agreed_at)) : T("Chưa", "Not yet")}</td><td data-l="${T("Bản tin", "Newsletter")}">${esc(nl[r.newsletter] || r.newsletter)}</td></tr>`).join("") + `</tbody></table></div>`;
+    }
+    return `<div class="adm-scroll"><table class="adm-table adm-mem"><thead><tr><th>Email</th><th>${T("Ngày đăng ký bản tin", "Subscribed on")}</th><th>${T("Nơi đăng ký", "Where")}</th><th>${T("Ngôn ngữ", "Language")}</th><th>${T("Trạng thái", "Status")}</th></tr></thead><tbody>` +
+      rows.map((r) => `<tr><td class="em">${esc(r.email)}</td><td data-l="${T("Ngày đăng ký bản tin", "Subscribed on")}">${esc(fmtDay(r.created_at))}</td><td data-l="${T("Nơi đăng ký", "Where")}">${esc(NEWSRC[r.source] || r.source)}</td><td data-l="${T("Ngôn ngữ", "Language")}">${esc((r.lang || "—").toUpperCase())}</td><td data-l="${T("Trạng thái", "Status")}">${r.status === "subscribed" ? T("Đang nhận", "Subscribed") : T("Đã hủy", "Unsubscribed") + " " + esc(fmtDay(r.unsubscribed_at))}</td></tr>`).join("") + `</tbody></table></div>`;
+  }
+  function membersHtml() {
+    if (!mem && !memErr) return `<p class="adm-msg">${T("Đang tải…", "Loading…")}</p>`;
+    if (memErr || !mem) return `<p class="adm-msg">${T("Không tải được danh sách. Vui lòng thử lại.", "Couldn't load the list. Please try again.")} <button type="button" class="adm-btn" id="mem-retry">${T("Thử lại", "Retry")}</button></p>`;
+    const c = mem.counts, rows = memRows();
+    return `<p class="adm-sub">${T("Danh sách riêng tư, chỉ quản trị viên xem được. Giờ miền Đông (America/New_York). Không lưu nhật ký email.", "Private list, visible to admins only. Eastern Time (America/New_York). Emails are never logged.")}</p>` +
+      `<div class="adm-kpis">${kpi(c.members, "Thành viên", "Members")}${kpi(c.confirmed, "Đã xác nhận email", "Email confirmed")}${kpi(c.members_agreed, "Đã đồng ý điều khoản", "Agreed to disclaimer")}${kpi(c.members_newsletter, "Thành viên nhận bản tin", "Members on newsletter")}${kpi(c.newsletter_only, "Chỉ nhận bản tin (chưa có tài khoản)", "Newsletter-only (no account)")}</div>` +
+      `<div class="adm-seg adm-subtabs" role="group">` + [["members", T("Thành viên", "Members"), c.members], ["news", T("Chỉ nhận bản tin", "Newsletter-only"), c.newsletter_only]].map(([k, l, n]) => `<button type="button" data-sub="${k === "news" ? "news" : "members"}" aria-pressed="${(sub === "members") === (k === "members")}">${l} (${nf(n)})</button>`).join("") + `</div>` +
+      `<div class="adm-mtools"><input type="search" id="mem-q" class="adm-input" autocomplete="off" spellcheck="false" placeholder="${T("Tìm theo email…", "Search by email…")}" aria-label="${T("Tìm theo email", "Search by email")}" value="${esc(q)}">` +
+      `<label class="adm-sortl">${T("Sắp xếp", "Sort")} <select id="mem-sort" class="adm-input"><option value="desc"${sortDir === "desc" ? " selected" : ""}>${T("Đăng ký mới nhất trước", "Sign-up date: newest first")}</option><option value="asc"${sortDir === "asc" ? " selected" : ""}>${T("Đăng ký cũ nhất trước", "Sign-up date: oldest first")}</option></select></label>` +
+      `<button type="button" class="adm-btn" id="mem-csv">${T("Tải CSV", "Download CSV")}</button><button type="button" class="adm-btn adm-btn-quiet" id="mem-refresh">${T("Làm mới", "Refresh")}</button></div>` +
+      `<p class="adm-sub" id="mem-count" aria-live="polite">${memCount(rows)}</p><div id="mem-table">${memTable(rows)}</div>` +
+      `<p class="adm-foot">${T("Cập nhật", "Updated")}: ${esc(fmtDT(mem.generated_at))} ET</p>`;
+  }
+  const memCount = (rows) => T(`Hiển thị ${nf(rows.length)} / ${nf((sub === "members" ? mem.members : mem.newsletter_only).length)}`, `Showing ${nf(rows.length)} of ${nf((sub === "members" ? mem.members : mem.newsletter_only).length)}`);
+  function refreshMem() { const rows = memRows(); $("#mem-table").innerHTML = memTable(rows); $("#mem-count").textContent = memCount(rows); }
+  // CSV is built in the browser from the already-loaded rows (what the filter/sort currently shows); nothing is sent anywhere.
+  const csvCell = (v) => { let t = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  function downloadCsv() {
+    const rows = memRows(), iso = (v) => (v ? new Date(v).toISOString() : "");
+    let head, body;
+    if (sub === "members") {
+      head = ["email", "signed_up_at_utc", "email_confirmed", "email_confirmed_at_utc", "last_sign_in_utc", "source", "utm_source", "utm_medium", "utm_campaign", "referrer", "landing_page", "language", "disclaimer_version", "disclaimer_agreed_at_utc", "newsletter", "newsletter_since_utc"];
+      body = rows.map((r) => { const s = r.source || {}, d = r.disclaimer || {}; return [r.email, iso(r.created_at), r.email_confirmed_at ? "yes" : "no", iso(r.email_confirmed_at), iso(r.last_sign_in_at), r.source ? (s.utm_source ? "utm" : s.referrer ? "referrer" : "direct") : "unknown", s.utm_source, s.utm_medium, s.utm_campaign, s.referrer, s.landing_page, r.lang, d.version, iso(d.agreed_at), r.newsletter, iso(r.newsletter_since)]; });
+    } else {
+      head = ["email", "subscribed_at_utc", "source", "language", "status", "unsubscribed_at_utc"];
+      body = rows.map((r) => [r.email, iso(r.created_at), r.source, r.lang, r.status, iso(r.unsubscribed_at)]);
+    }
+    const text = "\ufeff" + [head].concat(body).map((a) => a.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = (sub === "members" ? "members-" : "newsletter-only-") + new Date().toLocaleDateString("en-CA", { timeZone: ET }) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  function wireMembers() {
+    const retry = $("#mem-retry"); if (retry) retry.addEventListener("click", () => { mem = null; loadMembers(); });
+    if (!mem) return;
+    $("#mem-q").addEventListener("input", (e) => { q = e.target.value; refreshMem(); });
+    $("#mem-sort").addEventListener("change", (e) => { sortDir = e.target.value === "asc" ? "asc" : "desc"; refreshMem(); });
+    $("#mem-csv").addEventListener("click", downloadCsv);
+    $("#mem-refresh").addEventListener("click", () => { mem = null; loadMembers(); });
+    root.querySelectorAll("[data-sub]").forEach((b) => b.addEventListener("click", () => { sub = b.dataset.sub === "news" ? "news" : "members"; render(); }));
   }
 
   async function load(r) {
@@ -153,7 +252,11 @@
     try { session = (await sb.auth.getSession()).data.session; } catch (_) {}
     if (!session) return needSignIn();
     say(T("Đang tải…", "Loading…"));
-    load(30);
+    if (location.hash === "#members") { tab = "members"; }
+    await load(30);
+    if (data && location.hash === "#members" && tab !== "members") return setTab("members");
+    if (tab === "members" && data && !mem) loadMembers();
   }
+  window.addEventListener("hashchange", () => { if (!data) return; const t = location.hash === "#members" ? "members" : "overview"; if (t !== tab) setTab(t); });
   if (document.readyState === "complete") start(); else window.addEventListener("load", start);
 })();

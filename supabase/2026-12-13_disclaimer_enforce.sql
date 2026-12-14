@@ -5,6 +5,8 @@
 --
 -- Notes
 --  * Users created by the admin API / dashboard bypass the check when raw_app_meta_data.disclaimer_waived = 'true'
+--    (NOTE: the Auth admin API creates the row BEFORE applying app_metadata, so this waiver never fires there; scripts must pass
+--    user_metadata disclaimer_version + a current disclaimer_agreed_at instead)
 --    (browsers can never set app_metadata, only user_metadata). Existing users are untouched (INSERT only).
 --  * A rejected sign-up surfaces in supabase-js as a generic "Database error saving new user" (HTTP 500).
 --    The form already blocks it client-side, so this only stops people calling the API directly.
