@@ -137,7 +137,7 @@ After a push, the site is usually live within a minute or two at https://batdong
 GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
 pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
 `python3 scripts/normalize_heads.py --version <new> && python3 scripts/build_public_pages.py` (root pages + this file, then
-the generated `khu-vuc/` pages). The current value is `20261213b`.
+the generated `khu-vuc/` pages). The current value is `20261213c`.
 
 ## Members-only access (sign-up required)
 

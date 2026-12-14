@@ -225,7 +225,7 @@ window.VN_EN = {
   "Bán ngắn (short sale) là khi người bán nợ ngân hàng nhiều hơn giá bán nhà, và <strong>ngân hàng (bên cho vay) đồng ý nhận số tiền ít hơn số nợ còn lại</strong>. Vì cần ngân hàng duyệt, quá trình thường mất <strong>vài tuần đến vài tháng</strong>. Bạn nên <strong>mua qua một môi giới có giấy phép</strong>, và <strong>giá bán luôn phụ thuộc vào việc ngân hàng chấp thuận</strong>.": "A short sale is when the seller owes the bank more than the home's sale price, and <strong>the lender agrees to accept less than the loan balance</strong>. Because the lender must approve it, the process usually takes <strong>weeks to months</strong>. You should <strong>buy with a licensed real estate agent</strong>, and <strong>prices are always subject to lender approval</strong>.",
   "Tin đăng thay đổi nhanh. Hãy kiểm tra lại trên trang tin đăng trước khi quyết định. <a href=\"disclaimer.html\">Miễn trừ trách nhiệm</a>": "Listings change fast. Verify on the listing page before you decide. <a href=\"disclaimer.html\">Disclaimer</a>",
   /* ---- landing page (signed-out home) ---- */
-  "Thông tin đấu giá chứng thư thuế (tax deed), chứng chỉ thuế và nhà bán ngắn (short sale) trên toàn bang Florida — bằng tiếng Việt.": "Tax deed auctions, tax certificates and short sales across Florida — in Vietnamese.",
+  "Thông tin đấu giá chứng thư thuế (tax deed), chứng chỉ thuế và nhà bán ngắn (short sale) trên toàn bang Florida — bằng tiếng Việt.": "Tax deed auctions, tax certificates and short sales across Florida — in English.",
   "Đăng ký miễn phí": "Sign up free",
   "Đăng nhập": "Sign in",
   "Đăng ký": "Sign up",
