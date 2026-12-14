@@ -73,3 +73,8 @@ body[data-page="admin"] { background: var(--sand, #f7f4ee); min-height: 100vh; }
   .adm-mem td.src { min-width: 120px; }
   .adm-mem td:nth-child(6) { white-space: normal; }
 }
+
+/* Members tab made unmistakable: pill buttons */
+.adm-tabs { border-bottom: 0; gap: 8px; flex-wrap: wrap; }
+.adm-tabs button { background: #fff; border: 2px solid #0a2342; border-radius: 999px; padding: 9px 18px; color: #0a2342; margin-bottom: 0; }
+.adm-tabs button[aria-selected="true"] { background: #0a2342; color: #fff; border-color: #0a2342; }

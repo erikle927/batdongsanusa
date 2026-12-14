@@ -137,7 +137,7 @@
 
   // ---------- Members tab (RPC admin_members; admin-only on the server) ----------
   const tabsHtml = () => `<div class="adm-tabs" role="tablist">` +
-    [["overview", T("Tổng quan", "Overview")], ["members", T("Thành viên", "Members")]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join("") + `</div>`;
+    [["overview", T("Tổng quan", "Overview")], ["members", T("Thành viên và email đăng ký", "Members & sign-up emails")]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join("") + `</div>`;
   function setTab(t) {
     tab = t; try { history.replaceState(null, "", t === "members" ? "#members" : location.pathname + location.search); } catch (_) {}
     if (t === "members" && !mem) return loadMembers();
@@ -252,11 +252,11 @@
     try { session = (await sb.auth.getSession()).data.session; } catch (_) {}
     if (!session) return needSignIn();
     say(T("Đang tải…", "Loading…"));
-    if (location.hash === "#members") { tab = "members"; }
+    // The members list (sign-up emails) is the default view; "#overview" opens the charts.
     await load(30);
-    if (data && location.hash === "#members" && tab !== "members") return setTab("members");
+    if (data && location.hash !== "#overview" && tab !== "members") return setTab("members");
     if (tab === "members" && data && !mem) loadMembers();
   }
-  window.addEventListener("hashchange", () => { if (!data) return; const t = location.hash === "#members" ? "members" : "overview"; if (t !== tab) setTab(t); });
+  window.addEventListener("hashchange", () => { if (!data) return; const t = location.hash === "#overview" ? "overview" : "members"; if (t !== tab) setTab(t); });
   if (document.readyState === "complete") start(); else window.addEventListener("load", start);
 })();
