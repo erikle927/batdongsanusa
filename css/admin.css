@@ -36,3 +36,45 @@ body[data-page="admin"] { background: var(--sand, #f7f4ee); min-height: 100vh; }
 @media (max-width: 800px) { .adm-grid { grid-template-columns: 1fr; } }
 .adm-login { font-weight: 700; }
 .adm-badge-live { background: #e3f4e6; color: #1d5a2b; border-color: #3a9a52; }
+
+.adm-tabs { display: flex; gap: 6px; margin: 0 0 14px; border-bottom: 2px solid var(--line, #e5e1d8); }
+.adm-tabs button { font: inherit; font-weight: 700; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 9px 16px; color: var(--muted, #5b6475); cursor: pointer; }
+.adm-tabs button[aria-selected="true"] { color: #0a2342; border-bottom-color: #c9a227; }
+.adm-mtools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 4px; }
+.adm-input { font: inherit; padding: 8px 10px; border: 1px solid var(--line, #cfc9b8); border-radius: 8px; background: #fff; min-height: 40px; }
+.adm-mtools input[type="search"] { flex: 1 1 220px; min-width: 0; }
+.adm-sortl { display: inline-flex; gap: 6px; align-items: center; font-size: .85rem; color: var(--muted, #5b6475); }
+.adm-btn { font: inherit; font-weight: 700; background: #0a2342; color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; min-height: 40px; cursor: pointer; }
+.adm-btn-quiet { background: #fff; color: #0a2342; border: 1px solid #0a2342; }
+.adm-subtabs { margin: 10px 0 0; flex-wrap: wrap; }
+.adm-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.adm-mem { min-width: 760px; }
+.adm-mem td.em { white-space: nowrap; overflow-wrap: normal; }
+.adm-subtabs { border-color: #0a2342; }
+.adm-subtabs button { color: #0a2342; }
+.adm-subtabs button[aria-pressed="true"] { background: #0a2342; color: #fff; }
+.adm-mem th, .adm-mem td { overflow-wrap: normal; white-space: nowrap; }
+.adm-mem td.src { white-space: normal; min-width: 150px; }
+.adm-mem { min-width: 900px; }
+@media (max-width: 700px) {
+  .adm-mem { min-width: 0; }
+  .adm-mem thead { display: none; }
+  .adm-mem, .adm-mem tbody, .adm-mem tr, .adm-mem td { display: block; width: 100%; }
+  .adm-mem tr { border: 1px solid var(--line, #e5e1d8); border-radius: 10px; background: #fff; margin: 0 0 10px; padding: 6px 10px; }
+  .adm-mem td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; gap: 12px; white-space: normal; text-align: right; }
+  .adm-mem td::before { content: attr(data-l); color: var(--muted, #5b6475); font-size: .78rem; text-align: left; flex: none; }
+  .adm-mem td.em { display: block; font-weight: 700; text-align: left; overflow-wrap: anywhere; white-space: normal; padding-bottom: 5px; border-bottom: 1px solid var(--line, #e5e1d8); margin-bottom: 3px; }
+  .adm-mem td.em::before { content: none; }
+}
+@media (min-width: 701px) {
+  .adm-mem { min-width: 0; font-size: .84rem; }
+  .adm-mem th { white-space: normal; vertical-align: bottom; }
+  .adm-mem th, .adm-mem td { padding: 7px 6px; }
+  .adm-mem td.src { min-width: 120px; }
+  .adm-mem td:nth-child(6) { white-space: normal; }
+}
+
+/* Members tab made unmistakable: pill buttons */
+.adm-tabs { border-bottom: 0; gap: 8px; flex-wrap: wrap; }
+.adm-tabs button { background: #fff; border: 2px solid #0a2342; border-radius: 999px; padding: 9px 18px; color: #0a2342; margin-bottom: 0; }
+.adm-tabs button[aria-selected="true"] { background: #0a2342; color: #fff; border-color: #0a2342; }
