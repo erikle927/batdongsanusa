@@ -134,7 +134,7 @@ begin
                      count(*) signups, count(email_confirmed_at) confirmed
               from auth.users where created_at >= v_from group by 1, 2 order by 3 desc limit 20) t);
 
-  -- ---------- disclaimer agreements (table exists in production but the feature is NOT live yet) ----------
+  -- ---------- disclaimer agreements (live since 2026-12-13, version 1.0) ----------
   if to_regclass('public.disclaimer_agreements') is not null then
     execute format('select count(*) filter (where agreed_at >= %L), count(distinct user_id) from public.disclaimer_agreements', v_from) into d_cnt, d_users;
     execute 'select coalesce(jsonb_agg(jsonb_build_object(''version'', version, ''n'', n)), ''[]''::jsonb) from (select version, count(*) n from public.disclaimer_agreements group by 1 order by 2 desc limit 10) t' into d_ver;

@@ -43,6 +43,7 @@ STATIC_PAGES = [
     ("gioi-thieu.html", "yearly", "0.5"),
     ("lien-he.html", "yearly", "0.5"),
     ("disclaimer.html", "yearly", "0.3"),
+    ("dieu-khoan.html", "yearly", "0.3"),
     ("quyen-rieng-tu.html", "yearly", "0.3"),
 ]
 

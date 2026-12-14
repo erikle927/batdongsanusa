@@ -35,3 +35,4 @@ body[data-page="admin"] { background: var(--sand, #f7f4ee); min-height: 100vh; }
 .adm-foot { font-size: .8rem; color: var(--muted, #5b6475); text-align: center; margin: 8px 0 0; }
 @media (max-width: 800px) { .adm-grid { grid-template-columns: 1fr; } }
 .adm-login { font-weight: 700; }
+.adm-badge-live { background: #e3f4e6; color: #1d5a2b; border-color: #3a9a52; }

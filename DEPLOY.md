@@ -137,7 +137,7 @@ After a push, the site is usually live within a minute or two at https://batdong
 GitHub Pages sends `Cache-Control: max-age=600`, so browsers can run an old `app.js` against new HTML for up to 10 minutes. All
 pages load scripts/CSS as `js/app.js?v=<VERSION>`. After changing any file under `js/` or `css/`, bump the version everywhere:
 `python3 scripts/normalize_heads.py --version <new> && python3 scripts/build_public_pages.py` (root pages + this file, then
-the generated `khu-vuc/` pages). The current value is `20261213c`.
+the generated `khu-vuc/` pages). The current value is `20261213d`.
 
 ## Members-only access (sign-up required)
 
@@ -401,3 +401,13 @@ SQL for all of this: `supabase/2026-12-11_marketing.sql` (already applied).
 - To add or remove an admin: `insert into public.admin_users(user_id) values ('<auth user id>')` / `delete from public.admin_users where user_id = '<id>'` (Supabase SQL editor or Management API).
 - Erik opens `https://batdongsanusa.com/dang-nhap.html?next=/quan-tri.html` and signs in with his normal account; an admin is taken straight to the dashboard (a plain sign-in by an admin also goes there). No link to it anywhere.
 - Ranges: 7 / 30 / 90 days or all time (America/New_York days). Counts only: no emails or message text are returned.
+
+## Disclaimer & Terms of Use agreement (LIVE, version 1.0, effective 2026-12-13)
+
+Approved by Erik; final text from Alex's `disclaimer-draft-v1.md` (attorney-review notes are NOT page content and are not in the repo).
+- Version constant: `DISCLAIMER_VERSION = "1.0"` in `js/app.js` (exposed as `window.BDS_DISCLAIMER_VERSION`). Bump it (e.g. "1.1") and update the version/date line on `dieu-khoan.html` when the wording changes; every member then sees the blocking re-agree modal. The DB accepts any version string made of letters, digits, `.`, `_`, `-`.
+- Page: `dieu-khoan.html` (public, indexed, in the sitemap via `STATIC_PAGES` in `build_public_pages.py`): 7 sections in Vietnamese + English (`data-en`), "Phiên bản 1.0 – Hiệu lực 13/12/2026". The older `disclaimer.html` stays as the general site disclaimer.
+- Sign-up form (`js/auth.js`): required, unchecked `#au-terms` checkbox ("Tôi đã đọc và đồng ý với ..."), separate from the optional newsletter box; the Create account button stays disabled until it is ticked; `disclaimer_version` + `disclaimer_agreed_at` go into the sign-up `user_metadata`.
+- Members: `ensureDisclaimerAgreement()` runs after sign-in / page load. If their latest row in `disclaimer_agreements` is not the current version, a blocking modal offers "I agree" (RPC `record_disclaimer_agreement`) or "Log out". Accounts less than 30 days old whose sign-up metadata already carries the current version are recorded silently on first visit. It fails open on network/database errors. `quan-tri.html` does not load `auth.js`, so the modal never appears on the admin dashboard.
+- SQL (applied): `supabase/2026-12-13_disclaimer.sql` (table `disclaimer_agreements`, RLS own-rows select/insert, RPC) and `supabase/2026-12-13_disclaimer_enforce.sql` (BEFORE INSERT trigger `disclaimer_required` on `auth.users`: rejects sign-ups without a well-formed `disclaimer_version` and a recent `disclaimer_agreed_at`). Users created by the admin API with `app_metadata.disclaimer_waived = true` bypass it. Rollback: `drop trigger if exists disclaimer_required on auth.users;`.
+- Footer reminder: property pages (`PROPERTY_PAGES` in `js/app.js`) and emails (`scripts/disclaimer_text.py`, used by `scripts/weekly_digest.py`; use it in any future alert/newsletter template).

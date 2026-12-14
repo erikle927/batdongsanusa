@@ -20,6 +20,11 @@
   const NOT_SCHEDULED = T("Chưa lên lịch", "Not scheduled");
   document.documentElement.lang = LANG;
 
+  /* Disclaimer & Terms of Use version. THE one place to change it: bump it when the wording changes and every
+     member is asked to agree again (js/auth.js reads window.BDS_DISCLAIMER_VERSION). 1.0 = effective 2026-12-13. */
+  const DISCLAIMER_VERSION = "1.0";
+  window.BDS_DISCLAIMER_VERSION = DISCLAIMER_VERSION;
+
   const AS_OF_FALLBACK = "2026-11-24";
   const TZ_LABEL = T("giờ miền Đông (America/New_York)", "Eastern Time (America/New_York)");
   const STORAGE_ALERTS = "vnTaxdeeds.alerts.v1";
@@ -750,8 +755,8 @@
      and keep it in memory + sessionStorage for this tab. */
   const DATA_BUCKET = "site-data";
   // Pages anyone can open. They never download members-only data (site-data bucket).
-  const PUBLIC_PAGES = { home: 1, login: 1, privacy: 1, disclaimer: 1, education: 1, about: 1, contact: 1, preview: 1, unsubscribe: 1, "public-county": 1, "public-counties": 1 };
-  const STATIC_PUBLIC = { login: 1, privacy: 1, disclaimer: 1, education: 1, about: 1, contact: 1, preview: 1, unsubscribe: 1, "public-county": 1, "public-counties": 1 };
+  const PUBLIC_PAGES = { home: 1, login: 1, privacy: 1, disclaimer: 1, education: 1, about: 1, contact: 1, preview: 1, unsubscribe: 1, terms: 1, "public-county": 1, "public-counties": 1 };
+  const STATIC_PUBLIC = { login: 1, privacy: 1, disclaimer: 1, education: 1, about: 1, contact: 1, preview: 1, unsubscribe: 1, terms: 1, "public-county": 1, "public-counties": 1 };
   const _dataCache = {};
   const SS_PREFIX = "bds.data.v1:";
   let _sessionPromise = null;
@@ -928,6 +933,7 @@
             <li><a href="gioi-thieu.html">${T("Giới thiệu", "About")}</a></li>
             <li><a href="lien-he.html">${T("Liên hệ", "Contact")}</a></li>
             <li><a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a></li>
+            <li><a href="dieu-khoan.html">${T("Điều khoản sử dụng", "Terms of Use")}</a></li>
             <li><a href="quyen-rieng-tu.html">${T("Chính sách quyền riêng tư", "Privacy Policy")}</a></li>
           </ul>
         </div>
@@ -958,8 +964,18 @@
         <p>${T("Thông tin trên trang chỉ mang tính tham khảo và <strong>không phải lời khuyên pháp lý, thuế hay đầu tư</strong>. Luôn tự kiểm tra với văn phòng Clerk và trang đấu giá chính thức của quận trước khi trả giá.",
           "The information on this site is for reference only and is <strong>not legal, tax or investment advice</strong>. Always verify with the county clerk and the official auction site before bidding.")}
         <a href="disclaimer.html">${T("Miễn trừ trách nhiệm", "Disclaimer")}</a> ·
+        <a href="dieu-khoan.html">${T("Điều khoản sử dụng", "Terms of Use")}</a> ·
         <a href="quyen-rieng-tu.html">${T("Chính sách quyền riêng tư", "Privacy Policy")}</a></p>
+        ${propertyFooterReminder()}
       </div>`;
+  }
+
+  /* One-line disclaimer reminder in the footer of property pages (listings, detail, county, sold, calendar, results,
+     short sales, tax certificates, areas, saved). Final wording v1.0. */
+  const PROPERTY_PAGES = { listings: 1, detail: 1, county: 1, counties: 1, sold: 1, calendar: 1, results: 1, "short-sales": 1, "tax-certs": 1, saved: 1 };
+  function propertyFooterReminder() {
+    if (!PROPERTY_PAGES[pageName()]) return "";
+    return `<p class="legal-reminder">${T("Thông tin chỉ để tham khảo và có thể không chính xác. Hãy tự kiểm tra với quận và hỏi ý kiến chuyên gia trước khi đặt giá.", "For information only; details may be wrong or out of date. Verify with the county and consult a professional before you bid.")} <a href="dieu-khoan.html">${T("Điều khoản", "Terms")}</a></p>`;
   }
 
   function lastUpdatedLabel() {
