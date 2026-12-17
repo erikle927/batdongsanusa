@@ -90,6 +90,40 @@ def next_sale(c):
     return d, (None if missing(time) else str(time))
 
 
+BUILT_COUNTIES = ROOT / "data" / "counties.json"
+
+
+def apply_built_county_data(rows):
+    """Use the county values computed by scripts/convert_listings.py (data/counties.json, written just before this
+    script in rebuild_local.py): next_sale_date / next_sale_time after skipping sale dates with no open listings,
+    and upcoming_active_listings counted from the built listings (which include sale-day status overrides).
+    Only county-level counts and dates are read. Falls back to the Researcher values if the built file is missing."""
+    try:
+        built = json.loads(BUILT_COUNTIES.read_text(encoding="utf-8"))
+        built = built.get("counties", []) if isinstance(built, dict) else built
+    except Exception:  # noqa: BLE001
+        return rows
+    by = {c.get("slug"): c for c in built if isinstance(c, dict)}
+    out = []
+    for c in rows:
+        slug = c.get("county_slug") or re.sub(r"[^a-z0-9]+", "-", c["county"].lower()).strip("-")
+        b = by.get(slug)
+        if b:
+            c = dict(c)
+            c["next_sale_date"] = b.get("next_sale_date")
+            c["next_sale_time"] = b.get("next_sale_time")
+            if b.get("upcoming_sale_date_list") is not None:
+                # next_sale() takes the earliest of next_sale_date and this list, so drop dates before the
+                # adjusted next sale (dates that no longer have open listings).
+                nd = str(b.get("next_sale_date") or "")[:10]
+                c["upcoming_sale_dates_90d"] = "; ".join(
+                    d for d in (b.get("upcoming_sale_date_list") or []) if nd and str(d)[:10] >= nd)
+            if b.get("upcoming_active_listings") is not None:
+                c["upcoming_active_listings"] = b.get("upcoming_active_listings")
+        out.append(c)
+    return out
+
+
 def platform_kind(p):
     s = str(p or "").lower()
     if not s or missing(p):
@@ -107,6 +141,7 @@ def load():
         return None
     rows = json.loads(COUNTIES.read_text(encoding="utf-8"))
     rows = rows if isinstance(rows, list) else rows.get("counties", [])
+    rows = apply_built_county_data(rows)
     offices = {o["slug"]: o for o in json.loads(OFFICES.read_text(encoding="utf-8"))["counties"]}
     out = []
     for c in rows:

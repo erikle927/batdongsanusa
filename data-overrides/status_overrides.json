@@ -1,0 +1,81 @@
+{
+  "_comment": "Sale-day status overrides applied by scripts/convert_listings.py on top of the Researcher listings (/workspace/tax-deed-data/master_listings.json). Only status, site_status, sold_amount and buyer_type may be overridden, and only for listing_ids that already exist (never adds or removes listings). An override is applied only while the source row still has 'expected_source_status'; once the Researcher source shows the result itself (or anything else), the override is skipped and can be deleted. Added 2026-12-17 after verifying results on polk.realtaxdeed.com (12/17/2026 sale).",
+  "overrides": {
+    "polk-00092-2026-20261217": {
+      "expected_source_status": "active",
+      "status": "sold",
+      "site_status": "sold",
+      "sold_amount": "3700.00",
+      "buyer_type": "3rd Party Bidder",
+      "verified": "polk.realtaxdeed.com auction 12/17/2026: Auction Sold 09:32 AM ET, Amount $3,700.00, 3rd Party Bidder"
+    },
+    "polk-00215-2026-20261217": {
+      "expected_source_status": "active",
+      "status": "sold",
+      "site_status": "sold",
+      "sold_amount": "2600.00",
+      "buyer_type": "3rd Party Bidder",
+      "verified": "polk.realtaxdeed.com auction 12/17/2026: Auction Sold 09:33 AM ET, Amount $2,600.00, 3rd Party Bidder"
+    },
+    "polk-00274-2026-20261217": {
+      "expected_source_status": "active",
+      "status": "redeemed",
+      "site_status": "redeemed",
+      "verified": "polk.realtaxdeed.com auction 12/17/2026: sold at 09:44 AM ET for $105,800.00, later changed by the county to 'Redeemed After Sale' (seen 10:58 AM ET); Researcher source 2026-12-17-saleday-1056 also redeemed"
+    },
+    "polk-00279-2026-20261217": {
+      "expected_source_status": "active",
+      "status": "sold",
+      "site_status": "sold",
+      "sold_amount": "220700.00",
+      "buyer_type": "3rd Party Bidder",
+      "verified": "polk.realtaxdeed.com auction 12/17/2026: Auction Sold 10:10 AM ET, Amount $220,700.00, 3rd Party Bidder"
+    },
+    "polk-00287-2026-20261217": {
+      "expected_source_status": "active",
+      "status": "redeemed",
+      "site_status": "redeemed",
+      "verified": "polk.realtaxdeed.com auction 12/17/2026: Redeemed"
+    },
+    "polk-00303-2026-20261217": {
+      "expected_source_status": "active",
+      "status": "sold",
+      "site_status": "sold",
+      "sold_amount": "60100.00",
+      "buyer_type": "3rd Party Bidder",
+      "verified": "polk.realtaxdeed.com auction 12/17/2026: Auction Sold 10:22 AM ET, Amount $60,100.00, 3rd Party Bidder"
+    },
+    "polk-00309-2026-20261217": {
+      "expected_source_status": "active",
+      "status": "sold",
+      "site_status": "sold",
+      "sold_amount": "35000.00",
+      "buyer_type": "3rd Party Bidder",
+      "verified": "polk.realtaxdeed.com auction 12/17/2026: Auction Sold 10:26 AM ET, Amount $35,000.00, 3rd Party Bidder"
+    },
+    "polk-00318-2026-20261217": {
+      "expected_source_status": "active",
+      "status": "sold",
+      "site_status": "sold",
+      "sold_amount": "40400.00",
+      "buyer_type": "3rd Party Bidder",
+      "verified": "polk.realtaxdeed.com auction 12/17/2026: Auction Sold 10:35 AM ET, Amount $40,400.00, 3rd Party Bidder"
+    },
+    "polk-00322-2026-20261217": {
+      "expected_source_status": "active",
+      "status": "sold",
+      "site_status": "sold",
+      "sold_amount": "51700.00",
+      "buyer_type": "3rd Party Bidder",
+      "verified": "polk.realtaxdeed.com auction 12/17/2026: Auction Sold 10:36 AM ET, Amount $51,700.00, 3rd Party Bidder"
+    },
+    "polk-00326-2026-20261217": {
+      "expected_source_status": "active",
+      "status": "sold",
+      "site_status": "sold",
+      "sold_amount": "40100.00",
+      "buyer_type": "3rd Party Bidder",
+      "verified": "polk.realtaxdeed.com auction 12/17/2026: Auction Sold 10:38 AM ET, Amount $40,100.00, 3rd Party Bidder"
+    }
+  }
+}

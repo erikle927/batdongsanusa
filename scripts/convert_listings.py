@@ -629,6 +629,111 @@ def site_status_of(row: dict) -> str:
     return raw or "unknown"
 
 
+STATUS_OVERRIDE_FIELDS = {"status", "site_status", "sold_amount", "buyer_type"}
+
+
+def apply_status_overrides(raw_listings: list, site_dir: Path) -> list:
+    """Sale-day result overrides: data-overrides/status_overrides.json (keyed by listing_id).
+
+    Only status / site_status / sold_amount / buyer_type of EXISTING listings can change; listings are never
+    added or removed. An override applies only while the source row still has its "expected_source_status"
+    (normally "active"); once the Researcher source carries the result (or any other status) the override is
+    skipped, so a later Researcher refresh is never reverted by a stale override. Never raises.
+    """
+    f = Path(site_dir) / "data-overrides" / "status_overrides.json"
+    if not f.exists():
+        return raw_listings
+    try:
+        ov = json.loads(f.read_text(encoding="utf-8")).get("overrides", {})
+    except Exception as exc:  # noqa: BLE001
+        print(f"warning: ignoring {f}: {exc}", file=sys.stderr)
+        return raw_listings
+    applied, skipped, missing = [], [], []
+    by_id = {str(r.get("listing_id") or "").strip(): r for r in raw_listings if isinstance(r, dict)}
+    for lid, o in ov.items():
+        row = by_id.get(lid)
+        if row is None:
+            missing.append(lid)
+            continue
+        cur = str(row.get("status") or "").strip().lower()
+        exp = str(o.get("expected_source_status") or "active").strip().lower()
+        if cur != exp:
+            skipped.append(f"{lid} (source status {cur})")
+            continue
+        for k, v in o.items():
+            if k in STATUS_OVERRIDE_FIELDS:
+                row[k] = v
+        applied.append(lid)
+    print(f"status overrides: {len(applied)} applied, {len(skipped)} skipped (source already updated)"
+          + (f", {len(missing)} listing_id not found" if missing else ""))
+    for x in skipped:
+        print(f"  override skipped: {x}")
+    for x in missing:
+        print(f"  override listing not found: {x}")
+    return raw_listings
+
+
+def fix_next_sale_dates(counties: list, listings: list) -> None:
+    """Next-sale fix (2026-12-17): a sale date whose listings are all redeemed / cancelled / sold (none open)
+    is not a 'next sale'. Move next_sale_date (and next_sale_time) to the first later scheduled date that
+    still has open listings or has no list yet. Also refresh each upcoming sale event's active_count and the
+    county open count from the listings, so sale-day status overrides show up in the county counts.
+    Dates with no listings at all (list not posted yet) are kept."""
+    today = datetime.now(ET).date().isoformat()
+    by = {}
+    for l in listings:
+        if l.get("county_slug") and l.get("sale_date"):
+            by.setdefault((l["county_slug"], l["sale_date"]), []).append(l)
+    for c in counties:
+        slug = c.get("slug")
+        events = c.get("upcoming_sales_90d") or []
+        ev_by_date = {}
+        for ev in events:
+            d = str(ev.get("date") or "")[:10]
+            rows = by.get((slug, d))
+            if rows is not None and ev.get("active_count") is not None:
+                ev["active_count"] = sum(1 for r in rows if r.get("status") == "upcoming")
+            ev_by_date[d] = ev
+        rows_all = [l for l in listings if l.get("county_slug") == slug]
+        if rows_all and c.get("upcoming_active_listings") is not None:
+            n_open = sum(1 for r in rows_all if r.get("status") == "upcoming")
+            if n_open != c.get("upcoming_active_listings"):
+                c["upcoming_active_listings"] = n_open
+                if c.get("upcoming_active_parcels") is not None:
+                    c["upcoming_active_parcels"] = n_open
+        dates = set()
+        for raw in [c.get("next_sale_date")] + list(c.get("upcoming_sale_date_list") or []):
+            d = str(raw or "")[:10]
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", d) and d >= today:
+                dates.add(d)
+        for d in ev_by_date:
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", d) and d >= today:
+                dates.add(d)
+        if not dates:
+            continue
+
+        def exhausted(d):
+            rows = by.get((slug, d))
+            return bool(rows) and not any(r.get("status") == "upcoming" for r in rows)
+
+        ordered = sorted(dates)
+        chosen = next((d for d in ordered if not exhausted(d)), None)
+        old = c.get("next_sale_date")
+        if chosen == (str(old)[:10] if old else None):
+            continue
+        c["next_sale_date"] = chosen
+        if chosen is None:
+            c["next_sale_time"] = None
+        else:
+            ev = ev_by_date.get(chosen)
+            if ev and ev.get("time"):
+                c["next_sale_time"] = ev.get("time")
+            else:
+                t = next((r.get("sale_time") for r in by.get((slug, chosen), []) if r.get("sale_time")), None)
+                c["next_sale_time"] = t
+        print(f"next sale adjusted: {slug} {old} -> {chosen}")
+
+
 def property_type_of(row: dict) -> str | None:
     raw = row.get("property_type")
     if not is_missing(raw):
@@ -1198,6 +1303,7 @@ def main():
         ]
         if not raw_listings:
             raise SystemExit(f"No listings matched --slugs {','.join(slugs)}")
+    raw_listings = apply_status_overrides(raw_listings, site_dir)
     listings = [normalize_listing(r, enrich, site_dir) for r in raw_listings]
     if slugs:
         listings = [l for l in listings if (l.get("county_slug") or "").lower() in slugs]
@@ -1221,6 +1327,7 @@ def main():
     except Exception as exc:  # noqa: BLE001
         print(f"warning: appraiser link fix skipped: {exc}", file=sys.stderr)
     counties = build_counties(teammate, listings, slugs=slugs)
+    fix_next_sale_dates(counties, listings)
 
     now = datetime.now(ET)
     last_updated = None
