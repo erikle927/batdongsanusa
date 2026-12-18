@@ -1,10 +1,4 @@
 {
- "10002117": {
-  "checked": "2026-12-10",
-  "lat": 26.6563905,
-  "lon": -80.2368921,
-  "source": "US Census geocoder"
- },
  "1015090": {
   "checked": "2026-12-10",
   "lat": 30.1898585,
@@ -629,12 +623,6 @@
   "checked": "2026-12-10",
   "lat": 26.9392109,
   "lon": -82.2729613,
-  "source": "US Census geocoder"
- },
- "TB8456750": {
-  "checked": "2026-12-10",
-  "lat": 27.8739538,
-  "lon": -82.6368756,
   "source": "US Census geocoder"
  },
  "TB8500467": {

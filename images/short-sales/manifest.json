@@ -55,13 +55,6 @@
   "source": "Sarasota County Aerials 2026",
   "type": "aerial"
  },
- "A4682482": {
-  "checked": "2026-12-09",
-  "county": "sarasota",
-  "parcel_id": "0392120218",
-  "source": "Sarasota County Aerials 2026",
-  "type": "aerial"
- },
  "A4684744": {
   "checked": "2026-12-09",
   "county": "manatee",
@@ -448,13 +441,6 @@
   "source": "Pasco County Aerials 2026",
   "type": "aerial"
  },
- "P7215054": {
-  "checked": "2026-12-09",
-  "county": "sarasota",
-  "parcel_id": "0986024704",
-  "source": "Sarasota County Aerials 2026",
-  "type": "aerial"
- },
  "S5142070": {
   "checked": "2026-12-09",
   "county": "pasco",
@@ -630,13 +616,6 @@
   "source": "Pasco County Aerials 2026",
   "type": "aerial"
  },
- "TB8447151": {
-  "checked": "2026-12-09",
-  "county": "manatee",
-  "parcel_id": "604554409",
-  "source": "Manatee County Property Appraiser",
-  "type": "building_photo"
- },
  "TB8450322": {
   "checked": "2026-12-10",
   "county": "pinellas",
@@ -676,13 +655,6 @@
   "checked": "2026-12-09",
   "county": "pinellas",
   "parcel_id": "18-28-16-91668-000-0220",
-  "source": "Pinellas County Aerials 2026",
-  "type": "aerial"
- },
- "TB8456750": {
-  "checked": "2026-12-10",
-  "county": "pinellas",
-  "parcel_id": null,
   "source": "Pinellas County Aerials 2026",
   "type": "aerial"
  },
@@ -775,13 +747,6 @@
   "county": "pinellas",
   "parcel_id": "20-30-15-62817-001-0260",
   "source": "Pinellas County Aerials 2026",
-  "type": "aerial"
- },
- "TB8479068": {
-  "checked": "2026-12-09",
-  "county": "pasco",
-  "parcel_id": "24-26-15-087F-00002-6500",
-  "source": "Pasco County Aerials 2026",
   "type": "aerial"
  },
  "TB8479672": {
@@ -1539,13 +1504,6 @@
   "county": "hillsborough",
   "parcel_id": "0541912122",
   "source": "HCPA Aerials 2025",
-  "type": "aerial"
- },
- "TB8552876": {
-  "checked": "2026-12-09",
-  "county": "pasco",
-  "parcel_id": "26-26-15-0040-00000-4520",
-  "source": "Pasco County Aerials 2026",
   "type": "aerial"
  },
  "TB8552971": {
