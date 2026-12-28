@@ -812,8 +812,20 @@ def main() -> int:
     changed_tracked = sorted(f for f in set(tracked_before) | set(tracked_after) if tracked_before.get(f) != tracked_after.get(f))
     allowed_pages = {"index.html", "sitemap.xml", "scripts/sitemap_state.json", "khu-vuc/index.html"} | {
         f"khu-vuc/{sl}.html" for sl in changed_slugs}
-    unexpected = [f for f in changed_tracked if f not in allowed_pages]
+    date_stamp_only = []
+    unexpected = []
+    for f in changed_tracked:
+        if f in allowed_pages:
+            continue
+        if is_date_stamp_only_county_diff(f):
+            date_stamp_only.append(f)
+            continue
+        unexpected.append(f)
     summary["public_files_changed"] = changed_tracked
+    if date_stamp_only:
+        note = "allowed date-stamp-only county pages: " + ", ".join(date_stamp_only)
+        summary.setdefault("notes", []).append(note)
+        log(note)
     if unexpected:
         restore_local()
         return finish("aborted: public build changed files outside the sale-day scope: " + ", ".join(unexpected), 1)
@@ -848,6 +860,58 @@ def main() -> int:
     summary["storage_check"] = "pass" if not storage_bad else "fail: " + ", ".join(storage_bad[:10])
     summary["live_check"] = "pass" if not bad and not live_bad and not storage_bad else f"fail: 0-byte={bad} live={live_bad} storage={storage_bad[:5]}"
     return finish("published", 0 if summary["live_check"] == "pass" else 1)
+
+
+
+def is_date_stamp_only_county_diff(rel_path: str) -> bool:
+    """True only when a non-index county page differs solely by the checked-date stamp.
+
+    The known stamp line is the "Kiểm tra lần cuối" note:
+      <time datetime="YYYY-MM-DD" data-fmt="short">DD/MM/YYYY</time>
+    Both dates must be valid and must name the same day. Any other edit, or an
+    unmatched addition/deletion, returns False.
+    """
+    if not re.fullmatch(r"khu-vuc/(?!index\.html$)[a-z0-9-]+\.html", rel_path):
+        return False
+    diff = git("diff", "-U0", "--", rel_path, check=False)
+    if diff.returncode != 0:
+        return False
+    removed, added = [], []
+    for line in diff.stdout.splitlines():
+        if line.startswith("---") or line.startswith("+++"):
+            continue
+        if line.startswith("-"):
+            removed.append(line[1:])
+        elif line.startswith("+"):
+            added.append(line[1:])
+    if not removed or len(removed) != len(added):
+        return False
+    stamp = re.compile(
+        r'^(?P<pre>\s*<p class="muted pc-note"><span data-en="Checked:">Kiểm tra lần cuối:</span> <time datetime=")'
+        r'(?P<iso>\d{4}-\d{2}-\d{2})'
+        r'(?P<mid>" data-fmt="short">)'
+        r'(?P<dmy>\d{2}/\d{2}/\d{4})'
+        r'(?P<post></time>\..*)$'
+    )
+
+    def normalize(line: str):
+        m = stamp.match(line)
+        if not m:
+            return None
+        iso, dmy = m.group("iso"), m.group("dmy")
+        try:
+            parsed = dt.date.fromisoformat(iso)
+        except ValueError:
+            return None
+        if dmy != parsed.strftime("%d/%m/%Y"):
+            return None
+        return m.group("pre") + "<ISO>" + m.group("mid") + "<DMY>" + m.group("post")
+
+    for before, after in zip(removed, added):
+        nb, na = normalize(before), normalize(after)
+        if nb is None or na is None or nb != na:
+            return False
+    return True
 
 
 def verify_stage(pub: Path, stage: Path, changed_ids: set, n_before: int):
