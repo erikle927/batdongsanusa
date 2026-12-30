@@ -135,6 +135,20 @@ def platform_kind(p):
     return ("Khác", "Other")
 
 
+# Counties whose Clerk hasn't confirmed where an in-person sale is held. The label applies only while the source
+# data still says to confirm the location, so it drops away once a location is posted.
+CONFIRM_LOCATION = {"hamilton"}
+CONFIRM_LOCATION_LABEL = ("Trực tiếp, xác nhận địa điểm với văn phòng Clerk", "In person, confirm location with the Clerk")
+
+
+def confirm_location(c):
+    return c["slug"] in CONFIRM_LOCATION and "confirm location" in str(c["platform"] or "").lower()
+
+
+def county_kind(c):
+    return CONFIRM_LOCATION_LABEL if confirm_location(c) else platform_kind(c["platform"])
+
+
 def load():
     if not COUNTIES.exists():
         print(f"[public-pages] {COUNTIES} not found; skipped", file=sys.stderr)
@@ -186,7 +200,9 @@ def county_page(c, v):
     desc_en = (f"{name} County, Florida: next tax deed auction "
                + (f"on {c['next'].strftime('%b')} {c['next'].day}, {c['next'].year}" if c["next"] else "not posted yet")
                + ", auction format and official links (Clerk, Property Appraiser, Tax Collector).")
-    kind_vi, kind_en = platform_kind(c["platform"])
+    kind_vi, kind_en = county_kind(c)
+    # The label already says to confirm the location, so don't repeat the source text next to it.
+    platform_text = None if confirm_location(c) else c["platform"]
     if c["next"]:
         t = f" · {escape(c['time'])}" if c["time"] else ""
         next_html = f'<time datetime="{c["next"].isoformat()}" data-fmt="long">{escape(when_vi)}</time>{t}'
@@ -215,7 +231,7 @@ def county_page(c, v):
         {bi("dt", "Phiên đấu giá kế tiếp", "Next auction")}
         <dd>{next_html}</dd>
         {bi("dt", "Hình thức", "Format")}
-        <dd><strong>{bi("span", kind_vi, kind_en)}</strong>{(' · <span class="pc-platform" lang="en">' + escape(c["platform"]) + "</span>") if c["platform"] else ""}</dd>
+        <dd><strong>{bi("span", kind_vi, kind_en)}</strong>{(' · <span class="pc-platform" lang="en">' + escape(platform_text) + "</span>") if platform_text else ""}</dd>
       </dl>
       {bi("h2", "Liên kết chính thức", "Official links")}
       <ul class="pc-links">
@@ -252,7 +268,7 @@ def index_page(rows, v):
     with_sale = [r for r in rows if r["next"]]
     trs = []
     for r in rows:
-        kv, ke = platform_kind(r["platform"])
+        kv, ke = county_kind(r)
         when = (f'<time datetime="{r["next"].isoformat()}" data-fmt="short">{r["next"].day:02d}/{r["next"].month:02d}/{r["next"].year}</time>'
                 if r["next"] else bi("span", "Chưa có lịch", "Not scheduled", "muted"))
         trs.append(f'<tr><td><a href="khu-vuc/{r["slug"]}.html"><strong>{escape(r["name"])}</strong></a></td>'
