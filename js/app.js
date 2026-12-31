@@ -1133,6 +1133,7 @@
       <div class="prop-body">
         ${badgeRow(l)}
         <div class="prop-addr">${escapeHtml(displayAddress(l, { short: true }))}</div>
+        ${landUseWarningTag(l)}
         <div class="prop-meta">${escapeHtml(loc)} · ${fmtDateTime(l.sale_date, l.sale_time, l.time_is_assumed)}</div>
         <div class="prop-meta">${T("Thửa (Parcel):", "Parcel:")} ${escapeHtml(l.parcel_id || "—")}</div>
         <div class="prop-bid">
