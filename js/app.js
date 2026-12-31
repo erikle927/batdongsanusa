@@ -148,6 +148,16 @@
       "Listings come from the Clerk's Active Tax Deed list and the published Notice of Application."),
     LISTINGS_FROM_PUBLIC_XHR: T("Danh sách lấy từ phản hồi tìm kiếm công khai của nền tảng (không cần đăng nhập).",
       "Listings come from the platform's public search response (no login needed)."),
+    LISTINGS_FROM_CLERK_PAGE: T("Danh sách lấy từ trang chứng thư thuế chính thức của Clerk.",
+      "Listings come from the Clerk's official tax deed page."),
+    CALENDAR_NOT_READ: T("Không đọc được lịch của nền tảng đấu giá; chưa rõ các phiên sắp tới, không có nghĩa là không có phiên nào.",
+      "The auction platform's calendar could not be read; upcoming sales are unknown, which does not mean there are none."),
+    CALENDAR_OFFLINE_UNREAD: T("Lịch của nền tảng đấu giá đang ngừng hoạt động nên chưa đọc được; chưa rõ các phiên sắp tới.",
+      "The auction platform's calendar is offline, so it could not be read; upcoming sales are unknown."),
+    DUPLICATE_PLATFORM_ITEM_KEPT_SEPARATE: T("Nền tảng đấu giá có nhiều mục cho cùng một hồ sơ, chứng nhận thuế, thửa đất, ngày bán và giá mở; mỗi mục được giữ riêng với trạng thái của chính nó.",
+      "The auction platform has multiple items for the same case, certificate, parcel, sale date and opening bid; each item is shown separately with its own status."),
+    BROWSER_CHECK_REQUIRED: T("Không thể đọc nguồn danh sách chính thức bằng công cụ tự động; danh sách được giữ từ lần đọc gần nhất đã lưu trên trình duyệt và cần được kiểm tra thủ công trên trình duyệt.",
+      "The official listing source cannot be read automatically; listings are kept from the last saved browser check and need to be checked manually in a browser."),
   };
 
   const SALE_SOURCE_VI = {
@@ -314,9 +324,19 @@
     if (!items.length) return "";
     const onlyOk = items.length === 1 && items[0].code === "OK";
     if (!onlyOk) items = items.filter((it) => it.code !== "OK");
-    const lis = items.map((it) => {
-      const count = it.count ? ` (${it.count} ${T("tài sản", "properties")})` : "";
-      return `<li>${escapeHtml(coverageExplain(it.code))}${escapeHtml(count)}</li>`;
+    const groups = new Map();
+    items.forEach((it) => {
+      const text = coverageExplain(it.code);
+      if (!groups.has(text)) groups.set(text, new Map());
+      const codes = groups.get(text);
+      const prev = codes.get(it.code) || 0;
+      codes.set(it.code, Math.max(prev, it.count || 0));
+    });
+    const lis = Array.from(groups, ([text, codes]) => {
+      const counts = Array.from(codes.values());
+      const total = counts.every((n) => n > 0) ? counts.reduce((sum, n) => sum + n, 0) : 0;
+      const count = total ? ` (${total} ${T("tài sản", "properties")})` : "";
+      return `<li>${escapeHtml(text)}${escapeHtml(count)}</li>`;
     }).join("");
     const title = opts.title || T("Ghi chú dữ liệu", "Data notes");
     return `<div class="coverage-notes"><h3 class="coverage-title">${escapeHtml(title)}</h3><ul>${lis}</ul></div>`;
