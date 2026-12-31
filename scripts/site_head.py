@@ -25,7 +25,7 @@ LANG_PENDING = ('<script>try{if(/[?&]lang=en/.test(location.search)||localStorag
 def current_version(root: Path) -> str:
     s = (root / "index.html").read_text(encoding="utf-8")
     m = re.search(r"js/app\.js\?v=([0-9a-z]+)", s)
-    if m and m.group(1) == "20261231a":
+    if m and m.group(1) == "20261231b":
         other = re.search(r"js/auth\.js\?v=([0-9a-z]+)", s)
         if other:
             return other.group(1)
@@ -67,7 +67,8 @@ def head(*, title_vi, title_en, desc_vi, desc_en, path, page, version, noindex=F
     full_vi = f"{title_vi} — {SITE_NAME}" if title_vi != SITE_NAME else title_vi
     full_en = f"{title_en} — {SITE_NAME}" if title_en != SITE_NAME else title_en
     v = version
-    app_v = "20261231a" if v == "20261213d" else v
+    app_v = "20261231b" if v == "20261213d" else v
+    css_v = "20261231b" if v == "20261213d" else v
     scripts = [f'<script src="js/i18n-en.js?v={v}" defer></script>', f'<script src="js/app.js?v={app_v}" defer></script>',
                SUPABASE_JS, f'<script src="js/auth.js?v={v}" defer></script>',
                f'<script src="js/analytics.js?v={v}" defer></script>', f'<script src="js/extras.js?v={v}" defer></script>']
@@ -96,7 +97,7 @@ def head(*, title_vi, title_en, desc_vi, desc_en, path, page, version, noindex=F
         '  <link rel="preconnect" href="https://fonts.googleapis.com">',
         '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
         '  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
-        f'  <link rel="stylesheet" href="css/styles.css?v={v}">',
+        f'  <link rel="stylesheet" href="css/styles.css?v={css_v}">',
         "  " + LANG_PENDING,
     ]
     lines += ["  " + s for s in scripts]

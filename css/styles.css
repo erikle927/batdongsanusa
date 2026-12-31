@@ -1206,3 +1206,9 @@ table.tc-table { min-width: 720px; }
 .terms-actions .btn { flex: 1 1 140px; min-height: 44px; }
 html.terms-open, html.terms-open body { overflow: hidden; }
 .auth-submit:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Per-listing land-use warnings */
+.land-use-warning { background: var(--amber-soft); border: 1px solid var(--gold); border-left: 5px solid var(--gold-dim); border-radius: 10px; padding: 14px 16px; margin: 12px 0 16px; color: #4a3d22; font-weight: 600; }
+.land-use-warning h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--navy); }
+.land-use-warning p { margin: 0; font-weight: 400; white-space: pre-line; overflow-wrap: anywhere; }
+.land-use-warning-tag { display: flex; width: fit-content; max-width: 100%; margin-top: 5px; background: var(--amber-soft); color: var(--amber); border: 1px solid var(--gold); white-space: normal; }

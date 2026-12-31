@@ -714,7 +714,29 @@
       coverage_note_code: strOrNull(raw.coverage_note_code),
       coverage_codes: raw.coverage_codes || parseCoverageCodes(raw.coverage_note_code),
       is_sample: !!raw.is_sample,
+      land_use_warning_en: landUseWarningText(raw.land_use_warning_en),
+      land_use_warning_vi: landUseWarningText(raw.land_use_warning_vi),
     };
+  }
+
+  function landUseWarningText(v) {
+    if (isMissing(v)) return null;
+    const text = String(v).trim();
+    return text.toLowerCase() === "none" ? null : text;
+  }
+  function landUseWarning(l) {
+    const vi = landUseWarningText(l.land_use_warning_vi);
+    const en = landUseWarningText(l.land_use_warning_en);
+    return EN ? (en || vi) : (vi || en);
+  }
+  function landUseWarningHTML(l) {
+    const text = landUseWarning(l);
+    if (!text) return "";
+    return `<div class="land-use-warning" role="note"><h3>${escapeHtml(T("Cảnh báo sử dụng đất", "Land-use warning"))}</h3><p>${escapeHtml(text)}</p></div>`;
+  }
+  function landUseWarningTag(l) {
+    if (!landUseWarning(l)) return "";
+    return `<span class="badge land-use-warning-tag">${escapeHtml(T("⚠ Cảnh báo đất", "⚠ Land-use warning"))}</span>`;
   }
 
   function normalizeCounty(raw) {
@@ -1832,7 +1854,7 @@
             <th>${H.bid}</th><th>${H.assessed}</th><th>${H.status}</th>
           </tr></thead>
           <tbody>${slice.map((l) => `<tr>
-            <td data-label="${H.addr}"><div class="addr-cell"><span class="thumb">${photoHTML(l, { small: true })}</span><div><a href="chi-tiet.html?id=${encodeURIComponent(l.listing_id)}">${escapeHtml(displayAddress(l, { short: true }))}</a><div class="muted">${escapeHtml(textOrDash(l.parcel_id) === "—" ? "" : l.parcel_id)}</div></div></div></td>
+            <td data-label="${H.addr}"><div class="addr-cell"><span class="thumb">${photoHTML(l, { small: true })}</span><div><a href="chi-tiet.html?id=${encodeURIComponent(l.listing_id)}">${escapeHtml(displayAddress(l, { short: true }))}</a><div class="muted">${escapeHtml(textOrDash(l.parcel_id) === "—" ? "" : l.parcel_id)}</div>${landUseWarningTag(l)}</div></div></td>
             <td data-label="${H.county}">${escapeHtml(textOrDash(l.county))}<div class="muted">${escapeHtml(displayCity(l))}</div></td>
             <td data-label="${H.type}">${escapeHtml(PROP_TYPE_LABEL[l.property_type] || (isMissing(l.property_type) ? "—" : l.property_type))}<div class="muted">${escapeHtml(TYPE_LABEL[l.auction_type] || "")}</div></td>
             <td data-label="${H.date}">${fmtDateTime(l.sale_date, l.sale_time, l.time_is_assumed)}</td>
@@ -2037,7 +2059,7 @@
       <div class="detail-hero">${photoHTML(l, { wide: true, eager: true })}</div>
       <div class="detail-grid">
         <div>
-          <h2>${T("Thông tin tài sản", "Property details")}</h2>
+          <h2>${T("Thông tin tài sản", "Property details")}</h2>${landUseWarningHTML(l)}
           <table class="kv">
             <tr><th>${T("Mã thửa (Parcel ID)", "Parcel ID")}</th><td>${escapeHtml(l.parcel_id || "—")}</td></tr>
             <tr><th>${T("Địa chỉ", "Address")}</th><td>${escapeHtml(displayAddress(l))}</td></tr>

@@ -149,6 +149,7 @@ SLIM_KEYS = [
     "auction_platform", "auction_link", "appraiser_url", "last_checked", "last_updated",
     "lat", "lon", "data_quality_tier", "image", "image_wide", "image_type", "image_source", "google_maps_url", "is_sample",
     "city_is_unincorporated", "time_is_assumed", "coverage_note_code", "coverage_codes",
+    "land_use_warning_en", "land_use_warning_vi",
 ]
 
 
@@ -781,6 +782,13 @@ def hotlink_image(row: dict):
     return card, wide
 
 
+def clean_land_use_warning(v) -> str | None:
+    if is_missing(v):
+        return None
+    text = str(v).strip()
+    return None if text.lower() == "none" else text
+
+
 def normalize_listing(row: dict, enrich: dict, site_dir: Path) -> dict:
     county = None if is_missing(row.get("county")) else str(row.get("county")).strip()
     county_slug = None if is_missing(row.get("county_slug")) else str(row.get("county_slug")).strip()
@@ -871,6 +879,8 @@ def normalize_listing(row: dict, enrich: dict, site_dir: Path) -> dict:
         "status": status,
         "property_type": property_type_of(row),
         "land_use": None if is_missing(row.get("land_use")) else str(row.get("land_use")).strip(),
+        "land_use_warning_en": clean_land_use_warning(row.get("land_use_warning_en")),
+        "land_use_warning_vi": clean_land_use_warning(row.get("land_use_warning_vi")),
         "dor_code": None if is_missing(row.get("dor_code")) else str(row.get("dor_code")).strip().zfill(2)[:2],
         "acres": to_float(row.get("acres")),
         "beds": to_float(row.get("beds")) if not is_missing(row.get("beds")) else enrich_rec.get("beds"),
