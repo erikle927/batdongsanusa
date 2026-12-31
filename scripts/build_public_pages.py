@@ -138,7 +138,7 @@ def platform_kind(p):
 # Counties whose Clerk hasn't confirmed where an in-person sale is held. For Hamilton the label applies only while the
 # source data still says to confirm the location, so it drops away once a location is posted. Holmes's Clerk page
 # names no building or room (only "in person" and the start time), so its label stays until this list changes.
-CONFIRM_LOCATION = {"hamilton"}
+CONFIRM_LOCATION = {"hamilton", "glades", "lafayette"}
 CONFIRM_LOCATION_ALWAYS = {"holmes"}
 CONFIRM_LOCATION_LABEL = ("Trực tiếp, xác nhận địa điểm với văn phòng Clerk", "In person, confirm location with the Clerk")
 
