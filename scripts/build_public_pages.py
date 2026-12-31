@@ -135,13 +135,17 @@ def platform_kind(p):
     return ("Khác", "Other")
 
 
-# Counties whose Clerk hasn't confirmed where an in-person sale is held. The label applies only while the source
-# data still says to confirm the location, so it drops away once a location is posted.
+# Counties whose Clerk hasn't confirmed where an in-person sale is held. For Hamilton the label applies only while the
+# source data still says to confirm the location, so it drops away once a location is posted. Holmes's Clerk page
+# names no building or room (only "in person" and the start time), so its label stays until this list changes.
 CONFIRM_LOCATION = {"hamilton"}
+CONFIRM_LOCATION_ALWAYS = {"holmes"}
 CONFIRM_LOCATION_LABEL = ("Trực tiếp, xác nhận địa điểm với văn phòng Clerk", "In person, confirm location with the Clerk")
 
 
 def confirm_location(c):
+    if c["slug"] in CONFIRM_LOCATION_ALWAYS:
+        return True
     return c["slug"] in CONFIRM_LOCATION and "confirm location" in str(c["platform"] or "").lower()
 
 
